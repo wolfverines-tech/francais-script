@@ -1,0 +1,39 @@
+# ═══════════════════════════════════════════════════════════════
+# Capteur de température TC74 (I2C) sur PIC16F877A
+# ═══════════════════════════════════════════════════════════════
+#
+# Le TC74 est un capteur de température I2C au format TO-220 : il
+# renvoie la température en degrés Celsius sur un octet signé, à
+# l'adresse 0x48. On l'interroge en écrivant 0x00 (« pointe le
+# registre température »), puis en lisant un octet.
+#
+# Câblage :
+#   RC4 (SDA)  ← résistance 4,7 kΩ vers +5 V ← broche 2 (SDA) du TC74
+#   RC3 (SCL)  ← résistance 4,7 kΩ vers +5 V ← broche 1 (SCL) du TC74
+#   +5 V, GND  ← broches 5 et 3 du TC74
+#   RC6 (TX)   → sortie série (afficher) vers PC ou terminal
+#
+# Pas besoin de MSSP matériel : l'I2C est fait par le programme, sur
+# les broches de ton choix.
+
+#cible PIC16F877A
+#horloge 4000000
+
+SDA = RC4
+SCL = RC3
+
+TC74 = 0x48                          # adresse du capteur sur le bus
+REG_TEMP = 0x00                      # registre de température
+
+fonction au_demarrage()
+    I2C_init(SDA, SCL)
+    afficher("Lecture TC74...")
+    tantque vrai faire
+        # Pointer le registre température
+        I2C_ecrire(TC74, REG_TEMP)
+        # Lire un octet et l'afficher
+        temperature = I2C_lire(TC74)
+        afficher(temperature)
+        attendre(1000)
+    fin
+fin

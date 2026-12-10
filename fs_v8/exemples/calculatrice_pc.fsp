@@ -1,0 +1,38 @@
+# ═══════════════════════════════════════════════════════════
+# Calculatrice de moyennes — PC
+# ═══════════════════════════════════════════════════════════
+# Un petit programme qui calcule une moyenne pondérée.
+# ═══════════════════════════════════════════════════════════
+
+#cible PC
+
+fonction moyenne_ponderee(note1, coef1, note2, coef2)
+    total = (note1 * coef1) + (note2 * coef2)
+    poids = coef1 + coef2
+    retourner total / poids
+fin
+
+fonction au_demarrage()
+    afficher("═══ Calculatrice de moyennes ═══")
+    afficher("")
+
+    m1 = moyenne_ponderee(15, 3, 12, 2)
+    afficher("Moyenne 1 (15×3, 12×2) : ")
+    afficher(m1)
+
+    m2 = moyenne_ponderee(18, 4, 10, 1)
+    afficher("Moyenne 2 (18×4, 10×1) : ")
+    afficher(m2)
+
+    afficher("")
+    afficher("Notes de la promo :")
+    pour i de 10 à 15 faire
+        moy = moyenne_ponderee(i, 3, 12, 2)
+        afficher("Note " + i)
+        afficher("→ Moyenne : ")
+        afficher(moy)
+    fin
+
+    afficher("")
+    afficher("Fin du programme.")
+fin

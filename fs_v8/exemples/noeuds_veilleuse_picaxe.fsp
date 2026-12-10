@@ -1,0 +1,75 @@
+# Veilleuse : bouton ou obscurité — exemple du mode Nœuds
+# Bouton C.3 (10 kΩ vers 0V) : allume / éteint la LED B.1
+# Photorésistance sur B.2 : dans le noir, la LED s'allume 5 secondes
+# (modifie-le dans le mode Nœuds : ce texte est réécrit)
+
+#cible PICAXE-14M2
+
+BROCHE_1 = "C.3"
+BROCHE_3 = "B.2"
+BROCHE_7 = "B.1"
+
+variable n1_etat = 0
+variable n3_valeur = 0
+variable n2_s = 0
+variable n2_p = 0
+variable n4_s = 0
+variable n5_s = 0
+variable n5_p = 0
+variable n5_t = 0
+variable n6_s = 0
+
+fonction au_demarrage()
+    configurer_pin(BROCHE_1, ENTREE)
+    configurer_pin(BROCHE_7, SORTIE)
+fin
+
+fonction au_toujours()
+    # Entrée (nœud 1)
+    si lire_pin(BROCHE_1) == 1 alors
+        n1_etat = 1
+    sinon
+        n1_etat = 0
+    fin
+    # Entrée analogique (nœud 3)
+    n3_valeur = lire_adc(BROCHE_3)
+    # Télérupteur (nœud 2)
+    si n1_etat != 0 et n2_p == 0 alors
+        n2_s = 1 - n2_s
+    fin
+    n2_p = n1_etat
+    # Comparer (nœud 4)
+    si n3_valeur < 300 alors
+        n4_s = 1
+    sinon
+        n4_s = 0
+    fin
+    # Minuterie (nœud 5)
+    si n5_t > 0 alors
+        n5_t = n5_t - 1
+    fin
+    si n4_s != 0 et n5_p == 0 alors
+        n5_t = 250
+    fin
+    n5_p = n4_s
+    si n5_t > 0 alors
+        n5_s = 1
+    sinon
+        n5_s = 0
+    fin
+    # OU (nœud 6)
+    si n2_s != 0 ou n5_s != 0 alors
+        n6_s = 1
+    sinon
+        n6_s = 0
+    fin
+    # Sortie (nœud 7)
+    si n6_s != 0 alors
+        allumer_pin(BROCHE_7)
+    sinon
+        eteindre_pin(BROCHE_7)
+    fin
+    attendre(20)
+fin
+
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"entree","x":40,"y":40,"params":{"broche":"C.3","appui":"1"}},{"id":2,"type":"telerupteur","x":260,"y":40,"params":{}},{"id":3,"type":"entree_analogique","x":40,"y":190,"params":{"broche":"B.2"}},{"id":4,"type":"comparer","x":260,"y":190,"params":{"op":"<","seuil":"300"}},{"id":5,"type":"minuterie","x":470,"y":190,"params":{"duree":"5000"}},{"id":6,"type":"ou","x":690,"y":110,"params":{}},{"id":7,"type":"sortie","x":900,"y":110,"params":{"broche":"B.1"}}],"fils":[{"de":1,"port_de":"etat","vers":2,"port_vers":"e"},{"de":2,"port_de":"s","vers":6,"port_vers":"a"},{"de":3,"port_de":"valeur","vers":4,"port_vers":"a"},{"de":4,"port_de":"s","vers":5,"port_vers":"go"},{"de":5,"port_de":"s","vers":6,"port_vers":"b"},{"de":6,"port_de":"s","vers":7,"port_vers":"e"}]}

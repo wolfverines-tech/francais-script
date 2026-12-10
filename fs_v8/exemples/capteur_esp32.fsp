@@ -1,0 +1,29 @@
+# ═══════════════════════════════════════════════════════════
+# Capteur WiFi — ESP32 DevKit
+# ═══════════════════════════════════════════════════════════
+# Lit un potentiomètre sur GPIO36 et envoie la valeur en OSC
+# ═══════════════════════════════════════════════════════════
+
+#cible ESP32-DevKit
+
+LED = 2
+POT = 36
+DELAI = 100
+
+fonction au_demarrage()
+    afficher("═══ Capteur ESP32 ═══")
+    configurer_pin(LED, SORTIE)
+    afficher("Connexion WiFi...")
+    WiFi_connecter("MonReseau", "MotDePasse")
+    afficher("IP : " + WiFi_adresse_ip())
+    # Console lumière / logiciel qui reçoit l'OSC (à adapter)
+    OSC_destination("192.168.1.100", 8000)
+    allumer_pin(LED)
+fin
+
+fonction au_toujours()
+    valeur = lire_adc(POT)
+    intensite = valeur / 4095
+    OSC_envoyer("/capteur/lumiere", intensite)
+    attendre(DELAI)
+fin

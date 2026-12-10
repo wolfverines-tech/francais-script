@@ -1,0 +1,182 @@
+# ═══════════════════════════════════════════════════════════
+# Calculatrice — PC (fenêtre)
+# ═══════════════════════════════════════════════════════════
+# Mode Designer (Ctrl+3) : l'interface s'affiche et se modifie à la
+# souris ; double-clic sur une touche pour voir son code.
+# F9 : lancer la calculatrice.
+# ═══════════════════════════════════════════════════════════
+
+#cible PC
+
+# ═══ Interface (Designer) ═══
+# (réécrit par le Designer ; le reste du programme n'est jamais modifié)
+fonction creer_interface()
+    creer_fenetre("Calculatrice", 264, 356)
+    ecran = creer_champ_texte("0", 12, 12, 240)
+    changer_police(ecran, 20, vrai)
+    touche_7 = creer_bouton("7", au_chiffre_7, 12, 60, 56, 56)
+    changer_police(touche_7, 16, faux)
+    touche_8 = creer_bouton("8", au_chiffre_8, 74, 60, 56, 56)
+    changer_police(touche_8, 16, faux)
+    touche_9 = creer_bouton("9", au_chiffre_9, 136, 60, 56, 56)
+    changer_police(touche_9, 16, faux)
+    touche_diviser = creer_bouton("÷", au_diviser, 198, 60, 56, 56)
+    changer_police(touche_diviser, 16, vrai)
+    changer_couleurs(touche_diviser, "#f59e0b", "white")
+    touche_4 = creer_bouton("4", au_chiffre_4, 12, 122, 56, 56)
+    changer_police(touche_4, 16, faux)
+    touche_5 = creer_bouton("5", au_chiffre_5, 74, 122, 56, 56)
+    changer_police(touche_5, 16, faux)
+    touche_6 = creer_bouton("6", au_chiffre_6, 136, 122, 56, 56)
+    changer_police(touche_6, 16, faux)
+    touche_multiplier = creer_bouton("×", au_multiplier, 198, 122, 56, 56)
+    changer_police(touche_multiplier, 16, vrai)
+    changer_couleurs(touche_multiplier, "#f59e0b", "white")
+    touche_1 = creer_bouton("1", au_chiffre_1, 12, 184, 56, 56)
+    changer_police(touche_1, 16, faux)
+    touche_2 = creer_bouton("2", au_chiffre_2, 74, 184, 56, 56)
+    changer_police(touche_2, 16, faux)
+    touche_3 = creer_bouton("3", au_chiffre_3, 136, 184, 56, 56)
+    changer_police(touche_3, 16, faux)
+    touche_moins = creer_bouton("−", au_moins, 198, 184, 56, 56)
+    changer_police(touche_moins, 16, vrai)
+    changer_couleurs(touche_moins, "#f59e0b", "white")
+    touche_0 = creer_bouton("0", au_chiffre_0, 12, 246, 56, 56)
+    changer_police(touche_0, 16, faux)
+    touche_virgule = creer_bouton(",", au_virgule, 74, 246, 56, 56)
+    changer_police(touche_virgule, 16, vrai)
+    changer_couleurs(touche_virgule, "#f59e0b", "white")
+    touche_egal = creer_bouton("=", au_egal, 136, 246, 56, 56)
+    changer_police(touche_egal, 16, vrai)
+    changer_couleurs(touche_egal, "#10b981", "white")
+    touche_plus = creer_bouton("+", au_plus, 198, 246, 56, 56)
+    changer_police(touche_plus, 16, vrai)
+    changer_couleurs(touche_plus, "#f59e0b", "white")
+    touche_effacer = creer_bouton("C — effacer", au_effacer, 12, 308, 240, 36)
+    changer_police(touche_effacer, 11, vrai)
+    changer_couleurs(touche_effacer, "#ef4444", "white")
+fin
+# ═══ Fin de l'interface ═══
+
+fonction au_demarrage()
+    creer_interface()
+    memoire = 0
+    operation = ""
+    nouveau = vrai
+fin
+
+# ─── Saisie ───
+
+fonction taper(chiffre)
+    si nouveau alors
+        changer_texte(ecran, chiffre)
+        nouveau = faux
+    sinon
+        changer_texte(ecran, lire_texte(ecran) + chiffre)
+    fin
+fin
+
+fonction au_chiffre_0()
+    taper("0")
+fin
+
+fonction au_chiffre_1()
+    taper("1")
+fin
+
+fonction au_chiffre_2()
+    taper("2")
+fin
+
+fonction au_chiffre_3()
+    taper("3")
+fin
+
+fonction au_chiffre_4()
+    taper("4")
+fin
+
+fonction au_chiffre_5()
+    taper("5")
+fin
+
+fonction au_chiffre_6()
+    taper("6")
+fin
+
+fonction au_chiffre_7()
+    taper("7")
+fin
+
+fonction au_chiffre_8()
+    taper("8")
+fin
+
+fonction au_chiffre_9()
+    taper("9")
+fin
+
+fonction au_virgule()
+    si nouveau alors
+        changer_texte(ecran, "0.")
+        nouveau = faux
+    sinon
+        changer_texte(ecran, lire_texte(ecran) + ".")
+    fin
+fin
+
+# ─── Opérations ───
+
+fonction preparer(op)
+    au_egal()
+    memoire = lire_valeur(ecran)
+    operation = op
+    nouveau = vrai
+fin
+
+fonction au_plus()
+    preparer("+")
+fin
+
+fonction au_moins()
+    preparer("-")
+fin
+
+fonction au_multiplier()
+    preparer("*")
+fin
+
+fonction au_diviser()
+    preparer("/")
+fin
+
+fonction au_egal()
+    x = lire_valeur(ecran)
+    si operation == "+" alors
+        x = memoire + x
+    fin
+    si operation == "-" alors
+        x = memoire - x
+    fin
+    si operation == "*" alors
+        x = memoire * x
+    fin
+    si operation == "/" alors
+        si x == 0 alors
+            afficher_message("Division par zéro !", "Calculatrice")
+            x = 0
+        sinon
+            x = memoire / x
+        fin
+    fin
+    changer_texte(ecran, x)
+    operation = ""
+    nouveau = vrai
+fin
+
+fonction au_effacer()
+    changer_texte(ecran, "0")
+    memoire = 0
+    operation = ""
+    nouveau = vrai
+fin

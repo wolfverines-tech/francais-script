@@ -1,0 +1,38 @@
+# ═══════════════════════════════════════════════════════════════
+# Chenillard sur 74HC595 (SPI) sur PIC16F877A
+# ═══════════════════════════════════════════════════════════════
+#
+# Le 74HC595 est un décaleur : il ajoute 8 sorties à partir de 3
+# broches du PIC. On envoie un octet en SPI, puis les 8 bits
+# apparaissent sur les sorties Q0..Q7 (branche 8 LED avec leurs
+# résistances de 330 Ω).
+#
+# Câblage :
+#   RC5 (MOSI) → broche 14 (SER) du 74HC595
+#   RC3 (SCK)  → broche 11 (SRCLK) du 74HC595
+#   RA5 (CS)   → broche 12 (RCLK) du 74HC595
+#   VCC, GND, /OE=GND, /SRCLR=VCC
+#   Q0..Q7     → 8 LED via 330 Ω vers GND
+#
+# Pas besoin de MSSP matériel : le SPI est fait par le programme.
+
+#cible PIC16F877A
+#horloge 4000000
+
+MOSI = RC5
+SCK = RC3
+CS = RA5
+
+fonction au_demarrage()
+    SPI_init(MOSI, SCK, CS)
+    motif = 1
+    tantque vrai faire
+        SPI_transfert(motif)
+        # décalage à gauche : 1, 2, 4, 8, 16, 32, 64, 128, puis 1 (dépasse)
+        motif = motif * 2
+        si motif == 0 alors
+            motif = 1
+        fin
+        attendre(120)
+    fin
+fin

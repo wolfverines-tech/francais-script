@@ -1,0 +1,20 @@
+#
+# LED clignotante — Raspberry Pi (400, 5, 4, 3, Zero 2 W)
+#
+# Câblage : LED + résistance 330 ohms entre la broche 11 du connecteur
+# (GPIO17) et une masse (broche 9).
+# Les broches s'écrivent par leur NUMÉRO sur le connecteur 40 broches.
+
+#cible RaspberryPi-400
+
+LED = 11
+
+fonction au_demarrage()
+    configurer_pin(LED, SORTIE)
+    afficher("La LED clignote. Bouton Arrêter pour finir.")
+fin
+
+fonction au_toujours()
+    basculer_pin(LED)
+    attendre(500)
+fin

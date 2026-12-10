@@ -1,0 +1,36 @@
+# ═══════════════════════════════════════════════════════════
+# Feu tricolore — PICAXE 18M2
+# ═══════════════════════════════════════════════════════════
+# Rouge sur B.0, orange sur B.1, vert sur B.2 (+ résistances 330 Ω).
+# Un petit grafcet : la variable « etape » dit où en est le feu.
+
+#cible PICAXE-18M2
+
+ROUGE = "B.0"
+ORANGE = "B.1"
+VERT = "B.2"
+variable etape = 0
+
+fonction tout_eteindre()
+    eteindre_pin(ROUGE)
+    eteindre_pin(ORANGE)
+    eteindre_pin(VERT)
+fin
+
+fonction au_toujours()
+    tout_eteindre()
+    si etape == 0 alors
+        allumer_pin(ROUGE)
+        attendre(3000)
+    sinon si etape == 1 alors
+        allumer_pin(VERT)
+        attendre(3000)
+    sinon
+        allumer_pin(ORANGE)
+        attendre(1000)
+    fin si
+    etape = etape + 1
+    si etape > 2 alors
+        etape = 0
+    fin
+fin

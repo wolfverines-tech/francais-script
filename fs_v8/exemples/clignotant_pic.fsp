@@ -1,0 +1,30 @@
+# ═══════════════════════════════════════════════════════════
+# Clignotant LED — PIC16F84A
+# ═══════════════════════════════════════════════════════════
+# LED sur RB0 (pin 6), bouton sur RB1 (pin 7)
+# Résistance 330Ω en série avec la LED, pull-up 10k sur bouton
+# ═══════════════════════════════════════════════════════════
+
+#cible PIC16F84A
+#horloge 4000000
+
+LED = 0
+BOUTON = 1
+DELAI = 500
+
+fonction au_demarrage()
+    configurer_pin(LED, SORTIE)
+    configurer_pin(BOUTON, ENTREE)
+    eteindre_pin(LED)
+fin
+
+fonction au_toujours()
+    si lire_pin(BOUTON) == vrai alors
+        allumer_pin(LED)
+        attendre(DELAI)
+        eteindre_pin(LED)
+        attendre(DELAI)
+    sinon
+        eteindre_pin(LED)
+    fin
+fin

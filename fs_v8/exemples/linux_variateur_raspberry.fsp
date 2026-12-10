@@ -1,0 +1,24 @@
+#
+# Variateur de lumière — Raspberry Pi
+#
+# PWM logiciel : la LED (broche 12, GPIO18) s'allume et s'éteint
+# doucement. Convient aux LED et aux petits moteurs.
+
+#cible RaspberryPi-400
+
+LED = 12
+
+fonction au_demarrage()
+    configurer_pwm(LED, 200)
+fin
+
+fonction au_toujours()
+    pour p de 0 à 100 pas 5 faire
+        regler_pwm(LED, p)
+        attendre(40)
+    fin
+    pour p de 100 à 0 pas -5 faire
+        regler_pwm(LED, p)
+        attendre(40)
+    fin
+fin

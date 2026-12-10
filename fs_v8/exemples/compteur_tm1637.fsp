@@ -1,0 +1,38 @@
+# ═══════════════════════════════════════════════════════════════
+# Compteur sur afficheur LED 4 chiffres TM1637 (ESP32)
+# ═══════════════════════════════════════════════════════════════
+#
+# Le TM1637 est un afficheur 7-segments 4 chiffres très courant
+# (< 3 € en kit d'apprentissage). Deux fils suffisent : CLK et DIO.
+#
+# Câblage :
+#   VCC ← 3,3 V (ou 5 V si le module a le régulateur)
+#   GND ← GND
+#   CLK → GPIO 18
+#   DIO → GPIO 19
+#
+# Le programme compte 0, 1, 2… jusqu'à 9999, puis boucle.
+# On peut aussi afficher un mot court avec afficher_texte (4 lettres
+# max : HELP, PLAY, STOP, GO, dEbP…). Les points décimaux marchent :
+# afficher_nombre(afficheur, 3.14, 2) affiche « 3.14 ».
+
+#cible ESP32-DevKit
+
+CLK = 18
+DIO = 19
+
+fonction au_demarrage()
+    afficheur = creer_afficheur_tm1637(CLK, DIO)
+    afficher_texte(afficheur, "GO")
+    attendre(1000)
+
+    n = 0
+    tantque vrai faire
+        afficher_nombre(afficheur, n)
+        n = n + 1
+        si n > 9999 alors
+            n = 0
+        fin
+        attendre(200)
+    fin
+fin

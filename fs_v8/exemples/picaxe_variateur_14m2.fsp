@@ -1,0 +1,23 @@
+# ═══════════════════════════════════════════════════════════
+# Variateur de LED (PWM) — PICAXE 14M2
+# ═══════════════════════════════════════════════════════════
+# LED + résistance 330 Ω sur C.2 : sa luminosité monte puis descend.
+
+#cible PICAXE-14M2
+
+LED = "C.2"
+
+fonction au_demarrage()
+    configurer_pwm(LED, 1000)
+fin
+
+fonction au_toujours()
+    pour niveau de 0 à 100 pas 5 faire
+        regler_pwm(LED, niveau)
+        attendre(30)
+    fin
+    pour niveau de 100 à 0 pas -5 faire
+        regler_pwm(LED, niveau)
+        attendre(30)
+    fin
+fin

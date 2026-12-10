@@ -1,0 +1,35 @@
+# ═══════════════════════════════════════════════════════════════
+# Écran LCD 16×2 avec potentiomètre (ESP32)
+# ═══════════════════════════════════════════════════════════════
+#
+# Affiche sur un écran LCD 16 caractères × 2 lignes la valeur d'un
+# potentiomètre, en direct.  Un LCD I2C est un module HD44780 avec
+# un petit adaptateur PCF8574 soudé au dos, ce qui permet de le
+# piloter en 2 fils seulement (SDA, SCL). Adresse par défaut : 0x27.
+#
+# Câblage :
+#   LCD    VCC  ← 5 V     (le rétroéclairage a besoin de 5 V)
+#          GND  ← GND
+#          SDA  → GPIO 21  (I2C par défaut sur ESP32-DevKit)
+#          SCL  → GPIO 22
+#   Potentiomètre curseur → GPIO 34
+#                extrémités → 3,3 V et GND
+
+#cible ESP32-DevKit
+
+POT = 34
+LCD_ADR = 0x27
+
+fonction au_demarrage()
+    ecran = creer_lcd_i2c(LCD_ADR, 16, 2)
+    lcd_ecrire(ecran, 0, 0, "Français Script")
+    lcd_ecrire(ecran, 1, 0, "Potentio :      ")
+
+    tantque vrai faire
+        v = lire_adc(POT)
+        pourcent = v * 100 / 4095
+        lcd_ecrire(ecran, 1, 10, "     ")
+        lcd_ecrire(ecran, 1, 10, pourcent + " %")
+        attendre(200)
+    fin
+fin

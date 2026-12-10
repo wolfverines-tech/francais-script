@@ -1,0 +1,31 @@
+#
+# Panneau de commande — carte Linux avec écran
+#
+# Une fenêtre sur le bureau de la carte pilote un relais ou une LED
+# (broche 11). Sur la carte, le programme s'affiche à l'écran branché
+# en HDMI. Avec ▶ Simuler, la fenêtre s'ouvre sur le PC.
+
+#cible RaspberryPi-400
+
+RELAIS = 11
+variable etat = 0
+
+fonction au_demarrage()
+    configurer_pin(RELAIS, SORTIE)
+    creer_fenetre("Panneau de commande", 320, 180)
+    info = creer_etiquette("Relais : arrêté", 20, 20)
+    creer_bouton("Marche", au_clic_marche, 20, 70)
+    creer_bouton("Arrêt", au_clic_arret, 130, 70)
+fin
+
+fonction au_clic_marche()
+    allumer_pin(RELAIS)
+    etat = 1
+    changer_texte(info, "Relais : en marche")
+fin
+
+fonction au_clic_arret()
+    eteindre_pin(RELAIS)
+    etat = 0
+    changer_texte(info, "Relais : arrêté")
+fin

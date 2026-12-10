@@ -1,0 +1,18 @@
+# ═══════════════════════════════════════════════════════════
+# Trois potentiomètres — PICAXE 18M2
+# ═══════════════════════════════════════════════════════════
+# Curseurs des potentiomètres sur B.2, B.3 et B.4.
+
+#cible PICAXE-18M2
+
+variable v1 = 0
+variable v2 = 0
+variable v3 = 0
+
+fonction au_toujours()
+    v1 = lire_adc("B.2")
+    v2 = lire_adc("B.3")
+    v3 = lire_adc("B.4")
+    afficher("P1=", v1, "  P2=", v2, "  P3=", v3, "  moyenne=", (v1 + v2 + v3) / 3)
+    attendre(500)
+fin

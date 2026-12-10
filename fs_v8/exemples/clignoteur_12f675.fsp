@@ -1,0 +1,24 @@
+# ═══════════════════════════════════════════════════════════
+# Clignoteur réglable — PIC12F675 (8 broches)
+# ═══════════════════════════════════════════════════════════
+# Potentiomètre sur AN1 (GP1) → vitesse de clignotement de la LED GP2
+# Bouton sur GP3 (vers la masse) → pause tant qu'il est appuyé
+# Oscillateur interne 4 MHz : aucun quartz
+# F6 : simulation sur le PC · F9 : flashage avec le PICkit 3
+# ═══════════════════════════════════════════════════════════
+
+#cible PIC12F675
+#horloge 4000000
+
+LED = GP2
+BOUTON = GP3
+POT = 1
+
+fonction au_toujours()
+    si lire_pin(BOUTON) == 1 alors
+        basculer_pin(LED)
+    fin
+    # lire_adc donne 0 à 255 ; sur PIC les calculs restent sous 256 :
+    # 255 / 2 + 20 = 147 → de 20 ms (0 V) à 147 ms (5 V)
+    attendre(lire_adc(POT) / 2 + 20)
+fin

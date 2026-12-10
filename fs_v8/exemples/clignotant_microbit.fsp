@@ -1,0 +1,30 @@
+# ═══════════════════════════════════════════════════════════════
+# Clignotant sur BBC micro:bit (v1 ou v2)
+# ═══════════════════════════════════════════════════════════════
+#
+# Le micro:bit a 20 broches sur son rail latéral (0..20) et une
+# LED soudée à la broche 21 n'existe pas — la « LED » est plutôt
+# la matrice 5×5 pilotée par le module display, non couverte par
+# cette version. Ici on fait clignoter une LED câblée à la broche 0.
+#
+# Câblage :
+#   broche 0  ← résistance 220 Ω ← anode LED
+#   GND       ← cathode LED
+#
+# Programme :
+#   La broche 0 bascule toutes les demi-secondes.
+#   afficher(...) sort sur la matrice LED (défilement).
+
+# La cible ci-dessous vaut aussi microbit-v1 : le langage est le même.
+#cible microbit-v2
+
+LED = 0
+
+fonction au_demarrage()
+    afficher("Salut !")
+fin
+
+fonction au_toujours()
+    basculer_pin(LED)
+    attendre(500)
+fin

@@ -1,0 +1,33 @@
+#
+# Bouton + LED — Orange Pi One
+#
+# LED + 330 ohms entre la broche 11 (PA1) et la masse (broche 9).
+# Bouton-poussoir entre la broche 13 (PA0) et la masse (broche 14) :
+# le tirage interne met l'entrée à 1, l'appui la met à 0.
+# On peut aussi écrire le nom de la carte : BOUTON = "PA0".
+
+#cible OrangePi-One
+
+LED = 11
+BOUTON = 13
+variable appuis = 0
+
+fonction au_demarrage()
+    configurer_pin(LED, SORTIE)
+    configurer_pin(BOUTON, ENTREE)
+    afficher("Appuie sur le bouton…")
+fin
+
+fonction au_toujours()
+    si lire_pin(BOUTON) == 0 alors
+        allumer_pin(LED)
+        appuis = appuis + 1
+        afficher("Appui n° " + appuis)
+        tantque lire_pin(BOUTON) == 0 faire
+            attendre(20)
+        fin
+    sinon
+        eteindre_pin(LED)
+    fin
+    attendre(20)
+fin

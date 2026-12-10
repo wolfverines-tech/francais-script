@@ -1,0 +1,6 @@
+Régénérer le mode d'emploi (Linux, xvfb) :
+  1. xvfb-run python3 captures_mode_emploi.py   (captures dans /tmp/manuel/img)
+     xvfb-run python3 captures_saisie.py         (aide à la saisie)
+  2. python3 generer_mode_emploi.py              (PDF dans /tmp/manuel)
+  3. copier le PDF dans fs_v8/ressources/
+Le générateur s'arrête si une fonction du catalogue n'est pas décrite.

@@ -1,0 +1,30 @@
+# ═══════════════════════════════════════════════════════════
+# Variateur — Raspberry Pi Pico (toutes versions)
+# ═══════════════════════════════════════════════════════════
+# Potentiomètre sur GP26 (ADC0) → luminosité de la LED sur GP15
+# Bouton sur GP14 (vers GND) → affiche la mesure
+# LED_CARTE : la LED soudée sur le Pico clignote en continu
+# F6 : simulation sur le PC · F9 : envoi sur le Pico
+# ═══════════════════════════════════════════════════════════
+
+#cible RP2040-Pico
+
+LED = 15
+BOUTON = 14
+POT = 26
+
+fonction au_demarrage()
+    configurer_pwm(LED, 1000)
+    configurer_pin(BOUTON, ENTREE)
+    afficher("Variateur Pico prêt")
+fin
+
+fonction au_toujours()
+    niveau = lire_adc(POT)                  # 0 à 4095
+    regler_pwm(LED, niveau * 100 / 4095)    # 0 à 100 %
+    basculer_pin(LED_CARTE)
+    si lire_pin(BOUTON) == 0 alors
+        afficher("Potentiomètre : " + niveau)
+    fin
+    attendre(200)
+fin

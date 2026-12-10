@@ -1,0 +1,10 @@
+Bootloader Windows de PyInstaller 6.22.3, recompile depuis ses sources
+(mingw-w64, GCC 13) : voir compiler_bootloader.sh.
+
+construire_exe.bat le copie dans l'environnement de construction avant de
+construire FrancaisScript.exe. Un bootloader recompile n'a pas la signature
+du bootloader standard, partage par tous les programmes PyInstaller (dont
+des logiciels malveillants) : il reduit les faux positifs antivirus.
+
+Il ne vaut QUE pour PyInstaller 6.22.3 (version fixee dans le .bat).
+Empreintes : SHA256SUMS.txt

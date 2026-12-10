@@ -1,0 +1,44 @@
+# ═══════════════════════════════════════════════════════════════
+# Niveau à bulle sur BBC micro:bit (v1 ou v2)
+# ═══════════════════════════════════════════════════════════════
+#
+# Un niveau à bulle : la matrice 5×5 affiche une flèche qui pointe
+# vers le bas, autrement dit dans la direction de l'inclinaison.
+# Pose le micro:bit à plat : l'image « content » s'affiche.
+#
+# L'accéléromètre renvoie une valeur en milli-g pour chaque axe :
+#   - à plat : x ≈ 0, y ≈ 0, z ≈ -1000 (gravité vers le bas)
+#   - penché à droite : x > 200
+#   - penché à gauche : x < -200
+#   - penché en avant : y > 200
+#   - penché en arrière : y < -200
+#
+# Rien à câbler : accéléromètre intégré à la carte.
+
+#cible microbit-v2
+# la cible ci-dessus vaut aussi microbit-v1
+
+SEUIL = 200
+
+fonction au_toujours()
+    x = accelero_x()
+    y = accelero_y()
+    si x > SEUIL alors
+        afficher_image("fleche_droite")
+    sinon
+        si x < 0 - SEUIL alors
+            afficher_image("fleche_gauche")
+        sinon
+            si y > SEUIL alors
+                afficher_image("fleche_bas")
+            sinon
+                si y < 0 - SEUIL alors
+                    afficher_image("fleche_haut")
+                sinon
+                    afficher_image("content")
+                fin
+            fin
+        fin
+    fin
+    attendre(100)
+fin

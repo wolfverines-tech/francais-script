@@ -1,0 +1,59 @@
+# ═══════════════════════════════════════════════════════════
+# Trip de navigation — prototype (ESP32-C3 ou Raspberry Pi Pico)
+# ═══════════════════════════════════════════════════════════
+# Capteur de roue sur la broche 4 (vers GND) · bouton RAZ sur la 9
+# Deux afficheurs LCD HT1621 (PDC-6X1) : partiel en haut, total en bas
+#   partiel : CS 5, WR 6, DATA 7  ·  total : CS 5, WR 10, DATA 7
+#   (CS et DATA partagés : seul le WR est propre à chaque afficheur)
+# Le total survit aux coupures de courant.
+# F6 : simulation (curseur « impulsions / s » = vitesse) · F9 : carte
+# ═══════════════════════════════════════════════════════════
+
+#cible ESP32-C3
+
+CAPTEUR = 4
+BOUTON_RAZ = 9
+MM_PAR_IMPULSION = 50        # étalonnage : distance par impulsion (mm)
+
+fonction au_demarrage()
+    total_km = charger("total_km", 0.0)
+    deja_compte = 0          # impulsions déjà ajoutées au total
+    dernier_comptage = 0
+    immobile = 0
+    tours = 0
+    aff_partiel = creer_afficheur_ht1621(5, 6, 7)
+    aff_total = creer_afficheur_ht1621(5, 10, 7)
+    demarrer_comptage(CAPTEUR)
+    quand_front(BOUTON_RAZ, remise_a_zero)
+    afficher("Trip prêt, total " + total_km + " km")
+fin
+
+fonction remise_a_zero()
+    # le partiel repart de zéro, le total est conservé
+    remettre_comptage(CAPTEUR)
+    deja_compte = 0
+    dernier_comptage = 0
+    afficher("Partiel remis à zéro")
+fin
+
+fonction au_toujours()
+    n = lire_comptage(CAPTEUR)
+    total_km = total_km + (n - deja_compte) * MM_PAR_IMPULSION / 1000000
+    deja_compte = n
+    afficher_nombre(aff_partiel, n * MM_PAR_IMPULSION / 1000000, 2)
+    afficher_nombre(aff_total, total_km, 1)
+
+    # sauvegarde : à l'arrêt, et toutes les 30 s en roulant
+    si n == dernier_comptage alors
+        immobile = immobile + 1
+    sinon
+        immobile = 0
+    fin
+    dernier_comptage = n
+    tours = tours + 1
+    si immobile == 2 ou tours >= 150 alors
+        sauvegarder("total_km", total_km)
+        tours = 0
+    fin
+    attendre(200)
+fin

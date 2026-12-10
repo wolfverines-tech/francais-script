@@ -1,0 +1,54 @@
+# ═══════════════════════════════════════════════════════════
+# Tableau de bord tactile — ESP32 JC3248W535 (écran 320 x 480)
+# ═══════════════════════════════════════════════════════════
+# Un curseur règle un niveau (jauge + barre), un interrupteur
+# « Blackout » coupe tout, un bouton GO compte les tops.
+# F6 : aperçu sur le PC · F9 : envoi sur la carte
+# ═══════════════════════════════════════════════════════════
+
+#cible ESP32-JC3248W535
+
+fonction au_demarrage()
+    creer_ecran("#101018")
+    creer_etiquette("Régie lumière", 20, 16, 16)
+
+    creer_carte(10, 50, 300, 190)
+    jauge = creer_jauge(0, 100, 40, 90, 60, 140)
+    barre = creer_barre(0, 100, 40, 30, 210, 260)
+
+    creer_etiquette("Niveau", 20, 262)
+    niveau = creer_slider(0, 100, 40, 30, 292, 260, au_changement_niveau)
+
+    creer_etiquette("Blackout", 20, 336)
+    blackout = creer_switch(faux, 110, 328, au_blackout)
+    voyant = creer_voyant("#ff3030", 200, 331, faux)
+
+    tops = 0
+    compteur = creer_etiquette("Tops : 0", 180, 404)
+    creer_bouton("GO", au_go, 30, 392, 120, 56)
+fin
+
+fonction au_changement_niveau()
+    si non lire_valeur(blackout) alors
+        changer_valeur(jauge, lire_valeur(niveau))
+        changer_valeur(barre, lire_valeur(niveau))
+    fin
+fin
+
+fonction au_blackout()
+    si lire_valeur(blackout) alors
+        changer_valeur(voyant, vrai)
+        changer_valeur(jauge, 0)
+        changer_valeur(barre, 0)
+        afficher("Blackout !")
+    sinon
+        changer_valeur(voyant, faux)
+        au_changement_niveau()
+    fin
+fin
+
+fonction au_go()
+    tops = tops + 1
+    changer_texte(compteur, "Tops : " + tops)
+    afficher("GO n°" + tops)
+fin

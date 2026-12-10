@@ -1,0 +1,36 @@
+# ═══════════════════════════════════════════════════════════
+# Chenillard 4 LED — PICAXE 18M2
+# ═══════════════════════════════════════════════════════════
+# 4 LED (+ résistances 330 Ω) sur B.0, B.1, B.2 et B.3.
+
+#cible PICAXE-18M2
+
+DELAI = 150
+
+fonction allumer_seule(n)
+    eteindre_pin("B.0")
+    eteindre_pin("B.1")
+    eteindre_pin("B.2")
+    eteindre_pin("B.3")
+    selon n faire
+        cas 0
+            allumer_pin("B.0")
+        cas 1
+            allumer_pin("B.1")
+        cas 2
+            allumer_pin("B.2")
+        cas 3
+            allumer_pin("B.3")
+    fin selon
+fin fonction
+
+fonction au_toujours()
+    pour i de 0 à 3 faire
+        allumer_seule(i)
+        attendre(DELAI)
+    fin pour
+    pour i de 2 à 1 pas -1 faire
+        allumer_seule(i)
+        attendre(DELAI)
+    fin pour
+fin fonction

@@ -1,0 +1,20 @@
+# ═══════════════════════════════════════════════════════════
+# Lecture d'un potentiomètre — PICAXE 14M2
+# ═══════════════════════════════════════════════════════════
+# Potentiomètre 10 kΩ : extrémités sur 0 V et +5 V, curseur sur B.1.
+# La valeur (0 à 1023) s'affiche dans le terminal série.
+
+#cible PICAXE-14M2
+
+POT = "B.1"
+variable valeur = 0
+
+# Attention : la puce compte de 0 à 65535. « valeur * 100 » dépasserait
+# cette limite (1023 × 100 = 102 300) ; « valeur * 49 / 500 » donne
+# presque le même pourcentage sans déborder (1023 × 49 = 50 127).
+
+fonction au_toujours()
+    valeur = lire_adc(POT)
+    afficher("Potentiometre : " + valeur + " (" + valeur * 49 / 500 + " %)")
+    attendre(200)
+fin

@@ -1,0 +1,60 @@
+# Fabrique FrancaisScript sur un PC Windows de GitHub, à chaque envoi.
+# Résultat : une « Release » avec l'exe portable et la version dossier.
+name: Fabriquer FrancaisScript.exe
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer les outils
+        run: python -m pip install --upgrade pip pyserial esptool uflash "pyinstaller==6.22.3"
+
+      - name: Lancer les tests
+        # un test raté est signalé en rouge mais n'empêche pas la fabrication
+        continue-on-error: true
+        run: python -m unittest discover -s fs_v8/tests -t .
+
+      - name: Version dossier (FrancaisScript + _internal)
+        run: pyinstaller --noconfirm FrancaisScript.spec
+
+      - name: Version portable (un seul fichier)
+        env:
+          FS_UN_FICHIER: "1"
+        run: pyinstaller --noconfirm FrancaisScript.spec
+
+      - name: Ranger les fichiers
+        shell: pwsh
+        run: |
+          $v = "10.1"
+          Compress-Archive -Path dist/FrancaisScript -DestinationPath "FrancaisScript_${v}_Windows_dossier.zip"
+          Copy-Item dist/FrancaisScript_portable.exe "FrancaisScript_${v}_portable.exe"
+          Get-FileHash "FrancaisScript_${v}_portable.exe" -Algorithm SHA256 | Format-List | Out-File empreintes_SHA256.txt
+          Get-FileHash "FrancaisScript_${v}_Windows_dossier.zip" -Algorithm SHA256 | Format-List | Out-File -Append empreintes_SHA256.txt
+
+      - name: Publier la version
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v10.1-build${{ github.run_number }}
+          name: Français'Script 10.1 (fabrication n°${{ github.run_number }})
+          body: |
+            FrancaisScript_10.1_portable.exe : un seul fichier, à poser où tu veux.
+            FrancaisScript_10.1_Windows_dossier.zip : version dossier (démarre plus vite, moins de fausses alertes antivirus).
+            empreintes_SHA256.txt : pour vérifier les fichiers.
+          files: |
+            FrancaisScript_10.1_portable.exe
+            FrancaisScript_10.1_Windows_dossier.zip
+            empreintes_SHA256.txt

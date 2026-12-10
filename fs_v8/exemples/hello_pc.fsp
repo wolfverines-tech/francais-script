@@ -1,0 +1,27 @@
+# ═══════════════════════════════════════════════════════════
+# Hello World — Français'Script v8
+# ═══════════════════════════════════════════════════════════
+
+#cible PC
+
+fonction au_demarrage()
+    afficher("╔═══════════════════════════════╗")
+    afficher("║  Salut de Français'Script !  ║")
+    afficher("╚═══════════════════════════════╝")
+    afficher("")
+
+    afficher("Je vais compter jusqu'à 5 :")
+    pour i de 1 à 5 faire
+        afficher("  → " + i)
+        attendre(200)
+    fin
+
+    afficher("")
+    afficher("Et maintenant, quelques calculs :")
+    afficher("  2 + 3 = " + (2 + 3))
+    afficher("  10 * 7 = " + (10 * 7))
+    afficher("  100 / 4 = " + (100 / 4))
+
+    afficher("")
+    afficher("À bientôt ! ✋")
+fin

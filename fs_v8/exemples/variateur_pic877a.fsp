@@ -1,0 +1,61 @@
+# ═══════════════════════════════════════════════════════════
+# Variateur PIC16F877A — Français'Script v9
+# ═══════════════════════════════════════════════════════════
+# Potentiomètre sur AN0 (RA0) → luminosité de la LED PWM (RC2)
+# Bouton sur RB1 (vers la masse) → allume / éteint la LED RD0
+# Toutes les secondes : état envoyé sur la liaison série
+# F6 : simulation sur le PC · F9 : flashage avec le PICkit 3
+# ═══════════════════════════════════════════════════════════
+
+#cible PIC16F877A
+#horloge 4000000
+
+LED_PWM = RC2
+LED = RD0
+BOUTON = RB1
+
+centiemes = 0
+secondes = 0
+nouvelle_seconde = 0
+allumee = 0
+
+fonction au_demarrage()
+    configurer_pwm(LED_PWM, 1000)
+    afficher("Variateur prêt")
+fin
+
+fonction au_minuterie()
+    centiemes = centiemes + 1
+    si centiemes == 100 alors
+        centiemes = 0
+        secondes = secondes + 1
+        # drapeau : la boucle principale ne peut pas le rater
+        nouvelle_seconde = 1
+    fin
+fin
+
+fonction au_toujours()
+    niveau = lire_adc(0)
+    pourcent = niveau / 5 * 2                   # 0 à 102…
+    si pourcent > 100 alors
+        pourcent = 100                          # … limité à 100 %
+    fin
+    regler_pwm(LED_PWM, pourcent)
+
+    si lire_pin(BOUTON) == 0 alors
+        allumee = 1 - allumee
+        si allumee == 1 alors
+            allumer_pin(LED)
+        sinon
+            eteindre_pin(LED)
+        fin
+        tantque lire_pin(BOUTON) == 0 faire
+            attendre(10)
+        fin
+    fin
+
+    si nouvelle_seconde == 1 alors
+        nouvelle_seconde = 0
+        afficher("t=" + secondes + " s  luminosité=" + pourcent + " %")
+    fin
+fin

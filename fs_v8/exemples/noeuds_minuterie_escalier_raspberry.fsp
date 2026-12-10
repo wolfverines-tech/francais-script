@@ -1,0 +1,89 @@
+# Minuterie d'escalier — exemple du mode Nœuds
+# Bouton broche 13 : allume la lumière (relais broche 11) 30 secondes
+# Les 5 dernières secondes, le voyant broche 12 clignote pour prévenir
+# (modifie-le dans le mode Nœuds : ce texte est réécrit)
+
+#cible RaspberryPi-400
+
+BROCHE_1 = 13
+BROCHE_3 = 11
+BROCHE_8 = 12
+
+variable n1_etat = 0
+variable n5_etat = 0
+variable n5_c = 0
+variable n2_s = 0
+variable n2_reste = 0
+variable n2_p = 0
+variable n2_t = 0
+variable n4_s = 0
+variable n6_s = 0
+variable n7_s = 0
+
+fonction au_demarrage()
+    configurer_pin(BROCHE_1, ENTREE)
+    configurer_pin(BROCHE_3, SORTIE)
+    configurer_pin(BROCHE_8, SORTIE)
+fin
+
+fonction au_toujours()
+    # Entrée (nœud 1)
+    si lire_pin(BROCHE_1) == 0 alors
+        n1_etat = 1
+    sinon
+        n1_etat = 0
+    fin
+    # Clignotant (nœud 5)
+    n5_c = n5_c + 1
+    si n5_c >= 12 alors
+        n5_c = 0
+        n5_etat = 1 - n5_etat
+    fin
+    # Minuterie (nœud 2)
+    si n2_t > 0 alors
+        n2_t = n2_t - 1
+    fin
+    si n1_etat != 0 et n2_p == 0 alors
+        n2_t = 1500
+    fin
+    n2_p = n1_etat
+    si n2_t > 0 alors
+        n2_s = 1
+    sinon
+        n2_s = 0
+    fin
+    n2_reste = n2_t * 20
+    # Sortie (nœud 3)
+    si n2_s != 0 alors
+        allumer_pin(BROCHE_3)
+    sinon
+        eteindre_pin(BROCHE_3)
+    fin
+    # Comparer (nœud 4)
+    si n2_reste < 5000 alors
+        n4_s = 1
+    sinon
+        n4_s = 0
+    fin
+    # ET (nœud 6)
+    si n4_s != 0 et n2_s != 0 alors
+        n6_s = 1
+    sinon
+        n6_s = 0
+    fin
+    # ET (nœud 7)
+    si n6_s != 0 et n5_etat != 0 alors
+        n7_s = 1
+    sinon
+        n7_s = 0
+    fin
+    # Sortie (nœud 8)
+    si n7_s != 0 alors
+        allumer_pin(BROCHE_8)
+    sinon
+        eteindre_pin(BROCHE_8)
+    fin
+    attendre(20)
+fin
+
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"entree","x":40,"y":60,"params":{"broche":"13","appui":"0"}},{"id":2,"type":"minuterie","x":260,"y":60,"params":{"duree":"30000"}},{"id":3,"type":"sortie","x":480,"y":40,"params":{"broche":"11"}},{"id":4,"type":"comparer","x":480,"y":170,"params":{"op":"<","seuil":"5000"}},{"id":5,"type":"clignotant","x":480,"y":300,"params":{"periode":"500"}},{"id":6,"type":"et","x":700,"y":200,"params":{}},{"id":7,"type":"et","x":900,"y":200,"params":{}},{"id":8,"type":"sortie","x":1110,"y":200,"params":{"broche":"12"}}],"fils":[{"de":1,"port_de":"etat","vers":2,"port_vers":"go"},{"de":2,"port_de":"s","vers":3,"port_vers":"e"},{"de":2,"port_de":"reste","vers":4,"port_vers":"a"},{"de":4,"port_de":"s","vers":6,"port_vers":"a"},{"de":2,"port_de":"s","vers":6,"port_vers":"b"},{"de":6,"port_de":"s","vers":7,"port_vers":"a"},{"de":5,"port_de":"etat","vers":7,"port_vers":"b"},{"de":7,"port_de":"s","vers":8,"port_vers":"e"}]}

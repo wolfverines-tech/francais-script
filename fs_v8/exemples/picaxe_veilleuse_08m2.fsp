@@ -1,0 +1,27 @@
+# ═══════════════════════════════════════════════════════════
+# Veilleuse automatique — PICAXE 08M2
+# ═══════════════════════════════════════════════════════════
+# Photorésistance entre +5 V et C.4, résistance 10 kΩ de C.4 vers 0 V.
+# LED + résistance 330 Ω sur C.1 : elle s'allume quand il fait sombre.
+
+#cible PICAXE-08M2
+
+CAPTEUR = "C.4"
+LED = "C.1"
+SEUIL = 300
+variable lumiere = 0
+
+fonction au_demarrage()
+    configurer_pin(LED, SORTIE)
+fin
+
+fonction au_toujours()
+    lumiere = lire_adc(CAPTEUR)
+    si lumiere < SEUIL alors
+        allumer_pin(LED)
+        afficher("Nuit : " + lumiere)
+    sinon
+        eteindre_pin(LED)
+    fin
+    attendre(500)
+fin

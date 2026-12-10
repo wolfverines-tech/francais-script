@@ -1,0 +1,67 @@
+# ═══════════════════════════════════════════════════════════
+# Dé électronique — PICAXE 14M2
+# ═══════════════════════════════════════════════════════════
+# 7 LED disposées comme les points d'un dé :
+#   B.1 haut-gauche   B.2 haut-droite
+#   B.3 milieu-gauche B.4 centre        B.5 milieu-droite
+#   C.0 bas-gauche    C.1 bas-droite
+# Bouton entre C.3 et +5 V (+ 10 kΩ vers 0 V) : on appuie, le dé roule.
+
+#cible PICAXE-14M2
+
+BOUTON = "C.3"
+variable face = 1
+
+fonction tout_eteindre()
+    eteindre_pin("B.1")
+    eteindre_pin("B.2")
+    eteindre_pin("B.3")
+    eteindre_pin("B.4")
+    eteindre_pin("B.5")
+    eteindre_pin("C.0")
+    eteindre_pin("C.1")
+fin
+
+fonction montrer(n)
+    tout_eteindre()
+    # le point du centre pour les faces impaires
+    si n == 1 ou n == 3 ou n == 5 alors
+        allumer_pin("B.4")
+    fin
+    # deux coins opposés à partir de 2
+    si n >= 2 alors
+        allumer_pin("B.1")
+        allumer_pin("C.1")
+    fin
+    # les deux autres coins à partir de 4
+    si n >= 4 alors
+        allumer_pin("B.2")
+        allumer_pin("C.0")
+    fin
+    # la rangée du milieu pour le 6
+    si n == 6 alors
+        allumer_pin("B.3")
+        allumer_pin("B.5")
+    fin
+fin
+
+fonction au_demarrage()
+    configurer_pin(BOUTON, ENTREE)
+    montrer(face)
+fin
+
+fonction au_toujours()
+    si lire_pin(BOUTON) == vrai alors
+        # le dé « roule » quelques fois avant de s'arrêter
+        pour tour de 1 à 8 faire
+            face = aleatoire(1, 6)
+            montrer(face)
+            attendre(60)
+        fin
+        afficher("Face : " + face)
+        # attendre que le bouton soit relâché
+        tant_que lire_pin(BOUTON) == vrai faire
+            attendre(10)
+        fin
+    fin
+fin

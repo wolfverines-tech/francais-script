@@ -1,0 +1,45 @@
+# ═══════════════════════════════════════════════════════════════
+# L'humeur du micro:bit (v2)
+# ═══════════════════════════════════════════════════════════════
+#
+# Un petit programme qui utilise les capacités propres du micro:bit :
+#   - la matrice LED 5×5 pour afficher une émotion
+#   - les boutons A et B pour changer l'humeur
+#   - l'accéléromètre pour détecter une secousse
+#   - le haut-parleur (v2) pour jouer une note
+#
+# Aucun câblage : tout est intégré à la carte.
+#
+# Commandes :
+#   Bouton A  → sourire + note
+#   Bouton B  → triste
+#   Secouer   → surpris + petit air
+#   Rien      → endormi (yeux clos)
+
+#cible microbit-v2
+
+fonction au_demarrage()
+    afficher_image("coeur")
+    attendre(1000)
+    matrice_effacer()
+fin
+
+fonction au_toujours()
+    si bouton_appuye("A") alors
+        afficher_image("content")
+        jouer_note(660, 150)
+    sinon
+        si bouton_appuye("B") alors
+            afficher_image("triste")
+        sinon
+            si geste("shake") alors
+                afficher_image("surpris")
+                jouer_note(440, 100)
+                jouer_note(880, 150)
+            sinon
+                afficher_image("endormi")
+            fin
+        fin
+    fin
+    attendre(80)
+fin
