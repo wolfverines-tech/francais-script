@@ -6,7 +6,7 @@ title Construction de FrancaisScript.exe
 
 echo.
 echo  ===============================================
-echo    Construction de FrancaisScript.exe  (v11.0) 
+echo    Construction de FrancaisScript.exe  (v11.1) 
 echo  ===============================================
 echo.
 

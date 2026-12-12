@@ -1,0 +1,36 @@
+# Variateur de LED — exemple du mode Nœuds
+# Potentiomètre sur GP26, LED + 330 Ω sur GP15 :
+# le potentiomètre règle la luminosité
+# (modifie-le dans le mode Nœuds : ce texte est réécrit)
+
+#cible RP2040-Pico
+
+BROCHE_1 = 26
+BROCHE_3 = 15
+
+variable n1_valeur = 0
+variable n2_s = 0
+variable n2_x = 0
+
+fonction au_demarrage()
+    configurer_pwm(BROCHE_3, 1000)
+fin
+
+fonction au_toujours()
+    # Entrée analogique (nœud 1)
+    n1_valeur = lire_adc(BROCHE_1)
+    # Mise à l'échelle (nœud 2)
+    n2_x = n1_valeur
+    si n2_x < 0 alors
+        n2_x = 0
+    fin
+    si n2_x > 4095 alors
+        n2_x = 4095
+    fin
+    n2_s = 0 + (n2_x - 0) * 100 / (4095)
+    # Sortie variable (PWM) (nœud 3)
+    regler_pwm(BROCHE_3, n2_s)
+    attendre(20)
+fin
+
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"entree_analogique","x":40,"y":60,"params":{"broche":"26"}},{"id":2,"type":"echelle","x":270,"y":60,"params":{"de_min":"0","de_max":"4095","vers_min":"0","vers_max":"100"}},{"id":3,"type":"sortie_pwm","x":500,"y":80,"params":{"broche":"15","frequence":"1000"}}],"fils":[{"de":1,"port_de":"valeur","vers":2,"port_vers":"e"},{"de":2,"port_de":"s","vers":3,"port_vers":"e"}]}

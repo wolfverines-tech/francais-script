@@ -1,0 +1,64 @@
+# Bouton, LED et compteur d'appuis — exemple du mode Nœuds
+# Bouton broche 13 (vers la masse), LED + 330 Ω broche 11
+# La LED s'allume pendant l'appui ; la console compte les appuis
+# (modifie-le dans le mode Nœuds : ce texte est réécrit)
+
+#cible OrangePi-One
+
+BROCHE_1 = 13
+BROCHE_2 = 11
+
+variable n1_etat = 0
+variable n3_s = 0
+variable n3_p = 0
+variable n4_valeur = 0
+variable n4_atteint = 0
+variable n4_p = 0
+variable n5_p = 0
+variable n5_f = 1
+
+fonction au_demarrage()
+    configurer_pin(BROCHE_1, ENTREE)
+    configurer_pin(BROCHE_2, SORTIE)
+fin
+
+fonction au_toujours()
+    # Entrée (nœud 1)
+    si lire_pin(BROCHE_1) == 0 alors
+        n1_etat = 1
+    sinon
+        n1_etat = 0
+    fin
+    # Sortie (nœud 2)
+    si n1_etat != 0 alors
+        allumer_pin(BROCHE_2)
+    sinon
+        eteindre_pin(BROCHE_2)
+    fin
+    # Front montant (nœud 3)
+    si n1_etat != 0 et n3_p == 0 alors
+        n3_s = 1
+    sinon
+        n3_s = 0
+    fin
+    n3_p = n1_etat
+    # Compteur (nœud 4)
+    si n3_s != 0 et n4_p == 0 alors
+        n4_valeur = n4_valeur + 1
+    fin
+    n4_p = n3_s
+    si n4_valeur >= 100 alors
+        n4_atteint = 1
+    sinon
+        n4_atteint = 0
+    fin
+    # Afficher (nœud 5)
+    si n4_valeur != n5_p ou n5_f == 1 alors
+        afficher("Appui n° " + n4_valeur)
+        n5_p = n4_valeur
+        n5_f = 0
+    fin
+    attendre(20)
+fin
+
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"entree","x":40,"y":60,"params":{"broche":"13","appui":"0"}},{"id":2,"type":"sortie","x":270,"y":30,"params":{"broche":"11"}},{"id":3,"type":"front","x":270,"y":160,"params":{}},{"id":4,"type":"compteur","x":500,"y":160,"params":{"objectif":"100"}},{"id":5,"type":"afficher","x":730,"y":160,"params":{"texte":"Appui n° "}}],"fils":[{"de":1,"port_de":"etat","vers":2,"port_vers":"e"},{"de":1,"port_de":"etat","vers":3,"port_vers":"e"},{"de":3,"port_de":"s","vers":4,"port_vers":"plus"},{"de":4,"port_de":"valeur","vers":5,"port_vers":"e"}]}

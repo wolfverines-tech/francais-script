@@ -1,4 +1,4 @@
-# Carnet de bord — Français'Script 11.0
+# Carnet de bord — Français'Script 11.0 et 11.1
 
 12 décembre 2026
 
@@ -100,3 +100,45 @@ Les chapitres sur les Blocs, le Câblage et les dessinateurs ont été retirés.
 | F8 | Continuer |
 | Ctrl+F2 | Arrêter |
 | F9 | Vérifier |
+
+## 9. Version 11.1 : les composants dans les nœuds
+
+Demande de Fabrice : les exemples des cartes existaient en code, mais pas en nœuds, et il manquait les composants (afficheurs, capteurs…) dans le mode Nœuds.
+
+**13 nouveaux nœuds.** Chacun est grisé sur les cartes qui n'ont pas la fonction.
+
+- **Entrées** (micro:bit) :
+  - Bouton A / B ;
+  - Accéléromètre (axe x, y ou z) ;
+  - Geste (secouée, penchée, face en haut ou en bas, en chute) ;
+  - Température.
+- **Calcul** :
+  - Hasard : un nombre tiré à chaque front sur « Tirer » ;
+  - Texte + nombre : par exemple « 21 » devient « 21 °C ».
+- **Sorties** :
+  - Servomoteur : de 0 à 180°, PWM à 50 Hz.
+- **Nouvelle famille rose « Afficheurs, sons, réseau »** :
+  - Afficheur 4 chiffres (TM1637), avec ses deux broches CLK et DIO ;
+  - Écran LCD 16×2 en I2C : un texte devant puis la valeur, ou un texte fixe si l'entrée n'est pas reliée ;
+  - Image et Nombre sur la matrice du micro:bit ;
+  - Note de musique ;
+  - Envoi OSC en WiFi, pour une console lumière ou un logiciel son.
+
+Les afficheurs et l'OSC n'écrivent que **quand la valeur change**. Cela évite de saturer l'écran ou le réseau.
+
+**11 nouveaux exemples en nœuds** :
+
+| Carte | Exemples |
+|---|---|
+| ESP32 | compteur sur afficheur 4 chiffres, mesure sur écran LCD, servo, envoi OSC |
+| Pico | variateur |
+| micro:bit | humeur, dé, niveau à bulle |
+| PIC16F84A | clignotant |
+| PICAXE | variateur |
+| Orange Pi | bouton + LED + compteur |
+
+Avec les 3 exemples de la 10.1, il y a désormais **14 exemples en nœuds**. Ils compilent tous pour leur carte.
+
+**Vérifications** : 3 nouveaux tests (composants ESP32, composants micro:bit, nœuds grisés selon la carte) ; le test des exemples vérifie maintenant les 14. **369 tests OK**.
+
+**Mode d'emploi** : au chapitre 6, un tableau des nœuds de composants et un tableau des 14 exemples.

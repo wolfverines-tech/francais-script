@@ -1,0 +1,72 @@
+# Compteur sur afficheur 4 chiffres — exemple du mode Nœuds
+# Afficheur TM1637 : CLK broche 18, DIO broche 19, 5 V et GND
+# Bouton broche 4 : compte · bouton BOOT (0) : remise à zéro
+# (modifie-le dans le mode Nœuds : ce texte est réécrit)
+
+#cible ESP32-DevKit
+
+BROCHE_1 = 4
+BROCHE_2 = 0
+BROCHE_5_CLK = 18
+BROCHE_5_DIO = 19
+
+variable n1_etat = 0
+variable n2_etat = 0
+variable n3_s = 0
+variable n3_p = 0
+variable n4_valeur = 0
+variable n4_atteint = 0
+variable n4_p = 0
+variable n5_aff = 0
+variable n5_p = 0
+variable n5_f = 1
+
+fonction au_demarrage()
+    configurer_pin(BROCHE_1, ENTREE)
+    configurer_pin(BROCHE_2, ENTREE)
+    n5_aff = creer_afficheur_tm1637(BROCHE_5_CLK, BROCHE_5_DIO)
+fin
+
+fonction au_toujours()
+    # Entrée (nœud 1)
+    si lire_pin(BROCHE_1) == 0 alors
+        n1_etat = 1
+    sinon
+        n1_etat = 0
+    fin
+    # Entrée (nœud 2)
+    si lire_pin(BROCHE_2) == 0 alors
+        n2_etat = 1
+    sinon
+        n2_etat = 0
+    fin
+    # Front montant (nœud 3)
+    si n1_etat != 0 et n3_p == 0 alors
+        n3_s = 1
+    sinon
+        n3_s = 0
+    fin
+    n3_p = n1_etat
+    # Compteur (nœud 4)
+    si n3_s != 0 et n4_p == 0 alors
+        n4_valeur = n4_valeur + 1
+    fin
+    n4_p = n3_s
+    si n2_etat != 0 alors
+        n4_valeur = 0
+    fin
+    si n4_valeur >= 9999 alors
+        n4_atteint = 1
+    sinon
+        n4_atteint = 0
+    fin
+    # Afficheur 4 chiffres (nœud 5)
+    si n4_valeur != n5_p ou n5_f == 1 alors
+        afficher_nombre(n5_aff, n4_valeur)
+        n5_p = n4_valeur
+        n5_f = 0
+    fin
+    attendre(20)
+fin
+
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"entree","x":40,"y":40,"params":{"broche":"4","appui":"0"}},{"id":2,"type":"entree","x":40,"y":200,"params":{"broche":"0","appui":"0"}},{"id":3,"type":"front","x":270,"y":40,"params":{}},{"id":4,"type":"compteur","x":500,"y":60,"params":{"objectif":"9999"}},{"id":5,"type":"afficheur_4","x":730,"y":60,"params":{"clk":"18","dio":"19"}}],"fils":[{"de":1,"port_de":"etat","vers":3,"port_vers":"e"},{"de":3,"port_de":"s","vers":4,"port_vers":"plus"},{"de":2,"port_de":"etat","vers":4,"port_vers":"raz"},{"de":4,"port_de":"valeur","vers":5,"port_vers":"e"}]}

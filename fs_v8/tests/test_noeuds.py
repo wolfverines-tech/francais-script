@@ -97,10 +97,56 @@ class TestGeneration(unittest.TestCase):
         self.assertTrue(noeud_possible("afficher", {"afficher", "texte"}))
 
 
+class TestComposants(unittest.TestCase):
+    """Nœuds de composants : afficheurs, servo, micro:bit, OSC."""
+
+    def _ok(self, carte, noeuds, fils):
+        g = {"version": 1, "cadence": 20, "noeuds": noeuds, "fils": fils}
+        res = compiler(generer_fs(g, carte))
+        self.assertTrue(res.succes, res.erreurs)
+        return generer_fs(g, carte)
+
+    def test_esp32(self):
+        code = self._ok("ESP32-DevKit", [
+            N(1, "entree_analogique", broche="34"), N(2, "servo"),
+            N(3, "afficheur_4"), N(4, "lcd"), N(5, "osc"), N(6, "texte"),
+            N(7, "lcd", ligne="2", texte="Bonjour")],
+            [F(1, "valeur", 2, "e"), F(1, "valeur", 3, "e"),
+             F(1, "valeur", 4, "e"), F(1, "valeur", 5, "e"),
+             F(1, "valeur", 6, "e")])
+        self.assertIn("creer_afficheur_tm1637(BROCHE_3_CLK, BROCHE_3_DIO)", code)
+        self.assertIn('lcd_ecrire(n7_lcd, 1, 0, "Bonjour")', code)
+        self.assertIn("configurer_pwm(BROCHE_2, 50)", code)
+        self.assertIn('OSC_destination("192.168.1.100", 8000)', code)
+
+    def test_microbit(self):
+        code = self._ok("microbit-v2", [
+            N(1, "bouton_ab", bouton="B"), N(2, "image", image="triste"),
+            N(3, "geste"), N(4, "hasard"), N(5, "nombre_matrice"),
+            N(6, "note"), N(7, "accelerometre", axe="y"),
+            N(8, "temperature")],
+            [F(1, "etat", 2, "e"), F(3, "etat", 4, "tirer"),
+             F(4, "valeur", 5, "e"), F(3, "etat", 6, "e")])
+        self.assertIn('bouton_appuye("B")', code)
+        self.assertIn('geste("shake")', code)
+        self.assertIn("accelero_y()", code)
+
+    def test_grise_selon_la_carte(self):
+        from ..noyau.cible import obtenir_cible
+        esp = obtenir_cible("ESP32-DevKit").fonctions_natives()
+        mb = obtenir_cible("microbit-v2").fonctions_natives()
+        pic = obtenir_cible("PIC16F877A").fonctions_natives()
+        self.assertTrue(noeud_possible("afficheur_4", esp))
+        self.assertFalse(noeud_possible("bouton_ab", esp))
+        self.assertTrue(noeud_possible("bouton_ab", mb))
+        self.assertFalse(noeud_possible("servo", pic))
+        self.assertFalse(noeud_possible("lcd", pic))
+
+
 class TestExemples(unittest.TestCase):
     def test_exemples(self):
         noms = [f for f in os.listdir(EXEMPLES) if f.startswith("noeuds_")]
-        self.assertGreaterEqual(len(noms), 3)
+        self.assertGreaterEqual(len(noms), 14)
         for n in noms:
             with self.subTest(n):
                 with open(os.path.join(EXEMPLES, n), encoding="utf-8") as f:

@@ -32,7 +32,7 @@ from .ide_graphique import (IDEFrancaisScript, Couleurs, InfoBulle,
 from .noyau.cible import obtenir_cible, Famille
 from .pas_a_pas import instrumenter, lire_message
 
-VERSION = "11.0"
+VERSION = "11.1"
 
 THEMES = {
     "clair": dict(
@@ -1195,7 +1195,10 @@ class IDESimple(IDEFrancaisScript):
             "• La console accepte les réponses au programme (demander).\n"
             "• Nœuds, Montage simulé, Exemples, Ma carte et Code produit : "
             "panneaux à ouvrir par le menu Affichage.\n"
-            "• Thème clair ou foncé, taille du texte réglable.",
+            "• Thème clair ou foncé, taille du texte réglable.\n"
+            "• 11.1 : nœuds de composants (afficheur 4 chiffres, écran "
+            "LCD, servo, micro:bit, envoi OSC…) et 11 nouveaux exemples "
+            "en nœuds.",
             parent=self.racine)
 
     def _a_propos(self):

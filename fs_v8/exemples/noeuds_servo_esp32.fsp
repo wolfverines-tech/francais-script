@@ -1,0 +1,36 @@
+# Servomoteur piloté par un potentiomètre — exemple du mode Nœuds
+# Servo : commande broche 13, + sur 5 V, - sur GND · potentiomètre broche 34
+# Tourner le potentiomètre fait tourner le servo de 0 à 180°
+# (modifie-le dans le mode Nœuds : ce texte est réécrit)
+
+#cible ESP32-DevKit
+
+BROCHE_1 = 34
+BROCHE_3 = 13
+
+variable n1_valeur = 0
+variable n2_s = 0
+variable n2_x = 0
+
+fonction au_demarrage()
+    configurer_pwm(BROCHE_3, 50)
+fin
+
+fonction au_toujours()
+    # Entrée analogique (nœud 1)
+    n1_valeur = lire_adc(BROCHE_1)
+    # Mise à l'échelle (nœud 2)
+    n2_x = n1_valeur
+    si n2_x < 0 alors
+        n2_x = 0
+    fin
+    si n2_x > 4095 alors
+        n2_x = 4095
+    fin
+    n2_s = 0 + (n2_x - 0) * 180 / (4095)
+    # Servomoteur (nœud 3)
+    regler_pwm(BROCHE_3, 2.5 + n2_s * 10 / 180)
+    attendre(20)
+fin
+
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"entree_analogique","x":40,"y":60,"params":{"broche":"34"}},{"id":2,"type":"echelle","x":270,"y":60,"params":{"de_min":"0","de_max":"4095","vers_min":"0","vers_max":"180"}},{"id":3,"type":"servo","x":500,"y":80,"params":{"broche":"13"}}],"fils":[{"de":1,"port_de":"valeur","vers":2,"port_vers":"e"},{"de":2,"port_de":"s","vers":3,"port_vers":"e"}]}

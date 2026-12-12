@@ -35,7 +35,18 @@ CATEGORIES = [
     ("calcul", "Calcul", "#14b8a6"),
     ("temps", "Mémoire et temps", "#f59e0b"),
     ("sorties", "Sorties", "#ef4444"),
+    ("composants", "Afficheurs, sons, réseau", "#ec4899"),
 ]
+
+IMAGES_MICROBIT = ["coeur", "coeur_petit", "content", "triste", "surpris",
+                   "endormi", "confus", "oui", "non", "fleche_haut",
+                   "fleche_bas", "fleche_gauche", "fleche_droite", "maison",
+                   "canard", "tortue", "papillon", "musique", "diamant",
+                   "carre", "triangle", "cible"]
+GESTES = {"secouée": "shake", "penchée en haut": "up",
+          "penchée en bas": "down", "penchée à gauche": "left",
+          "penchée à droite": "right", "face en haut": "face up",
+          "face en bas": "face down", "en chute": "freefall"}
 
 OPS_COMPARER = [">", ">=", "<", "<=", "==", "!="]
 OPS_CALCUL = ["+", "-", "×", "÷", "plus petit", "plus grand"]
@@ -144,6 +155,98 @@ NOEUDS = {
                      entrees=[("e", "Valeur")],
                      params=[("texte", "Texte devant", "Valeur : ", None)],
                      besoin=["afficher", "texte"]),
+    "servo": dict(cat="sorties", titre="Servomoteur",
+                  aide="Tourne le servo à l'angle donné (0 à 180°). "
+                       "Fil de commande sur la broche, + sur 5 V.",
+                  entrees=[("e", "Angle (°)")],
+                  params=[("broche", "Broche", "13", None)],
+                  besoin=["regler_pwm", "racine"]),
+    # ── entrées des cartes ──
+    "bouton_ab": dict(cat="entrees", titre="Bouton A / B",
+                      aide="Bouton A ou B du micro:bit : 1 quand il est "
+                           "appuyé.",
+                      sorties=[("etat", "Appuyé")],
+                      params=[("bouton", "Bouton", "A", ["A", "B"])],
+                      besoin=["bouton_appuye"]),
+    "accelerometre": dict(cat="entrees", titre="Accéléromètre",
+                          aide="Inclinaison de la carte sur un axe, "
+                               "d'environ −1024 à +1024 (0 = à plat).",
+                          sorties=[("valeur", "Valeur")],
+                          params=[("axe", "Axe", "x", ["x", "y", "z"])],
+                          besoin=["accelero_x"]),
+    "geste": dict(cat="entrees", titre="Geste",
+                  aide="1 quand la carte est secouée, penchée, retournée…",
+                  sorties=[("etat", "Détecté")],
+                  params=[("geste", "Geste", "secouée", list(GESTES))],
+                  besoin=["geste"]),
+    "temperature": dict(cat="entrees", titre="Température",
+                        aide="Température de la carte en °C (capteur "
+                             "intégré).",
+                        sorties=[("valeur", "°C")],
+                        besoin=["temperature"]),
+    "hasard": dict(cat="calcul", titre="Hasard",
+                   aide="Tire un nombre au hasard entre le minimum et le "
+                        "maximum chaque fois que « Tirer » passe à 1, et le "
+                        "garde.",
+                   entrees=[("tirer", "Tirer")],
+                   sorties=[("valeur", "Nombre")],
+                   params=[("min", "Minimum", "1", None),
+                           ("max", "Maximum", "6", None)],
+                   besoin=["aleatoire"]),
+    "texte": dict(cat="calcul", titre="Texte + nombre",
+                  aide="Fabrique un texte : ce qui est devant, la valeur, "
+                       "puis ce qui est derrière (ex. « 21 °C »).",
+                  entrees=[("e", "Valeur")], sorties=[("s", "Texte")],
+                  params=[("avant", "Devant", "", None),
+                          ("apres", "Derrière", " %", None)],
+                  besoin=["texte"]),
+    # ── afficheurs, sons, réseau ──
+    "afficheur_4": dict(cat="composants", titre="Afficheur 4 chiffres",
+                        aide="Afficheur à 4 chiffres (module TM1637) : "
+                             "montre la valeur quand elle change.",
+                        entrees=[("e", "Nombre")],
+                        params=[("clk", "Broche CLK", "18", None),
+                                ("dio", "Broche DIO", "19", None)],
+                        besoin=["creer_afficheur_tm1637"]),
+    "lcd": dict(cat="composants", titre="Écran LCD 16×2",
+                aide="Écran LCD I2C (adresse 0x27 le plus souvent). Écrit "
+                     "le texte devant puis la valeur, quand elle change. "
+                     "Sans fil, n'écrit que le texte.",
+                entrees=[("e", "Valeur")],
+                params=[("ligne", "Ligne", "1", ["1", "2"]),
+                        ("colonne", "Colonne (1 à 16)", "1", None),
+                        ("texte", "Texte devant", "Valeur : ", None),
+                        ("adresse", "Adresse I2C", "0x27", None)],
+                besoin=["creer_lcd_i2c"]),
+    "image": dict(cat="composants", titre="Image (matrice)",
+                  aide="Montre une image sur la matrice de LED quand "
+                       "l'entrée vaut 1, l'efface quand elle repasse à 0.",
+                  entrees=[("e", "Montrer")],
+                  params=[("image", "Image", "coeur", IMAGES_MICROBIT)],
+                  besoin=["afficher_image"]),
+    "nombre_matrice": dict(cat="composants", titre="Nombre (matrice)",
+                           aide="Montre la valeur sur la matrice de LED "
+                                "quand elle change.",
+                           entrees=[("e", "Nombre")],
+                           besoin=["afficher_image"]),
+    "note": dict(cat="composants", titre="Note de musique",
+                 aide="Joue une note quand l'entrée passe à 1 (haut-parleur "
+                      "du micro:bit v2).",
+                 entrees=[("e", "Jouer")],
+                 params=[("frequence", "Fréquence (Hz)", "440", None),
+                         ("duree", "Durée (ms)", "200", None)],
+                 besoin=["jouer_note"]),
+    "osc": dict(cat="composants", titre="Envoi OSC (WiFi)",
+                aide="Se connecte au WiFi au démarrage, puis envoie la "
+                     "valeur en OSC (console lumière, logiciel son…) quand "
+                     "elle change.",
+                entrees=[("e", "Valeur")],
+                params=[("adresse", "Adresse OSC", "/capteur/1", None),
+                        ("ip", "Ordinateur (IP)", "192.168.1.100", None),
+                        ("port", "Port", "8000", None),
+                        ("reseau", "Réseau WiFi", "MonReseau", None),
+                        ("mdp", "Mot de passe WiFi", "MotDePasse", None)],
+                besoin=["OSC_envoyer"]),
 }
 
 for d in NOEUDS.values():
@@ -241,6 +344,17 @@ def generer_fs(graphe, cible_nom: str) -> str:
         if valeur in ('""', ""):
             raise ErreurNoeuds(f"« {NOEUDS[n['type']]['titre']} » : indique "
                                "la broche")
+        constantes.append(f"{nom} = {valeur}")
+        return nom
+
+    def broche_param(n, cle, suffixe):
+        """Constante BROCHE_<id>_<suffixe> pour un nœud à plusieurs
+        broches."""
+        valeur = _broche(n.get("params", {}).get(cle, ""))
+        if valeur in ('""', ""):
+            raise ErreurNoeuds(f"« {NOEUDS[n['type']]['titre']} » : indique "
+                               f"la broche {suffixe}")
+        nom = f"BROCHE_{n['id']}_{suffixe}"
         constantes.append(f"{nom} = {valeur}")
         return nom
 
@@ -415,6 +529,107 @@ def generer_fs(graphe, cible_nom: str) -> str:
             f_ = _nombre(param("frequence"), "la fréquence", titre)
             debut.append(f"    configurer_pwm({b}, {f_})")
             boucle.append(f"    regler_pwm({b}, {entree(n, 'e')})")
+        elif t == "servo":
+            b = broche(n)
+            debut.append(f"    configurer_pwm({b}, 50)")
+            boucle.append(f"    regler_pwm({b}, 2.5 + {entree(n, 'e')} * 10 / 180)")
+        elif t == "bouton_ab":
+            boucle += si(f"bouton_appuye(\"{param('bouton')}\")", o + "etat")
+        elif t == "accelerometre":
+            axe = param("axe") if param("axe") in ("x", "y", "z") else "x"
+            boucle.append(f"    {o}valeur = accelero_{axe}()")
+        elif t == "geste":
+            g = GESTES.get(param("geste"), "shake")
+            boucle += si(f"geste(\"{g}\")", o + "etat")
+        elif t == "temperature":
+            boucle.append(f"    {o}valeur = temperature()")
+        elif t == "hasard":
+            a = _nombre(param("min"), "le minimum", titre)
+            b = _nombre(param("max"), "le maximum", titre)
+            prec = var(f"n{i}_p")
+            e = entree(n, "tirer")
+            boucle += [f"    si {e} != 0 et {prec} == 0 alors",
+                       f"        {o}valeur = aleatoire({a}, {b})", "    fin",
+                       f"    {prec} = {e}"]
+        elif t == "texte":
+            av = str(param("avant")).replace('"', "'")
+            ap = str(param("apres")).replace('"', "'")
+            boucle.append(f"    {o}s = \"{av}\" + {entree(n, 'e')} + \"{ap}\"")
+        elif t == "afficheur_4":
+            clk = broche_param(n, "clk", "CLK")
+            dio = broche_param(n, "dio", "DIO")
+            aff = var(f"n{i}_aff")
+            prec = var(f"n{i}_p")
+            premier = var(f"n{i}_f", 1)
+            debut.append(f"    {aff} = creer_afficheur_tm1637({clk}, {dio})")
+            e = entree(n, "e")
+            boucle += [f"    si {e} != {prec} ou {premier} == 1 alors",
+                       f"        afficher_nombre({aff}, {e})",
+                       f"        {prec} = {e}", f"        {premier} = 0",
+                       "    fin"]
+        elif t == "lcd":
+            adr = str(param("adresse")).strip() or "0x27"
+            if not (adr.lower().startswith("0x") or adr.isdigit()):
+                raise ErreurNoeuds(f"« {titre} » : adresse I2C du type 0x27")
+            ecran = var(f"n{i}_lcd")
+            ligne = 1 if str(param("ligne")) == "2" else 0
+            col = max(0, int(_nombre(param("colonne"), "la colonne", titre)) - 1)
+            texte = str(param("texte")).replace('"', "'")
+            debut.append(f"    {ecran} = creer_lcd_i2c({adr}, 16, 2)")
+            if (i, "e") in entree_de:
+                prec = var(f"n{i}_p")
+                premier = var(f"n{i}_f", 1)
+                e = entree_de[(i, "e")]
+                place = max(1, 16 - col - len(texte))
+                boucle += [f"    si {e} != {prec} ou {premier} == 1 alors",
+                           f"        lcd_ecrire({ecran}, {ligne}, {col}, "
+                           f"\"{texte}\" + {e} + \"{' ' * place}\")",
+                           f"        {prec} = {e}", f"        {premier} = 0",
+                           "    fin"]
+            else:
+                debut.append(f"    lcd_ecrire({ecran}, {ligne}, {col}, "
+                             f"\"{texte}\")")
+        elif t == "image":
+            img = param("image")
+            if img not in IMAGES_MICROBIT:
+                img = "coeur"
+            prec = var(f"n{i}_p")
+            e = entree(n, "e")
+            boucle += [f"    si {e} != 0 et {prec} == 0 alors",
+                       f"        afficher_image(\"{img}\")",
+                       "    fin",
+                       f"    si {e} == 0 et {prec} != 0 alors",
+                       "        matrice_effacer()", "    fin",
+                       f"    {prec} = {e}"]
+        elif t == "nombre_matrice":
+            prec = var(f"n{i}_p")
+            premier = var(f"n{i}_f", 1)
+            e = entree(n, "e")
+            boucle += [f"    si {e} != {prec} ou {premier} == 1 alors",
+                       f"        afficher_image({e})",
+                       f"        {prec} = {e}", f"        {premier} = 0",
+                       "    fin"]
+        elif t == "note":
+            f_ = _nombre(param("frequence"), "la fréquence", titre)
+            d_ = _nombre(param("duree"), "la durée", titre)
+            prec = var(f"n{i}_p")
+            e = entree(n, "e")
+            boucle += [f"    si {e} != 0 et {prec} == 0 alors",
+                       f"        jouer_note({f_}, {d_})", "    fin",
+                       f"    {prec} = {e}"]
+        elif t == "osc":
+            def q(k):
+                return '"' + str(param(k)).replace('"', "'") + '"'
+            port = _nombre(param("port"), "le port", titre)
+            debut += [f"    WiFi_connecter({q('reseau')}, {q('mdp')})",
+                      f"    OSC_destination({q('ip')}, {port})"]
+            prec = var(f"n{i}_p")
+            premier = var(f"n{i}_f", 1)
+            e = entree(n, "e")
+            boucle += [f"    si {e} != {prec} ou {premier} == 1 alors",
+                       f"        OSC_envoyer({q('adresse')}, {e})",
+                       f"        {prec} = {e}", f"        {premier} = 0",
+                       "    fin"]
         elif t == "afficher":
             prec = var(f"n{i}_p")
             premier = var(f"n{i}_f", 1)
@@ -787,6 +1002,26 @@ class VueNoeuds:
             return p.get("op", "")
         if t == "compteur":
             return f"objectif {p.get('objectif')}"
+        if t == "afficheur_4":
+            return f"CLK {p.get('clk')} · DIO {p.get('dio')}"
+        if t == "lcd":
+            return f"ligne {p.get('ligne')} · {p.get('adresse')}"
+        if t in ("bouton_ab",):
+            return f"bouton {p.get('bouton')}"
+        if t == "accelerometre":
+            return f"axe {p.get('axe')}"
+        if t == "geste":
+            return str(p.get("geste"))
+        if t == "image":
+            return str(p.get("image"))
+        if t == "hasard":
+            return f"{p.get('min')} à {p.get('max')}"
+        if t == "note":
+            return f"{p.get('frequence')} Hz"
+        if t == "osc":
+            return str(p.get("adresse"))
+        if t == "texte":
+            return f"{p.get('avant')}…{p.get('apres')}"
         return ""
 
     # ── souris ───────────────────────────────────────────────────────

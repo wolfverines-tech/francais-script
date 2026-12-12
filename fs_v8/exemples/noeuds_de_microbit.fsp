@@ -1,0 +1,44 @@
+# Dé électronique : secoue la carte — exemple du mode Nœuds
+# Secoue la carte : un nombre de 1 à 6 s'affiche, avec un petit bip
+# (modifie-le dans le mode Nœuds : ce texte est réécrit)
+
+#cible microbit-v2
+
+variable n1_etat = 0
+variable n2_valeur = 0
+variable n2_p = 0
+variable n4_p = 0
+variable n3_p = 0
+variable n3_f = 1
+
+fonction au_demarrage()
+    attendre(1)
+fin
+
+fonction au_toujours()
+    # Geste (nœud 1)
+    si geste("shake") alors
+        n1_etat = 1
+    sinon
+        n1_etat = 0
+    fin
+    # Hasard (nœud 2)
+    si n1_etat != 0 et n2_p == 0 alors
+        n2_valeur = aleatoire(1, 6)
+    fin
+    n2_p = n1_etat
+    # Note de musique (nœud 4)
+    si n1_etat != 0 et n4_p == 0 alors
+        jouer_note(660, 100)
+    fin
+    n4_p = n1_etat
+    # Nombre (matrice) (nœud 3)
+    si n2_valeur != n3_p ou n3_f == 1 alors
+        afficher_image(n2_valeur)
+        n3_p = n2_valeur
+        n3_f = 0
+    fin
+    attendre(20)
+fin
+
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"geste","x":40,"y":80,"params":{"geste":"secouée"}},{"id":2,"type":"hasard","x":270,"y":40,"params":{"min":"1","max":"6"}},{"id":3,"type":"nombre_matrice","x":500,"y":50,"params":{}},{"id":4,"type":"note","x":270,"y":200,"params":{"frequence":"660","duree":"100"}}],"fils":[{"de":1,"port_de":"etat","vers":2,"port_vers":"tirer"},{"de":2,"port_de":"valeur","vers":3,"port_vers":"e"},{"de":1,"port_de":"etat","vers":4,"port_vers":"e"}]}

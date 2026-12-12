@@ -1,0 +1,49 @@
+# Clignotant tant que le bouton est appuyé — exemple du mode Nœuds
+# LED + 330 Ω sur RB0 (patte 6), bouton sur RB1 (patte 7) avec 10 kΩ vers 0 V
+# Tant que le bouton est appuyé, la LED clignote (1 seconde)
+# (modifie-le dans le mode Nœuds : ce texte est réécrit)
+
+#cible PIC16F84A
+
+BROCHE_1 = RB1
+BROCHE_4 = RB0
+
+variable n1_etat = 0
+variable n2_etat = 0
+variable n2_c = 0
+variable n3_s = 0
+
+fonction au_demarrage()
+    configurer_pin(BROCHE_1, ENTREE)
+    configurer_pin(BROCHE_4, SORTIE)
+fin
+
+fonction au_toujours()
+    # Entrée (nœud 1)
+    si lire_pin(BROCHE_1) == 1 alors
+        n1_etat = 1
+    sinon
+        n1_etat = 0
+    fin
+    # Clignotant (nœud 2)
+    n2_c = n2_c + 1
+    si n2_c >= 25 alors
+        n2_c = 0
+        n2_etat = 1 - n2_etat
+    fin
+    # ET (nœud 3)
+    si n1_etat != 0 et n2_etat != 0 alors
+        n3_s = 1
+    sinon
+        n3_s = 0
+    fin
+    # Sortie (nœud 4)
+    si n3_s != 0 alors
+        allumer_pin(BROCHE_4)
+    sinon
+        eteindre_pin(BROCHE_4)
+    fin
+    attendre(20)
+fin
+
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"entree","x":40,"y":40,"params":{"broche":"RB1","appui":"1"}},{"id":2,"type":"clignotant","x":40,"y":190,"params":{"periode":"1000"}},{"id":3,"type":"et","x":270,"y":110,"params":{}},{"id":4,"type":"sortie","x":500,"y":110,"params":{"broche":"RB0"}}],"fils":[{"de":1,"port_de":"etat","vers":3,"port_vers":"a"},{"de":2,"port_de":"etat","vers":3,"port_vers":"b"},{"de":3,"port_de":"s","vers":4,"port_vers":"e"}]}

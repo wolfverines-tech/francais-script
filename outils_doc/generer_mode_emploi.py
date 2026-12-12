@@ -21,7 +21,7 @@ from PIL import Image as PILImage
 
 from fs_v8.noyau.cible import obtenir_cible
 
-VERSION = "11.0"
+VERSION = "11.1"
 IMG = "/tmp/manuel/img/"
 SORTIE = "/tmp/manuel/Francais_Script_mode_emploi.pdf"
 
@@ -457,7 +457,7 @@ puces("<b>Pas à pas</b> : le programme s'arrête à chaque ligne, la ligne "
       "ont été retirés. Les fenêtres PC et l'écran tactile se programment "
       "toujours, en écrivant le code.")
 h2("Installation")
-puces("Télécharge <b>FrancaisScript_11.0_portable.exe</b> et pose-le où tu "
+puces("Télécharge <b>FrancaisScript_11.1_portable.exe</b> et pose-le où tu "
       "veux (bureau, clé USB) : c'est un seul fichier, sans installation. "
       "La version « dossier » (zip) démarre plus vite.",
       "Au premier lancement, Windows peut afficher « Windows a protégé votre "
@@ -991,8 +991,37 @@ tableau(["Nœud", "Ce qu'il fait"],
          ["Sortie variable (PWM)", "Règle une LED ou un moteur de 0 à "
           "100 %."],
          ["Afficher", "Écrit la valeur dans les messages quand elle "
-          "change."]],
+          "change."],
+         ["Servomoteur", "Tourne le servo à l'angle reçu (0 à 180°). ESP32, "
+          "Pico, micro:bit, cartes Linux."]],
         [4.2 * cm, 12.8 * cm])
+h2("Les nœuds de composants")
+p("Ces nœuds pilotent directement un composant ou un capteur. Ils ne sont "
+  "disponibles que sur les cartes qui l'ont (sinon ils sont grisés).")
+tableau(["Nœud", "Ce qu'il fait", "Cartes"],
+        [["Afficheur 4 chiffres", "Montre la valeur sur un module TM1637 "
+          "(broches CLK et DIO).", "ESP32, Pico, micro:bit"],
+         ["Écran LCD 16×2", "Écrit un texte et la valeur sur une ligne d'un "
+          "écran LCD I2C (adresse 0x27 le plus souvent). Sans fil : un "
+          "texte fixe.", "ESP32, Pico, micro:bit"],
+         ["Texte + nombre", "Fabrique un texte : « 21 » devient « 21 °C ».",
+          "cartes qui gèrent le texte"],
+         ["Hasard", "Tire un nombre entre un minimum et un maximum à chaque "
+          "front sur « Tirer ».", "toutes sauf PIC"],
+         ["Bouton A / B", "Les boutons du micro:bit.", "micro:bit"],
+         ["Accéléromètre", "Inclinaison sur l'axe x, y ou z.", "micro:bit"],
+         ["Geste", "Carte secouée, penchée, retournée, en chute.",
+          "micro:bit"],
+         ["Température", "Capteur intégré, en °C.", "micro:bit"],
+         ["Image (matrice)", "Montre une image (cœur, flèche, content…) quand "
+          "l'entrée vaut 1.", "micro:bit"],
+         ["Nombre (matrice)", "Montre la valeur sur la matrice de LED.",
+          "micro:bit"],
+         ["Note de musique", "Joue une note sur le haut-parleur.",
+          "micro:bit v2"],
+         ["Envoi OSC (WiFi)", "Se connecte au WiFi et envoie la valeur en OSC "
+          "à une console lumière ou un logiciel son.", "ESP32, Pico W"]],
+        [3.8 * cm, 9.4 * cm, 3.8 * cm])
 h2("Le programme produit")
 p("Le bouton <b>Voir le programme produit</b> ouvre l'onglet Code : chaque "
   "nœud y est un petit paragraphe commenté, calculé dans l'ordre des fils, "
@@ -1007,12 +1036,40 @@ note("Le texte du programme est <b>réécrit à chaque changement</b> du "
 note("Un fil qui ferait une boucle (la sortie d'un nœud qui revient sur "
      "lui-même) est refusé : pour mémoriser un état, utilise les nœuds "
      "Mémoire, Télérupteur ou Compteur.")
-h2("Trois exemples pour démarrer")
-puces("<b>noeuds_compteur_esp32</b> : le schéma de l'image ci-dessus.",
-      "<b>noeuds_veilleuse_picaxe</b> (14M2) : un bouton allume et éteint "
-      "une lampe ; dans le noir, la LDR l'allume 5 secondes.",
-      "<b>noeuds_minuterie_escalier_raspberry</b> (Pi 400) : minuterie "
-      "d'escalier de 30 secondes, un voyant clignote les 5 dernières.")
+h2("Les exemples en nœuds")
+p("Ils sont dans <b>Fichier › Exemples</b> (ou le panneau Exemples), rangés "
+  "par carte ; leur nom commence par « noeuds_ ». Ouvre-en un, puis "
+  "<b>Affichage › Nœuds</b>.")
+tableau(["Exemple", "Carte", "Ce qu'il fait"],
+        [["noeuds_compteur_esp32", "ESP32", "Bouton qui compte, LED qui "
+          "clignote à 5 appuis, potentiomètre qui règle une LED."],
+         ["noeuds_compteur_tm1637_esp32", "ESP32", "Compteur d'appuis sur un "
+          "afficheur 4 chiffres, remise à zéro par le bouton BOOT."],
+         ["noeuds_station_lcd_esp32", "ESP32", "Mesure en % sur un écran LCD, "
+          "LED d'alarme au-delà de 80 %."],
+         ["noeuds_servo_esp32", "ESP32", "Le potentiomètre fait tourner un "
+          "servo de 0 à 180°."],
+         ["noeuds_osc_esp32", "ESP32", "Potentiomètre envoyé en OSC à une "
+          "console lumière."],
+         ["noeuds_variateur_pico", "Pico", "Variateur de LED au "
+          "potentiomètre."],
+         ["noeuds_humeur_microbit", "micro:bit", "Boutons A et B, secousse : "
+          "images et note."],
+         ["noeuds_de_microbit", "micro:bit", "Dé électronique : on secoue, un "
+          "nombre de 1 à 6 s'affiche."],
+         ["noeuds_niveau_microbit", "micro:bit", "Une flèche montre de quel "
+          "côté la carte penche."],
+         ["noeuds_clignotant_pic", "PIC16F84A", "La LED clignote tant que le "
+          "bouton est appuyé."],
+         ["noeuds_veilleuse_picaxe", "PICAXE 14M2", "Bouton marche/arrêt ; "
+          "dans le noir, la lampe s'allume 5 secondes."],
+         ["noeuds_variateur_picaxe", "PICAXE 14M2", "Variateur de LED au "
+          "potentiomètre."],
+         ["noeuds_minuterie_escalier_raspberry", "Raspberry Pi 400",
+          "Minuterie d'escalier de 30 s, voyant qui clignote à la fin."],
+         ["noeuds_bouton_led_orangepi", "Orange Pi One", "La LED suit le "
+          "bouton, la console compte les appuis."]],
+        [5.6 * cm, 2.8 * cm, 8.6 * cm])
 
 
 # ─── 6 designer VB
