@@ -20,6 +20,8 @@ import json
 import tkinter as tk
 from tkinter import ttk
 
+from . import echelle
+
 # ─────────────────────────────────────────────────────────────────────
 # Catalogue des nœuds
 # ─────────────────────────────────────────────────────────────────────
@@ -467,17 +469,20 @@ class VueNoeuds:
         self.fonctions_carte = fonctions_carte
         self.cible_nom = cible_nom
         self.graphe = graphe_vide()
-        self.zoom, self.dx, self.dy = 1.0, 40, 30
+        # zoom en pixels réels : 1.0 à l'écran = echelle.ECHELLE
+        self.zoom, self.dx, self.dy = echelle.ECHELLE, 40, 30
         self.selection = None            # ("noeud", id) ou ("fil", index)
         self._glisse = None
         self.annulations, self.refaire = [], []
 
         self.cadre = tk.Frame(parent, bg=FOND)
         self.cadre.pack(fill="both", expand=True)
-        self.palette = tk.Frame(self.cadre, bg="#1e1a30", width=190)
+        self.palette = tk.Frame(self.cadre, bg="#1e1a30",
+                                width=echelle.px(235))
         self.palette.pack(side="left", fill="y")
         self.palette.pack_propagate(False)
-        self.reglages = tk.Frame(self.cadre, bg="#1e1a30", width=270)
+        self.reglages = tk.Frame(self.cadre, bg="#1e1a30",
+                                 width=echelle.px(300))
         self.reglages.pack(side="right", fill="y")
         self.reglages.pack_propagate(False)
         centre = tk.Frame(self.cadre, bg=FOND)
@@ -487,7 +492,7 @@ class VueNoeuds:
         self._barre_zoom(centre)
         self.message = tk.Label(centre, text="", bg=FOND, fg="#fca5a5",
                                 font=("Segoe UI", 9), anchor="w",
-                                wraplength=700, justify="left")
+                                wraplength=echelle.px(700), justify="left")
         self.message.place(x=10, rely=1.0, y=-8, anchor="sw")
 
         c = self.canvas
@@ -510,17 +515,19 @@ class VueNoeuds:
         fns = self.fonctions_carte()
         tk.Label(self.palette, text="Clic : ajouter le nœud. Grisé : "
                  "impossible sur cette carte.", bg="#1e1a30", fg=DOUX,
-                 font=("Segoe UI", 8), justify="left", wraplength=165,
+                 font=("Segoe UI", 8), justify="left", wraplength=echelle.px(205),
                  anchor="w").pack(side="bottom", fill="x", padx=10, pady=6)
         haut = tk.Frame(self.palette, bg="#1e1a30")
         haut.pack(fill="both", expand=True)
         canvas = tk.Canvas(haut, bg="#1e1a30", highlightthickness=0,
-                           width=172)
+                           width=echelle.px(215))
         barre = ttk.Scrollbar(haut, orient="vertical", command=canvas.yview)
         interieur = tk.Frame(canvas, bg="#1e1a30")
         interieur.bind("<Configure>", lambda e: canvas.configure(
             scrollregion=canvas.bbox("all")))
-        canvas.create_window((0, 0), window=interieur, anchor="nw")
+        fen = canvas.create_window((0, 0), window=interieur, anchor="nw")
+        canvas.bind("<Configure>", lambda e: canvas.itemconfigure(
+            fen, width=e.width))
         canvas.configure(yscrollcommand=barre.set)
         canvas.pack(side="left", fill="both", expand=True)
         barre.pack(side="right", fill="y")
@@ -701,7 +708,7 @@ class VueNoeuds:
         if self._glisse and self._glisse[0] == "fil":
             _, n, port, x1, y1, x2, y2 = self._glisse
             c.create_line(x1, y1, x2, y2, fill="#fbbf24", width=2, dash=(4, 3))
-        self.lbl_zoom.config(text=f"{round(z * 100)} %")
+        self.lbl_zoom.config(text=f"{round(z / echelle.ECHELLE * 100)} %")
 
     def _dessiner_noeud(self, n):
         c, z, d = self.canvas, self.zoom, NOEUDS[n["type"]]
@@ -715,7 +722,7 @@ class VueNoeuds:
                            width=2 if choisi else 1, tags=("noeud", tag))
         c.create_rectangle(x, y, x + L, y + TETE * z, fill=coul, outline="",
                            tags=("tete", tag))
-        police = max(6, round(9 * z))
+        police = max(6, round(9 * z / echelle.ECHELLE))
         c.create_text(x + 8 * z, y + TETE * z / 2, anchor="w", fill="white",
                       font=("Segoe UI", police, "bold"), text=d["titre"],
                       tags=("tete", tag))
@@ -866,7 +873,8 @@ class VueNoeuds:
         self._zoomer(1.1 if e.delta > 0 else 1 / 1.1, e.x, e.y)
 
     def _zoomer(self, f, cx=None, cy=None):
-        nz = max(0.4, min(2.5, self.zoom * f))
+        E = echelle.ECHELLE
+        nz = max(0.4 * E, min(2.5 * E, self.zoom * f))
         if cx is None:
             cx, cy = self.canvas.winfo_width() / 2, self.canvas.winfo_height() / 2
         self.dx = cx - (cx - self.dx) * nz / self.zoom
@@ -884,7 +892,9 @@ class VueNoeuds:
         y0 = min(n["y"] for n in ns) - 30
         x1 = max(n["x"] + LARGEUR for n in ns) + 30
         y1 = max(n["y"] + self.hauteur(n) for n in ns) + 30
-        self.zoom = max(0.4, min(1.4, w / (x1 - x0), (h - 40) / (y1 - y0)))
+        E = echelle.ECHELLE
+        self.zoom = max(0.4 * E, min(1.4 * E, w / (x1 - x0),
+                                     (h - 40) / (y1 - y0)))
         self.dx = (w - (x1 - x0) * self.zoom) / 2 - x0 * self.zoom
         self.dy = 10 - y0 * self.zoom
         self.dessiner()
@@ -902,7 +912,7 @@ class VueNoeuds:
 
         def texte(t, couleur=DOUX):
             tk.Label(f, text=t, bg="#1e1a30", fg=couleur, anchor="w",
-                     justify="left", wraplength=240,
+                     justify="left", wraplength=echelle.px(265),
                      font=("Segoe UI", 9)).pack(fill="x", padx=14, pady=2)
 
         sel = self.selection
