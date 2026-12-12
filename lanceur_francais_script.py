@@ -31,7 +31,7 @@ def executer_programme(chemin: str) -> int:
     from fs_v8.chemins import reparer_flux_standard
     reparer_flux_standard()
     # Windows écrit en cp1252 par défaut : l'IDE lit de l'UTF-8.
-    for flux in (sys.stdout, sys.stderr):
+    for flux in (sys.stdout, sys.stderr, sys.stdin):
         try:
             flux.reconfigure(encoding="utf-8", errors="replace")
         except Exception:

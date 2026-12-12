@@ -32,6 +32,12 @@ SONDE = r'''
 # ═════════════════════════════════════════════════════════
 import sys as _fs_sys, json as _fs_json, atexit as _fs_atexit, types as _fs_types
 
+for _fs_flux in (_fs_sys.stdout, _fs_sys.stdin):
+    try:
+        _fs_flux.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
 _FS_PAS_A_PAS = __PAS_A_PAS__
 _FS_POINTS = set(__POINTS__)
 _FS_LIGNES = {}
