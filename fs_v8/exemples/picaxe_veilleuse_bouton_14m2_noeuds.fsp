@@ -1,6 +1,8 @@
-# Veilleuse : bouton ou obscurité — exemple du mode Nœuds
-# Bouton C.3 (10 kΩ vers 0V) : allume / éteint la LED B.1
-# Photorésistance sur B.2 : dans le noir, la LED s'allume 5 secondes
+# Veilleuse : bouton ou obscurité — version en nœuds
+# Bouton C.3 : allume / éteint la LED B.1.
+# Photorésistance sur B.2 : dans le noir, la LED s'allume 5 secondes.
+# Le même exemple, écrit en code : picaxe_veilleuse_bouton_14m2
+# Affichage › Nœuds pour voir le schéma.
 # (modifie-le dans le mode Nœuds : ce texte est réécrit)
 
 #cible PICAXE-14M2
@@ -72,4 +74,4 @@ fonction au_toujours()
     attendre(20)
 fin
 
-# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"entree","x":40,"y":40,"params":{"broche":"C.3","appui":"1"}},{"id":2,"type":"telerupteur","x":260,"y":40,"params":{}},{"id":3,"type":"entree_analogique","x":40,"y":190,"params":{"broche":"B.2"}},{"id":4,"type":"comparer","x":260,"y":190,"params":{"op":"<","seuil":"300"}},{"id":5,"type":"minuterie","x":470,"y":190,"params":{"duree":"5000"}},{"id":6,"type":"ou","x":690,"y":110,"params":{}},{"id":7,"type":"sortie","x":900,"y":110,"params":{"broche":"B.1"}}],"fils":[{"de":1,"port_de":"etat","vers":2,"port_vers":"e"},{"de":2,"port_de":"s","vers":6,"port_vers":"a"},{"de":3,"port_de":"valeur","vers":4,"port_vers":"a"},{"de":4,"port_de":"s","vers":5,"port_vers":"go"},{"de":5,"port_de":"s","vers":6,"port_vers":"b"},{"de":6,"port_de":"s","vers":7,"port_vers":"e"}]}
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"entree","x":40,"y":40,"params":{"broche":"C.3","appui":"1"}},{"id":2,"type":"telerupteur","x":270,"y":40,"params":{}},{"id":3,"type":"entree_analogique","x":40,"y":190,"params":{"broche":"B.2"}},{"id":4,"type":"comparer","x":270,"y":190,"params":{"op":"<","seuil":"300"}},{"id":5,"type":"minuterie","x":500,"y":190,"params":{"duree":"5000"}},{"id":6,"type":"ou","x":730,"y":110,"params":{}},{"id":7,"type":"sortie","x":960,"y":110,"params":{"broche":"B.1"}}],"fils":[{"de":1,"port_de":"etat","vers":2,"port_vers":"e"},{"de":2,"port_de":"s","vers":6,"port_vers":"a"},{"de":3,"port_de":"valeur","vers":4,"port_vers":"a"},{"de":4,"port_de":"s","vers":5,"port_vers":"go"},{"de":5,"port_de":"s","vers":6,"port_vers":"b"},{"de":6,"port_de":"s","vers":7,"port_vers":"e"}]}

@@ -1,0 +1,111 @@
+# Niveau à bulle — version en nœuds
+# Penche la carte : une flèche indique de quel côté elle penche ;
+# à plat, elle sourit.
+# Le même exemple, écrit en code : niveau_microbit
+# Affichage › Nœuds pour voir le schéma.
+# (modifie-le dans le mode Nœuds : ce texte est réécrit)
+
+#cible microbit-v2
+
+variable n1_valeur = 0
+variable n2_valeur = 0
+variable n3_s = 0
+variable n4_s = 0
+variable n5_s = 0
+variable n6_s = 0
+variable n7_p = 0
+variable n8_p = 0
+variable n9_p = 0
+variable n10_p = 0
+variable n11_s = 0
+variable n12_s = 0
+variable n13_s = 0
+variable n14_s = 0
+variable n15_p = 0
+
+fonction au_demarrage()
+    attendre(1)
+fin
+
+fonction au_toujours()
+    # Accéléromètre (nœud 1)
+    n1_valeur = accelero_x()
+    # Accéléromètre (nœud 2)
+    n2_valeur = accelero_y()
+    # Comparer (nœud 3)
+    si n1_valeur > 200 alors
+        n3_s = 1
+    sinon
+        n3_s = 0
+    fin
+    # Comparer (nœud 4)
+    si n1_valeur < -200 alors
+        n4_s = 1
+    sinon
+        n4_s = 0
+    fin
+    # Comparer (nœud 5)
+    si n2_valeur > 200 alors
+        n5_s = 1
+    sinon
+        n5_s = 0
+    fin
+    # Comparer (nœud 6)
+    si n2_valeur < -200 alors
+        n6_s = 1
+    sinon
+        n6_s = 0
+    fin
+    # Image (matrice) (nœud 7)
+    si n3_s != 0 et n7_p == 0 alors
+        afficher_image("fleche_droite")
+    fin
+    n7_p = n3_s
+    # Image (matrice) (nœud 8)
+    si n4_s != 0 et n8_p == 0 alors
+        afficher_image("fleche_gauche")
+    fin
+    n8_p = n4_s
+    # Image (matrice) (nœud 9)
+    si n5_s != 0 et n9_p == 0 alors
+        afficher_image("fleche_bas")
+    fin
+    n9_p = n5_s
+    # Image (matrice) (nœud 10)
+    si n6_s != 0 et n10_p == 0 alors
+        afficher_image("fleche_haut")
+    fin
+    n10_p = n6_s
+    # OU (nœud 11)
+    si n3_s != 0 ou n4_s != 0 alors
+        n11_s = 1
+    sinon
+        n11_s = 0
+    fin
+    # OU (nœud 12)
+    si n5_s != 0 ou n6_s != 0 alors
+        n12_s = 1
+    sinon
+        n12_s = 0
+    fin
+    # OU (nœud 13)
+    si n11_s != 0 ou n12_s != 0 alors
+        n13_s = 1
+    sinon
+        n13_s = 0
+    fin
+    # NON (nœud 14)
+    si n13_s == 0 alors
+        n14_s = 1
+    sinon
+        n14_s = 0
+    fin
+    # Image (matrice) (nœud 15)
+    si n14_s != 0 et n15_p == 0 alors
+        afficher_image("content")
+    fin
+    n15_p = n14_s
+    attendre(20)
+fin
+
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"accelerometre","x":40,"y":100,"params":{"axe":"x"}},{"id":2,"type":"accelerometre","x":40,"y":380,"params":{"axe":"y"}},{"id":3,"type":"comparer","x":270,"y":20,"params":{"op":">","seuil":"200"}},{"id":4,"type":"comparer","x":270,"y":150,"params":{"op":"<","seuil":"-200"}},{"id":5,"type":"comparer","x":270,"y":300,"params":{"op":">","seuil":"200"}},{"id":6,"type":"comparer","x":270,"y":430,"params":{"op":"<","seuil":"-200"}},{"id":7,"type":"image","x":500,"y":20,"params":{"image":"fleche_droite","zero":"garder l'image"}},{"id":8,"type":"image","x":500,"y":150,"params":{"image":"fleche_gauche","zero":"garder l'image"}},{"id":9,"type":"image","x":500,"y":300,"params":{"image":"fleche_bas","zero":"garder l'image"}},{"id":10,"type":"image","x":500,"y":430,"params":{"image":"fleche_haut","zero":"garder l'image"}},{"id":11,"type":"ou","x":730,"y":90,"params":{}},{"id":12,"type":"ou","x":730,"y":360,"params":{}},{"id":13,"type":"ou","x":960,"y":220,"params":{}},{"id":14,"type":"non","x":960,"y":360,"params":{}},{"id":15,"type":"image","x":960,"y":470,"params":{"image":"content","zero":"garder l'image"}}],"fils":[{"de":1,"port_de":"valeur","vers":3,"port_vers":"a"},{"de":1,"port_de":"valeur","vers":4,"port_vers":"a"},{"de":2,"port_de":"valeur","vers":5,"port_vers":"a"},{"de":2,"port_de":"valeur","vers":6,"port_vers":"a"},{"de":3,"port_de":"s","vers":7,"port_vers":"e"},{"de":4,"port_de":"s","vers":8,"port_vers":"e"},{"de":5,"port_de":"s","vers":9,"port_vers":"e"},{"de":6,"port_de":"s","vers":10,"port_vers":"e"},{"de":3,"port_de":"s","vers":11,"port_vers":"a"},{"de":4,"port_de":"s","vers":11,"port_vers":"b"},{"de":5,"port_de":"s","vers":12,"port_vers":"a"},{"de":6,"port_de":"s","vers":12,"port_vers":"b"},{"de":11,"port_de":"s","vers":13,"port_vers":"a"},{"de":12,"port_de":"s","vers":13,"port_vers":"b"},{"de":13,"port_de":"s","vers":14,"port_vers":"a"},{"de":14,"port_de":"s","vers":15,"port_vers":"e"}]}

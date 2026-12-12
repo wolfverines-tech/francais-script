@@ -2,6 +2,7 @@
 # Chenillard 4 LED — PICAXE 18M2
 # ═══════════════════════════════════════════════════════════
 # 4 LED (+ résistances 330 Ω) sur B.0, B.1, B.2 et B.3.
+# Le même exemple existe en nœuds : picaxe_chenillard_18m2_noeuds
 
 #cible PICAXE-18M2
 

@@ -1,5 +1,7 @@
-# Variateur de LED au potentiomètre — exemple du mode Nœuds
-# Potentiomètre sur B.2, LED + 330 Ω sur C.2 : le potentiomètre règle la luminosité
+# Variateur de LED au potentiomètre — version en nœuds
+# Potentiomètre sur B.2, LED + 330 Ω sur C.2.
+# Le même exemple, écrit en code : picaxe_variateur_pot_14m2
+# Affichage › Nœuds pour voir le schéma.
 # (modifie-le dans le mode Nœuds : ce texte est réécrit)
 
 #cible PICAXE-14M2

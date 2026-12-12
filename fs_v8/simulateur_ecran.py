@@ -640,6 +640,63 @@ def dessiner_lcd_ht1621(c, dec, x, y, titre="", echelle=1.0):
                           outline="", fill=noir if on else eteint)
 
 
+# ─── afficheurs pilotés par fonctions : TM1637 et LCD I2C 16×2 ───
+
+TM_SEGMENTS = {"a": 0x01, "b": 0x02, "c": 0x04, "d": 0x08, "e": 0x10,
+               "f": 0x20, "g": 0x40}
+
+
+def dessiner_tm1637(c, rec, x, y, k=1.0, titre=""):
+    """Afficheur 4 chiffres TM1637 (segments rouges). 190 × 80 × k."""
+    allume = rec.get("allume", True)
+    c.create_rectangle(x, y, x + 190 * k, y + 80 * k, fill="#1e3a8a",
+                       outline="#172554", width=2)
+    c.create_rectangle(x + 8 * k, y + 8 * k, x + 182 * k, y + 72 * k,
+                       fill="#111111", outline="#000000")
+    if titre:
+        c.create_text(x, y - 10, anchor="w", fill="#6b7280", text=titre,
+                      font=("Segoe UI", 8))
+    rouge, eteint = "#ff3b30", "#2a1414"
+    for i, octet in enumerate((rec.get("segs") or [0, 0, 0, 0])[:4]):
+        cx, cy, l, h = x + (22 + i * 40) * k, y + 16 * k, 24 * k, 48 * k
+        e = 5 * k
+        segs = {"a": (cx + 3 * k, cy, cx + l - 3 * k, cy + e),
+                "b": (cx + l - e, cy + 3 * k, cx + l, cy + h / 2 - 2 * k),
+                "c": (cx + l - e, cy + h / 2 + 2 * k, cx + l, cy + h - 3 * k),
+                "d": (cx + 3 * k, cy + h - e, cx + l - 3 * k, cy + h),
+                "e": (cx, cy + h / 2 + 2 * k, cx + e, cy + h - 3 * k),
+                "f": (cx, cy + 3 * k, cx + e, cy + h / 2 - 2 * k),
+                "g": (cx + 3 * k, cy + h / 2 - 2 * k, cx + l - 3 * k,
+                      cy + h / 2 + 3 * k)}
+        for nom, (x1, y1, x2, y2) in segs.items():
+            on = allume and octet & TM_SEGMENTS[nom]
+            c.create_rectangle(x1, y1, x2, y2, outline="",
+                               fill=rouge if on else eteint)
+        if i == 1:                       # deux-points (bit 0x80 du 2e)
+            on = allume and octet & 0x80
+            for dy in (14, 32):
+                c.create_oval(cx + l + 6 * k, cy + dy * k, cx + l + 11 * k,
+                              cy + (dy + 5) * k, outline="",
+                              fill=rouge if on else eteint)
+
+
+def dessiner_lcd16(c, rec, x, y, k=1.0, titre=""):
+    """Écran LCD I2C 16×2 (fond vert-jaune). 300 × 90 × k."""
+    lignes = rec.get("lignes") or [" " * 16, " " * 16]
+    c.create_rectangle(x, y, x + 300 * k, y + 90 * k, fill="#166534",
+                       outline="#14532d", width=2)
+    c.create_rectangle(x + 10 * k, y + 12 * k, x + 290 * k, y + 78 * k,
+                       fill="#9acd32", outline="#3f6212", width=2)
+    if titre:
+        c.create_text(x, y - 10, anchor="w", fill="#6b7280", text=titre,
+                      font=("Segoe UI", 8))
+    taille = max(6, round(13 * k))
+    for i, t in enumerate(lignes[:2]):
+        c.create_text(x + 20 * k, y + (30 + i * 28) * k, anchor="w",
+                      text=str(t)[:16], fill="#10220a",
+                      font=("Consolas", taille, "bold"))
+
+
 class Simulateur:
     """Fenêtre de simulation + exécution du programme dans un fil."""
 
@@ -650,6 +707,7 @@ class Simulateur:
         self.interruptions = {}      # broche → gestionnaire irq
         self.impulsions_par_s = 0.0
         self.afficheurs = []         # décodeurs HT1621
+        self.afficheurs_ext = []     # TM1637, LCD I2C (relevés des fonctions)
         self.fichiers = {}           # mémoire flash simulée (sauvegarde)
         self._t_impulsion = None
         self.parent = parent
@@ -750,6 +808,42 @@ class Simulateur:
         for n in (dec.cs, dec.wr):
             self.espions.setdefault(n, []).append(dec.front)
 
+    def _espion_afficheur(self, objet, genre, a=0, b=0):
+        """TM1637 et LCD I2C : on relève ce que le programme affiche."""
+        sim = self
+        if genre == "tm1637":
+            rec = {"genre": "tm1637", "broches": (a, b), "segs": [0] * 4,
+                   "allume": True}
+
+            def cmd(code, donnees=()):
+                if code == 0xC0:
+                    rec["segs"] = list(donnees)[:4] + [0] * (4 - len(donnees))
+                elif code & 0xF0 == 0x80:
+                    rec["allume"] = bool(code & 0x08)
+                sim.modifie = True
+            objet._cmd = cmd
+        else:
+            cols = int(getattr(objet, "cols", 16))
+            n = int(getattr(objet, "lignes", 2))
+            rec = {"genre": "lcd", "adresse": a,
+                   "lignes": [" " * cols for _ in range(n)]}
+
+            def ecrire(ligne, colonne, texte):
+                ligne, colonne = int(ligne), int(colonne)
+                if 0 <= ligne < len(rec["lignes"]):
+                    t = rec["lignes"][ligne]
+                    texte = str(texte)
+                    t = (t[:colonne] + texte + t[colonne + len(texte):])[:cols]
+                    rec["lignes"][ligne] = t.ljust(cols)
+                sim.modifie = True
+
+            def effacer():
+                rec["lignes"] = [" " * cols for _ in rec["lignes"]]
+                sim.modifie = True
+            objet.ecrire, objet.effacer = ecrire, effacer
+        self.afficheurs_ext.append(rec)
+        self.modifie = True
+
     # ─── impulsions simulées (capteur de roue…) ─────────────────
 
     def _generer_impulsions(self, duree_s):
@@ -822,6 +916,7 @@ class Simulateur:
         mes_builtins["__import__"] = importer
         mes_builtins["open"] = self._ouvrir
         mes_builtins["_fs_espion_ht1621"] = self._espion_ht1621
+        mes_builtins["_fs_espion_afficheur"] = self._espion_afficheur
         # micro:bit : from microbit import * met display/button_a/... dans
         # les globals ; mais avec exec+builtins, on doit les rendre dispos
         # via les builtins pour que le corps du programme les trouve.
@@ -897,6 +992,7 @@ class Simulateur:
             self.espions.clear()
             self.interruptions.clear()
             self.afficheurs.clear()
+            self.afficheurs_ext.clear()
         self.modifie = True
         self.fil = threading.Thread(target=self._executer, args=(code,),
                                     daemon=True)
@@ -1046,9 +1142,23 @@ class Simulateur:
         c.configure(bg=fond)
         if not self.avec_ecran and self.plateforme == "microbit":
             self._dessiner_microbit()
-        elif not self.avec_ecran and self.afficheurs:
+        elif not self.avec_ecran and (self.afficheurs or
+                                      self.afficheurs_ext):
+            y = 30
             for k, dec in enumerate(self.afficheurs[:3]):
-                self._dessiner_ht1621(dec, 20, 30 + k * 150, k + 1)
+                self._dessiner_ht1621(dec, 20, y, k + 1)
+                y += 150
+            for k, rec in enumerate(self.afficheurs_ext[:4]):
+                if rec["genre"] == "tm1637":
+                    dessiner_tm1637(c, rec, 20, y, 1.0,
+                                    "Afficheur 4 chiffres (CLK %s, DIO %s)"
+                                    % rec["broches"])
+                    y += 115
+                else:
+                    dessiner_lcd16(c, rec, 10, y, 1.0,
+                                   "Écran LCD 16×2 (I2C %s)"
+                                   % hex(int(rec["adresse"])))
+                    y += 125
         elif not self.avec_ecran:
             c.create_text(LARGEUR // 2, HAUTEUR // 2, fill="#6d6890",
                           text="Carte sans écran\n\nregarde les broches\n"

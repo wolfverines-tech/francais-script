@@ -1,0 +1,31 @@
+# Lecture d'un potentiomètre — version en nœuds
+# Curseur du potentiomètre sur B.1 : la valeur s'affiche quand elle change.
+# Le même exemple, écrit en code : picaxe_potentiometre_14m2
+# Affichage › Nœuds pour voir le schéma.
+# (modifie-le dans le mode Nœuds : ce texte est réécrit)
+
+#cible PICAXE-14M2
+
+BROCHE_1 = "B.1"
+
+variable n1_valeur = 0
+variable n2_p = 0
+variable n2_f = 1
+
+fonction au_demarrage()
+    attendre(1)
+fin
+
+fonction au_toujours()
+    # Entrée analogique (nœud 1)
+    n1_valeur = lire_adc(BROCHE_1)
+    # Afficher (nœud 2)
+    si n1_valeur != n2_p ou n2_f == 1 alors
+        afficher("Potentiometre : " + n1_valeur)
+        n2_p = n1_valeur
+        n2_f = 0
+    fin
+    attendre(20)
+fin
+
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"entree_analogique","x":40,"y":60,"params":{"broche":"B.1"}},{"id":2,"type":"afficher","x":270,"y":60,"params":{"texte":"Potentiometre : "}}],"fils":[{"de":1,"port_de":"valeur","vers":2,"port_vers":"e"}]}

@@ -32,7 +32,7 @@ from .ide_graphique import (IDEFrancaisScript, Couleurs, InfoBulle,
 from .noyau.cible import obtenir_cible, Famille
 from .pas_a_pas import instrumenter, lire_message
 
-VERSION = "11.1"
+VERSION = "11.2"
 
 THEMES = {
     "clair": dict(
@@ -67,6 +67,8 @@ def appliquer_theme(nom: str):
     for k, v in THEMES.get(nom, THEMES["clair"]).items():
         setattr(Couleurs, k, v)
     vue_noeuds.appliquer_theme(nom)
+    from . import vue_montage
+    vue_montage.appliquer_theme(nom)
 
 
 def _prefs():
@@ -523,6 +525,74 @@ class IDESimple(IDEFrancaisScript):
                                  pady=4)
         self.arbre_exemples.bind("<<TreeviewSelect>>", self._exemple_choisi)
         self._chemins_exemples = {}
+
+    @staticmethod
+    def _joli_nom(chemin):
+        nom = Path(chemin)
+        if nom.stem.endswith("_noeuds"):
+            nom = nom.with_name(nom.stem[:-len("_noeuds")] + ".fsp")
+        n = nom.stem.replace("_", " ")
+        n = re.sub(r"^(picaxe|pico|pic|linux)\s+", "", n)
+        n = re.sub(r"\s+(\d+m2|pic\d+\w*|esp32|microbit|pc|raspberry|"
+                   r"orangepi|12f675)$", "", n)
+        return n[:1].upper() + n[1:]
+
+    def _remplir_exemples(self):
+        """Chaque exemple, puis juste dessous sa version en nœuds."""
+        a = self.arbre_exemples
+        a.delete(*a.get_children())
+        self.menu_exemples.delete(0, "end")
+        self._chemins_exemples = {}
+        C = Couleurs
+        groupes = self._exemples_par_famille()
+        for code, icone, nom, _d, _f in self.FAMILLES_UI:
+            fichiers = groupes.get(code, [])
+            if not fichiers:
+                continue
+            noms = {f.name for f in fichiers}
+            codes = [f for f in fichiers if not f.stem.endswith("_noeuds")]
+            seuls = [f for f in fichiers if f.stem.endswith("_noeuds") and
+                     f.name.replace("_noeuds.fsp", ".fsp") not in noms]
+            noeud = a.insert("", "end", open=False,
+                             text=f"{icone}  {nom}  ({len(codes) + len(seuls)})")
+            sous = tk.Menu(self.menu_exemples, tearoff=0, bg=C.BG_PANEL,
+                           fg=C.TEXT_MAIN, activebackground=C.PRIMARY_DARK,
+                           activeforeground="white")
+            for f in sorted(codes + seuls, key=lambda x: self._joli_nom(x)):
+                jumeau = f.with_name(f.stem + "_noeuds.fsp")
+                en_noeuds = f.stem.endswith("_noeuds")
+                titre = self._joli_nom(f)
+                iid = a.insert(noeud, "end", open=True,
+                               text=f"  {titre}" + ("  (nœuds)" if en_noeuds
+                                                    else ""))
+                self._chemins_exemples[iid] = f
+                sous.add_command(label=titre + ("  (nœuds)" if en_noeuds
+                                                else "  (code)"),
+                                 command=lambda p=f: self._ouvrir_exemple(p))
+                if jumeau.name in noms:
+                    j = a.insert(iid, "end", text="⊶ en nœuds")
+                    self._chemins_exemples[j] = jumeau
+                    sous.add_command(label=titre + "  (nœuds)",
+                                     command=lambda p=jumeau:
+                                     self._ouvrir_exemple(p))
+            self.menu_exemples.add_cascade(label=f"{icone}  {nom}", menu=sous)
+
+    def _ouvrir_exemple(self, chemin):
+        super()._ouvrir_exemple(chemin)
+        chemin = Path(chemin)
+        if self.fichier_actuel is None or \
+                Path(self.fichier_actuel).resolve() != chemin.resolve():
+            return                              # ouverture annulée
+        if chemin.stem.endswith("_noeuds"):
+            self.vars_panneaux["noeuds"].set(True)
+            self._basculer_panneau("noeuds")
+            self._log("Exemple en nœuds : le schéma est dans l'onglet "
+                      "Nœuds, le programme produit dans l'onglet du code. "
+                      "Le même exemple écrit à la main : "
+                      f"{chemin.name.replace('_noeuds.fsp', '.fsp')}", "info")
+        elif chemin.with_name(chemin.stem + "_noeuds.fsp").exists():
+            self._log("Cet exemple existe aussi en nœuds (« ⊶ en nœuds » "
+                      "sous son nom, dans les exemples).", "info")
 
     # ── éditeur ──────────────────────────────────────────────────────
     def _creer_editeur(self, parent):
@@ -1198,7 +1268,11 @@ class IDESimple(IDEFrancaisScript):
             "• Thème clair ou foncé, taille du texte réglable.\n"
             "• 11.1 : nœuds de composants (afficheur 4 chiffres, écran "
             "LCD, servo, micro:bit, envoi OSC…) et 11 nouveaux exemples "
-            "en nœuds.",
+            "en nœuds.\n"
+            "• 11.2 : chaque exemple existe en code ET en nœuds (« ⊶ en "
+            "nœuds » sous son nom) ; nouveaux nœuds Rampe et Séquenceur ; "
+            "le montage simulé suit le thème, s'ajuste à la fenêtre et "
+            "montre les afficheurs 4 chiffres et écrans LCD.",
             parent=self.racine)
 
     def _a_propos(self):

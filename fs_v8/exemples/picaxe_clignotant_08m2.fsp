@@ -3,6 +3,7 @@
 # ═══════════════════════════════════════════════════════════
 # LED + résistance 330 Ω sur la broche C.1 (patte 6), vers 0 V.
 # Bouton « Vérifier » : produit le BASIC à envoyer dans la puce.
+# Le même exemple existe en nœuds : picaxe_clignotant_08m2_noeuds
 
 #cible PICAXE-08M2
 

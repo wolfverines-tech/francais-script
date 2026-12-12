@@ -21,7 +21,7 @@ from PIL import Image as PILImage
 
 from fs_v8.noyau.cible import obtenir_cible
 
-VERSION = "11.1"
+VERSION = "11.2"
 IMG = "/tmp/manuel/img/"
 SORTIE = "/tmp/manuel/Francais_Script_mode_emploi.pdf"
 
@@ -457,7 +457,7 @@ puces("<b>Pas à pas</b> : le programme s'arrête à chaque ligne, la ligne "
       "ont été retirés. Les fenêtres PC et l'écran tactile se programment "
       "toujours, en écrivant le code.")
 h2("Installation")
-puces("Télécharge <b>FrancaisScript_11.1_portable.exe</b> et pose-le où tu "
+puces("Télécharge <b>FrancaisScript_11.2_portable.exe</b> et pose-le où tu "
       "veux (bureau, clé USB) : c'est un seul fichier, sans installation. "
       "La version « dossier » (zip) démarre plus vite.",
       "Au premier lancement, Windows peut afficher « Windows a protégé votre "
@@ -984,6 +984,11 @@ tableau(["Nœud", "Ce qu'il fait"],
          ["Minuterie", "Démarre sur un front, reste à 1 pendant la durée ; "
           "« Reste » donne le temps restant en ms."],
          ["Retard", "Recopie l'entrée après un délai."],
+         ["Rampe", "Monte du minimum au maximum puis redescend, en la durée "
+          "réglée : idéal pour faire « respirer » une LED."],
+         ["Séquenceur", "Allume ses sorties 1, 2, 3… l'une après l'autre, "
+          "chacune pendant sa durée (« 3000, 3000, 1000 »). En aller-retour, "
+          "il repart en arrière : chenillard, feu tricolore."],
          ["Télérupteur", "Chaque appui inverse la sortie."],
          ["Mémoire", "Mise à 1 par « Mettre à 1 », à 0 par « Remettre à 0 » "
           "(la remise à 0 est prioritaire)."],
@@ -1036,47 +1041,52 @@ note("Le texte du programme est <b>réécrit à chaque changement</b> du "
 note("Un fil qui ferait une boucle (la sortie d'un nœud qui revient sur "
      "lui-même) est refusé : pour mémoriser un état, utilise les nœuds "
      "Mémoire, Télérupteur ou Compteur.")
-h2("Les exemples en nœuds")
-p("Ils sont dans <b>Fichier › Exemples</b> (ou le panneau Exemples), rangés "
-  "par carte ; leur nom commence par « noeuds_ ». Ouvre-en un, puis "
-  "<b>Affichage › Nœuds</b>.")
+h2("Les exemples : en code et en nœuds")
+p("Dans le panneau <b>Exemples</b>, chaque exemple qui peut se dessiner en "
+  "nœuds a, juste sous son nom, une ligne <b>« ⊶ en nœuds »</b>. Ouvre "
+  "les deux pour comparer : le programme écrit à la main d'un côté, le "
+  "même montage construit avec des nœuds de l'autre. En ouvrant la "
+  "version en nœuds, l'onglet Nœuds s'affiche tout seul. Les fichiers "
+  "s'appellent « <i>nom</i>.fsp » et « <i>nom</i>_noeuds.fsp ».")
 tableau(["Exemple", "Carte", "Ce qu'il fait"],
-        [["noeuds_compteur_esp32", "ESP32", "Bouton qui compte, LED qui "
-          "clignote à 5 appuis, potentiomètre qui règle une LED."],
-         ["noeuds_compteur_tm1637_esp32", "ESP32", "Compteur d'appuis sur un "
-          "afficheur 4 chiffres, remise à zéro par le bouton BOOT."],
-         ["noeuds_station_lcd_esp32", "ESP32", "Mesure en % sur un écran LCD, "
-          "LED d'alarme au-delà de 80 %."],
-         ["noeuds_servo_esp32", "ESP32", "Le potentiomètre fait tourner un "
-          "servo de 0 à 180°."],
-         ["noeuds_osc_esp32", "ESP32", "Potentiomètre envoyé en OSC à une "
-          "console lumière."],
-         ["noeuds_variateur_pico", "Pico", "Variateur de LED au "
-          "potentiomètre."],
-         ["noeuds_humeur_microbit", "micro:bit", "Boutons A et B, secousse : "
-          "images et note."],
-         ["noeuds_de_microbit", "micro:bit", "Dé électronique : on secoue, un "
-          "nombre de 1 à 6 s'affiche."],
-         ["noeuds_niveau_microbit", "micro:bit", "Une flèche montre de quel "
-          "côté la carte penche."],
-         ["noeuds_clignotant_pic", "PIC16F84A", "La LED clignote tant que le "
-          "bouton est appuyé."],
-         ["noeuds_veilleuse_picaxe", "PICAXE 14M2", "Bouton marche/arrêt ; "
-          "dans le noir, la lampe s'allume 5 secondes."],
-         ["noeuds_variateur_picaxe", "PICAXE 14M2", "Variateur de LED au "
-          "potentiomètre."],
-         ["noeuds_minuterie_escalier_raspberry", "Raspberry Pi 400",
-          "Minuterie d'escalier de 30 s, voyant qui clignote à la fin."],
-         ["noeuds_bouton_led_orangepi", "Orange Pi One", "La LED suit le "
-          "bouton, la console compte les appuis."]],
+        [["compteur_tm1637", "ESP32", "Compteur sur un afficheur 4 chiffres."],
+         ["station_meteo_lcd", "ESP32", "Mesure en % sur un écran LCD."],
+         ["capteur_esp32", "ESP32", "Potentiomètre envoyé en OSC à une console lumière."],
+         ["compteur_bouton_esp32", "ESP32", "Bouton qui compte, remise à zéro, variateur."],
+         ["servo_esp32", "ESP32", "Le potentiomètre fait tourner un servo."],
+         ["pico_variateur", "Pico", "Variateur de LED au potentiomètre."],
+         ["clignotant_microbit", "micro:bit", "LED clignotante."],
+         ["humeur_microbit", "micro:bit", "Boutons A et B, secousse : images et notes."],
+         ["niveau_microbit", "micro:bit", "Une flèche montre de quel côté la carte penche."],
+         ["de_microbit", "micro:bit", "Dé : on secoue, un nombre de 1 à 6."],
+         ["clignotant_pic", "PIC16F84A", "Clignote tant que le bouton est appuyé."],
+         ["variateur_pic877a", "PIC16F877A", "Variateur et bouton marche/arrêt."],
+         ["picaxe_bouton_led_14m2", "PICAXE 14M2", "La LED suit le bouton."],
+         ["picaxe_clignotant_08m2", "PICAXE 08M2", "Clignotant."],
+         ["picaxe_veilleuse_08m2", "PICAXE 08M2", "S'allume dans le noir."],
+         ["picaxe_potentiometre_14m2", "PICAXE 14M2", "Affiche la valeur du potentiomètre."],
+         ["picaxe_variateur_14m2", "PICAXE 14M2", "LED qui monte et descend (Rampe)."],
+         ["picaxe_veilleuse_bouton_14m2", "PICAXE 14M2", "Bouton ou obscurité : 5 s de lumière."],
+         ["picaxe_variateur_pot_14m2", "PICAXE 14M2", "Variateur au potentiomètre."],
+         ["picaxe_chenillard_18m2", "PICAXE 18M2", "Chenillard 4 LED (Séquenceur)."],
+         ["picaxe_feu_tricolore_18m2", "PICAXE 18M2", "Feu tricolore (Séquenceur)."],
+         ["linux_clignotant_raspberry", "Raspberry Pi", "LED clignotante."],
+         ["linux_variateur_raspberry", "Raspberry Pi", "LED qui respire (Rampe)."],
+         ["linux_minuterie_escalier_raspberry", "Raspberry Pi", "Minuterie d'escalier 30 s."],
+         ["linux_bouton_led_orangepi", "Orange Pi One", "LED et compteur d'appuis."]],
         [5.6 * cm, 2.8 * cm, 8.6 * cm])
+note("Quelques exemples restent en code seulement, car ils utilisent ce que "
+     "les nœuds ne savent pas faire : les programmes pour l'ordinateur, "
+     "l'écran tactile JC3248, le trip, le PIC 12F675, l'I2C et le SPI sur "
+     "PIC, le dé électronique PICAXE, les potards PICAXE et le panneau de "
+     "commande Linux.")
 
 
 # ─── 6 designer VB
 # ─── 8 montage
 h1("7. Le montage simulé")
-image("montage.png", "Le variateur PIC16F877A en simulation : potentiomètre "
-      "tourné, LED PWM allumée, sondes et terminal à droite.")
+image("montage.png", "L'exemple compteur_tm1637_noeuds en simulation : "
+      "l'afficheur 4 chiffres compte sous la carte ESP32.")
 p("Avec une cible <b>PIC, PICAXE, ESP32, Pico ou carte Linux</b>, "
   "<b>Affichage › Montage simulé</b> ouvre une platine "
   "d'essai : la puce ou la carte avec son vrai brochage et, "
@@ -1092,7 +1102,14 @@ puces("<b>▶ Simuler</b> : le vrai programme tourne (PIC : le .hex "
       "À droite, les <b>sondes</b> (valeurs en direct) et le "
       "<b>terminal</b>.",
       "Hors simulation, glisser un composant le déplace. <b>↻ Relire le "
-      "code</b> reprend le programme de l'éditeur.")
+      "code</b> reprend le programme de l'éditeur.",
+      "Les <b>afficheurs 4 chiffres</b> (TM1637) et les <b>écrans LCD "
+      "16×2</b> apparaissent sous la carte et montrent en direct ce que le "
+      "programme y écrit (ESP32 et Pico).",
+      "La platine <b>s'ajuste à la taille de la fenêtre</b> et suit le "
+      "thème clair ou foncé.")
+note("Avec la carte « Ordinateur » ou le micro:bit, il n'y a pas de "
+     "platine : l'onglet l'indique. Pour le micro:bit, utilise ◉ Simuler.")
 
 # ─── 10 simulation F6
 h1("8. Simuler sans la carte")

@@ -105,6 +105,7 @@ BLOCS_RUNTIME = [
     ("sauvegarde", {"sauvegarder", "charger"}),
     ("ht1621", {"creer_afficheur_ht1621"}),
     ("tm1637", {"creer_afficheur_tm1637"}),
+    ("aff_communs", {"afficher_nombre", "effacer_afficheur"}),
     ("lcd_i2c", {"creer_lcd_i2c", "lcd_ecrire", "lcd_effacer"}),
     ("microbit_extras", {"afficher_image", "led_matrice", "matrice_effacer",
                          "bouton_appuye", "accelero_x", "accelero_y",
@@ -118,6 +119,14 @@ BLOCS_RUNTIME = [
 ]
 
 RUNTIME_ESP32 = {
+"aff_communs": """# ─── Afficheurs à chiffres (HT1621, TM1637) : fonctions communes ───
+def _fs_afficher_nombre(afficheur, valeur, decimales=-1):
+    afficheur.nombre(valeur, decimales)
+
+def _fs_effacer_afficheur(afficheur):
+    afficheur.effacer()
+
+""",
 "comptage": """# ─── Impulsions et fronts (interruption sur broche) ───
 _fs_compteurs = {{}}
 _fs_irq_broches = {{}}
@@ -262,7 +271,12 @@ class _FsTM1637:
         self._cmd(0x88 | (self.luminosite & 7))
 
 def _fs_creer_afficheur_tm1637(clk, dio):
-    return _FsTM1637(clk, dio)
+    a = _FsTM1637(clk, dio)
+    try:
+        _fs_espion_afficheur(a, "tm1637", clk, dio)   # simulateur seulement
+    except NameError:
+        pass
+    return a
 
 def _fs_afficher_texte(afficheur, texte):
     afficheur.texte(texte)
@@ -315,7 +329,12 @@ class _FsLcdI2c:
             self._envoyer(ord(c) & 0xFF, 0x01)
 
 def _fs_creer_lcd_i2c(adresse=0x27, colonnes=16, lignes=2):
-    return _FsLcdI2c(adresse, colonnes, lignes)
+    a = _FsLcdI2c(adresse, colonnes, lignes)
+    try:
+        _fs_espion_afficheur(a, "lcd", adresse, 0)    # simulateur seulement
+    except NameError:
+        pass
+    return a
 
 def _fs_lcd_ecrire(afficheur, ligne, colonne, texte):
     afficheur.ecrire(ligne, colonne, texte)
@@ -381,12 +400,6 @@ class _FsHT1621:
             octets[6 - decimales] |= 0x80               # point décimal
         for i, o in enumerate(octets):                  # gauche → adresse 10
             self._ecrire((5 - i) * 2, o)
-
-def _fs_afficher_nombre(afficheur, valeur, decimales=-1):
-    afficheur.nombre(valeur, decimales)
-
-def _fs_effacer_afficheur(afficheur):
-    afficheur.effacer()
 
 """,
 

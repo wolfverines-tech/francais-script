@@ -1,5 +1,7 @@
-# Dé électronique : secoue la carte — exemple du mode Nœuds
-# Secoue la carte : un nombre de 1 à 6 s'affiche, avec un petit bip
+# Dé électronique — version en nœuds
+# Secoue la carte : un nombre de 1 à 6 s'affiche, avec un bip.
+# Le même exemple, écrit en code : de_microbit
+# Affichage › Nœuds pour voir le schéma.
 # (modifie-le dans le mode Nœuds : ce texte est réécrit)
 
 #cible microbit-v2

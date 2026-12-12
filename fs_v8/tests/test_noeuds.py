@@ -115,7 +115,7 @@ class TestComposants(unittest.TestCase):
              F(1, "valeur", 4, "e"), F(1, "valeur", 5, "e"),
              F(1, "valeur", 6, "e")])
         self.assertIn("creer_afficheur_tm1637(BROCHE_3_CLK, BROCHE_3_DIO)", code)
-        self.assertIn('lcd_ecrire(n7_lcd, 1, 0, "Bonjour")', code)
+        self.assertIn('lcd_ecrire(ecran_0x27, 1, 0, "Bonjour")', code)
         self.assertIn("configurer_pwm(BROCHE_2, 50)", code)
         self.assertIn('OSC_destination("192.168.1.100", 8000)', code)
 
@@ -143,10 +143,54 @@ class TestComposants(unittest.TestCase):
         self.assertFalse(noeud_possible("lcd", pic))
 
 
+class TestSequenceurEtAfficheurs(unittest.TestCase):
+    def test_feu_tricolore_picaxe(self):
+        from ..backends.simulateur_picaxe import SimulateurPICAXE
+        with open(os.path.join(EXEMPLES, "picaxe_feu_tricolore_18m2_noeuds.fsp"),
+                  encoding="utf-8") as f:
+            res = compiler(f.read())
+        attendu = {100: (1, 0, 0), 3200: (0, 1, 0), 6100: (0, 0, 1),
+                   7200: (1, 0, 0)}
+        for t, (rouge, vert, orange) in attendu.items():
+            sim = SimulateurPICAXE(res.code_source)
+            sim.executer(duree_ms=t)
+            self.assertEqual((sim.sorties.get("B.0", 0), sim.sorties.get("B.2", 0),
+                              sim.sorties.get("B.1", 0)), (rouge, vert, orange), t)
+
+    def test_lcd_partage(self):
+        code = generer_fs({"version": 1, "cadence": 20, "noeuds": [
+            N(1, "lcd", texte="Haut"), N(2, "lcd", ligne="2", texte="Bas")],
+            "fils": []}, "ESP32-DevKit")
+        self.assertEqual(code.count("creer_lcd_i2c("), 1)
+
+    def test_afficheurs_simules(self):
+        """Le simulateur relève ce qu'affichent le TM1637 et le LCD."""
+        import time
+        from ..simulateur_ecran import Simulateur
+        for nom, genre in (("compteur_tm1637_noeuds.fsp", "tm1637"),
+                           ("station_meteo_lcd_noeuds.fsp", "lcd")):
+            with open(os.path.join(EXEMPLES, nom), encoding="utf-8") as f:
+                res = compiler(f.read())
+            sim = Simulateur(sortie=lambda m: None, avec_ecran=False)
+            sim.lancer(res.code_source)
+            time.sleep(1.2)
+            sim.arreter()
+            recs = [r for r in sim.afficheurs_ext if r["genre"] == genre]
+            self.assertEqual(len(recs), 1, nom)
+            if genre == "tm1637":
+                self.assertTrue(any(recs[0]["segs"]), recs[0])
+            else:
+                self.assertIn("Français Script", recs[0]["lignes"][0])
+                self.assertIn("Potentio", recs[0]["lignes"][1])
+
+
 class TestExemples(unittest.TestCase):
     def test_exemples(self):
-        noms = [f for f in os.listdir(EXEMPLES) if f.startswith("noeuds_")]
-        self.assertGreaterEqual(len(noms), 14)
+        noms = [f for f in os.listdir(EXEMPLES) if f.endswith("_noeuds.fsp")]
+        self.assertGreaterEqual(len(noms), 25)
+        for n in noms:                  # chaque version en nœuds a son code
+            self.assertTrue(os.path.exists(os.path.join(
+                EXEMPLES, n.replace("_noeuds.fsp", ".fsp"))), n)
         for n in noms:
             with self.subTest(n):
                 with open(os.path.join(EXEMPLES, n), encoding="utf-8") as f:

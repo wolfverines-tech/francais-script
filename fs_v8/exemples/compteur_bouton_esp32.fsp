@@ -1,0 +1,54 @@
+# ═══════════════════════════════════════════════════════════
+# Compteur à bouton et variateur — ESP32 DevKit
+# ═══════════════════════════════════════════════════════════
+# Bouton broche 4 (vers GND) : compte les appuis.
+# Au 5e appui, la LED broche 2 clignote.
+# Bouton broche 15 (vers GND) : remise à zéro.
+# Potentiomètre broche 34 : luminosité de la LED broche 5.
+# Le même exemple existe en nœuds : compteur_bouton_esp32_noeuds
+# ═══════════════════════════════════════════════════════════
+#cible ESP32-DevKit
+
+BOUTON = 4
+REMISE = 15
+LED_OBJECTIF = 2
+LED_VARIABLE = 5
+POT = 34
+OBJECTIF = 5
+
+variable appuis = 0
+variable avant = 1
+variable clignote = 0
+
+fonction au_demarrage()
+    configurer_pin(BOUTON, ENTREE)
+    configurer_pin(REMISE, ENTREE)
+    configurer_pin(LED_OBJECTIF, SORTIE)
+    configurer_pwm(LED_VARIABLE, 1000)
+fin
+
+fonction au_toujours()
+    # un appui = le bouton passe de 1 (relâché) à 0 (appuyé)
+    etat = lire_pin(BOUTON)
+    si etat == 0 et avant == 1 alors
+        appuis = appuis + 1
+        afficher("Appuis : " + appuis)
+    fin
+    avant = etat
+    si lire_pin(REMISE) == 0 alors
+        appuis = 0
+    fin
+    # objectif atteint : la LED clignote
+    si appuis >= OBJECTIF alors
+        clignote = clignote + 1
+        si clignote >= 20 alors
+            clignote = 0
+            basculer_pin(LED_OBJECTIF)
+        fin
+    sinon
+        eteindre_pin(LED_OBJECTIF)
+    fin
+    # potentiomètre 0…4095 → 0…100 %
+    regler_pwm(LED_VARIABLE, lire_adc(POT) * 100 / 4095)
+    attendre(20)
+fin

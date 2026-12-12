@@ -5,6 +5,7 @@
 # Bouton-poussoir entre la broche 13 (PA0) et la masse (broche 14) :
 # le tirage interne met l'entrée à 1, l'appui la met à 0.
 # On peut aussi écrire le nom de la carte : BOUTON = "PA0".
+# Le même exemple existe en nœuds : linux_bouton_led_orangepi_noeuds
 
 #cible OrangePi-One
 

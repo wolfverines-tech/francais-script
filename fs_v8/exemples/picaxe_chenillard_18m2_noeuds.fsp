@@ -1,0 +1,109 @@
+# Chenillard 4 LED — version en nœuds
+# 4 LED (+ 330 Ω) sur B.0 à B.3 : la lumière va et vient.
+# Le même exemple, écrit en code : picaxe_chenillard_18m2
+# Affichage › Nœuds pour voir le schéma.
+# (modifie-le dans le mode Nœuds : ce texte est réécrit)
+
+#cible PICAXE-18M2
+
+BROCHE_2 = "B.0"
+BROCHE_3 = "B.1"
+BROCHE_4 = "B.2"
+BROCHE_5 = "B.3"
+
+variable n1_s1 = 0
+variable n1_s2 = 0
+variable n1_s3 = 0
+variable n1_s4 = 0
+variable n1_p = 0
+variable n1_t = 0
+
+fonction au_demarrage()
+    configurer_pin(BROCHE_2, SORTIE)
+    configurer_pin(BROCHE_3, SORTIE)
+    configurer_pin(BROCHE_4, SORTIE)
+    configurer_pin(BROCHE_5, SORTIE)
+fin
+
+fonction au_toujours()
+    # Séquenceur (nœud 1)
+    n1_t = n1_t + 1
+    si n1_p == 0 alors
+        si n1_t >= 8 alors
+            n1_t = 0
+            n1_p = 1
+        fin
+    sinon si n1_p == 1 alors
+        si n1_t >= 8 alors
+            n1_t = 0
+            n1_p = 2
+        fin
+    sinon si n1_p == 2 alors
+        si n1_t >= 8 alors
+            n1_t = 0
+            n1_p = 3
+        fin
+    sinon si n1_p == 3 alors
+        si n1_t >= 8 alors
+            n1_t = 0
+            n1_p = 4
+        fin
+    sinon si n1_p == 4 alors
+        si n1_t >= 8 alors
+            n1_t = 0
+            n1_p = 5
+        fin
+    sinon si n1_p == 5 alors
+        si n1_t >= 8 alors
+            n1_t = 0
+            n1_p = 0
+        fin
+    fin
+    si n1_p == 0 alors
+        n1_s1 = 1
+    sinon
+        n1_s1 = 0
+    fin
+    si n1_p == 1 ou n1_p == 5 alors
+        n1_s2 = 1
+    sinon
+        n1_s2 = 0
+    fin
+    si n1_p == 2 ou n1_p == 4 alors
+        n1_s3 = 1
+    sinon
+        n1_s3 = 0
+    fin
+    si n1_p == 3 alors
+        n1_s4 = 1
+    sinon
+        n1_s4 = 0
+    fin
+    # Sortie (nœud 2)
+    si n1_s1 != 0 alors
+        allumer_pin(BROCHE_2)
+    sinon
+        eteindre_pin(BROCHE_2)
+    fin
+    # Sortie (nœud 3)
+    si n1_s2 != 0 alors
+        allumer_pin(BROCHE_3)
+    sinon
+        eteindre_pin(BROCHE_3)
+    fin
+    # Sortie (nœud 4)
+    si n1_s3 != 0 alors
+        allumer_pin(BROCHE_4)
+    sinon
+        eteindre_pin(BROCHE_4)
+    fin
+    # Sortie (nœud 5)
+    si n1_s4 != 0 alors
+        allumer_pin(BROCHE_5)
+    sinon
+        eteindre_pin(BROCHE_5)
+    fin
+    attendre(20)
+fin
+
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"sequenceur","x":40,"y":60,"params":{"durees":"150, 150, 150, 150","retour":"oui"}},{"id":2,"type":"sortie","x":270,"y":20,"params":{"broche":"B.0"}},{"id":3,"type":"sortie","x":270,"y":130,"params":{"broche":"B.1"}},{"id":4,"type":"sortie","x":270,"y":240,"params":{"broche":"B.2"}},{"id":5,"type":"sortie","x":270,"y":350,"params":{"broche":"B.3"}}],"fils":[{"de":1,"port_de":"s1","vers":2,"port_vers":"e"},{"de":1,"port_de":"s2","vers":3,"port_vers":"e"},{"de":1,"port_de":"s3","vers":4,"port_vers":"e"},{"de":1,"port_de":"s4","vers":5,"port_vers":"e"}]}

@@ -1,6 +1,7 @@
-# Variateur de LED — exemple du mode Nœuds
-# Potentiomètre sur GP26, LED + 330 Ω sur GP15 :
-# le potentiomètre règle la luminosité
+# Variateur de LED — version en nœuds
+# Potentiomètre sur GP26, LED + 330 Ω sur GP15.
+# Le même exemple, écrit en code : pico_variateur
+# Affichage › Nœuds pour voir le schéma.
 # (modifie-le dans le mode Nœuds : ce texte est réécrit)
 
 #cible RP2040-Pico

@@ -1,0 +1,62 @@
+# Variateur et bouton marche / arrêt — version en nœuds
+# Potentiomètre sur AN0 (RA0) → luminosité de la LED PWM (RC2).
+# Bouton sur RB1 (vers la masse) → allume / éteint la LED RD0.
+# Le même exemple, écrit en code : variateur_pic877a
+# Affichage › Nœuds pour voir le schéma.
+# (modifie-le dans le mode Nœuds : ce texte est réécrit)
+
+#cible PIC16F877A
+
+BROCHE_1 = 0
+BROCHE_4 = RB1
+BROCHE_3 = RC2
+BROCHE_6 = RD0
+
+variable n1_valeur = 0
+variable n4_etat = 0
+variable n2_s = 0
+variable n2_x = 0
+variable n5_s = 0
+variable n5_p = 0
+
+fonction au_demarrage()
+    configurer_pin(BROCHE_4, ENTREE)
+    configurer_pwm(BROCHE_3, 1000)
+    configurer_pin(BROCHE_6, SORTIE)
+fin
+
+fonction au_toujours()
+    # Entrée analogique (nœud 1)
+    n1_valeur = lire_adc(BROCHE_1)
+    # Entrée (nœud 4)
+    si lire_pin(BROCHE_4) == 0 alors
+        n4_etat = 1
+    sinon
+        n4_etat = 0
+    fin
+    # Mise à l'échelle (nœud 2)
+    n2_x = n1_valeur
+    si n2_x < 0 alors
+        n2_x = 0
+    fin
+    si n2_x > 255 alors
+        n2_x = 255
+    fin
+    n2_s = 0 + (n2_x - 0) * 100 / (255)
+    # Télérupteur (nœud 5)
+    si n4_etat != 0 et n5_p == 0 alors
+        n5_s = 1 - n5_s
+    fin
+    n5_p = n4_etat
+    # Sortie variable (PWM) (nœud 3)
+    regler_pwm(BROCHE_3, n2_s)
+    # Sortie (nœud 6)
+    si n5_s != 0 alors
+        allumer_pin(BROCHE_6)
+    sinon
+        eteindre_pin(BROCHE_6)
+    fin
+    attendre(20)
+fin
+
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"entree_analogique","x":40,"y":40,"params":{"broche":"AN0"}},{"id":2,"type":"echelle","x":270,"y":40,"params":{"de_min":"0","de_max":"255","vers_min":"0","vers_max":"100"}},{"id":3,"type":"sortie_pwm","x":500,"y":60,"params":{"broche":"RC2","frequence":"1000"}},{"id":4,"type":"entree","x":40,"y":220,"params":{"broche":"RB1","appui":"0"}},{"id":5,"type":"telerupteur","x":270,"y":220,"params":{}},{"id":6,"type":"sortie","x":500,"y":220,"params":{"broche":"RD0"}}],"fils":[{"de":1,"port_de":"valeur","vers":2,"port_vers":"e"},{"de":2,"port_de":"s","vers":3,"port_vers":"e"},{"de":4,"port_de":"etat","vers":5,"port_vers":"e"},{"de":5,"port_de":"s","vers":6,"port_vers":"e"}]}

@@ -3,6 +3,7 @@
 # ═══════════════════════════════════════════════════════════
 # LED sur RB0 (pin 6), bouton sur RB1 (pin 7)
 # Résistance 330Ω en série avec la LED, pull-up 10k sur bouton
+# Le même exemple existe en nœuds : clignotant_pic_noeuds
 # ═══════════════════════════════════════════════════════════
 
 #cible PIC16F84A

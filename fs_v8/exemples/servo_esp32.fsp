@@ -1,0 +1,23 @@
+# ═══════════════════════════════════════════════════════════
+# Servomoteur piloté par un potentiomètre — ESP32 DevKit
+# ═══════════════════════════════════════════════════════════
+# Servo : commande sur la broche 13, + sur 5 V, − sur GND.
+# Potentiomètre sur la broche 34 : de 0 à 180°.
+# Un servo attend une impulsion toutes les 20 ms (50 Hz) :
+# 2,5 % de la période = 0°, 12,5 % = 180°.
+# Le même exemple existe en nœuds : servo_esp32_noeuds
+# ═══════════════════════════════════════════════════════════
+#cible ESP32-DevKit
+
+SERVO = 13
+POT = 34
+
+fonction au_demarrage()
+    configurer_pwm(SERVO, 50)
+fin
+
+fonction au_toujours()
+    angle = lire_adc(POT) * 180 / 4095
+    regler_pwm(SERVO, 2.5 + angle * 10 / 180)
+    attendre(20)
+fin

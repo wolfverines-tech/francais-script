@@ -1,0 +1,23 @@
+# ═══════════════════════════════════════════════════════════
+# Dé électronique — micro:bit
+# ═══════════════════════════════════════════════════════════
+# Secoue la carte : un nombre de 1 à 6 s'affiche, avec un bip.
+# Le même exemple existe en nœuds : de_microbit_noeuds
+# ═══════════════════════════════════════════════════════════
+#cible microbit-v2
+
+variable secoue_avant = 0
+
+fonction au_toujours()
+    secoue = geste("shake")
+    si secoue et secoue_avant == 0 alors
+        afficher_image(aleatoire(1, 6))
+        jouer_note(660, 100)
+    fin
+    si secoue alors
+        secoue_avant = 1
+    sinon
+        secoue_avant = 0
+    fin
+    attendre(20)
+fin

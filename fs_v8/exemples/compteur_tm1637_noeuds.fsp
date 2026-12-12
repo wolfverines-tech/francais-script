@@ -1,0 +1,62 @@
+# Compteur sur afficheur 4 chiffres — version en nœuds
+# Afficheur TM1637 : CLK broche 18, DIO broche 19, 5 V et GND.
+# Le clignotant donne un top toutes les 200 ms ; le compteur les compte
+# et l'afficheur montre le total.
+# Le même exemple, écrit en code : compteur_tm1637
+# Affichage › Nœuds pour voir le schéma.
+# (modifie-le dans le mode Nœuds : ce texte est réécrit)
+
+#cible ESP32-DevKit
+
+BROCHE_4_CLK = 18
+BROCHE_4_DIO = 19
+
+variable n1_etat = 0
+variable n1_c = 0
+variable n2_s = 0
+variable n2_p = 0
+variable n3_valeur = 0
+variable n3_atteint = 0
+variable n3_p = 0
+variable n4_aff = 0
+variable n4_p = 0
+variable n4_f = 1
+
+fonction au_demarrage()
+    n4_aff = creer_afficheur_tm1637(BROCHE_4_CLK, BROCHE_4_DIO)
+fin
+
+fonction au_toujours()
+    # Clignotant (nœud 1)
+    n1_c = n1_c + 1
+    si n1_c >= 5 alors
+        n1_c = 0
+        n1_etat = 1 - n1_etat
+    fin
+    # Front montant (nœud 2)
+    si n1_etat != 0 et n2_p == 0 alors
+        n2_s = 1
+    sinon
+        n2_s = 0
+    fin
+    n2_p = n1_etat
+    # Compteur (nœud 3)
+    si n2_s != 0 et n3_p == 0 alors
+        n3_valeur = n3_valeur + 1
+    fin
+    n3_p = n2_s
+    si n3_valeur >= 9999 alors
+        n3_atteint = 1
+    sinon
+        n3_atteint = 0
+    fin
+    # Afficheur 4 chiffres (nœud 4)
+    si n3_valeur != n4_p ou n4_f == 1 alors
+        afficher_nombre(n4_aff, n3_valeur)
+        n4_p = n3_valeur
+        n4_f = 0
+    fin
+    attendre(20)
+fin
+
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"clignotant","x":40,"y":60,"params":{"periode":"200"}},{"id":2,"type":"front","x":270,"y":60,"params":{}},{"id":3,"type":"compteur","x":500,"y":60,"params":{"objectif":"9999"}},{"id":4,"type":"afficheur_4","x":730,"y":60,"params":{"clk":"18","dio":"19"}}],"fils":[{"de":1,"port_de":"etat","vers":2,"port_vers":"e"},{"de":2,"port_de":"s","vers":3,"port_vers":"plus"},{"de":3,"port_de":"valeur","vers":4,"port_vers":"e"}]}

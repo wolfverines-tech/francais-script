@@ -1,6 +1,7 @@
-# Clignotant tant que le bouton est appuyé — exemple du mode Nœuds
-# LED + 330 Ω sur RB0 (patte 6), bouton sur RB1 (patte 7) avec 10 kΩ vers 0 V
-# Tant que le bouton est appuyé, la LED clignote (1 seconde)
+# Clignotant tant que le bouton est appuyé — version en nœuds
+# LED + 330 Ω sur RB0 (patte 6), bouton sur RB1 (patte 7).
+# Le même exemple, écrit en code : clignotant_pic
+# Affichage › Nœuds pour voir le schéma.
 # (modifie-le dans le mode Nœuds : ce texte est réécrit)
 
 #cible PIC16F84A

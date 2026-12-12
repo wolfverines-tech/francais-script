@@ -1,6 +1,8 @@
-# Servomoteur piloté par un potentiomètre — exemple du mode Nœuds
-# Servo : commande broche 13, + sur 5 V, - sur GND · potentiomètre broche 34
-# Tourner le potentiomètre fait tourner le servo de 0 à 180°
+# Servomoteur piloté par un potentiomètre — version en nœuds
+# Servo : commande broche 13, + sur 5 V, − sur GND.
+# Potentiomètre broche 34 : de 0 à 180°.
+# Le même exemple, écrit en code : servo_esp32
+# Affichage › Nœuds pour voir le schéma.
 # (modifie-le dans le mode Nœuds : ce texte est réécrit)
 
 #cible ESP32-DevKit

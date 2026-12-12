@@ -30,6 +30,100 @@ ROSE = "#f472b6"
 VIOLET = "#a78bfa"
 PLATINE = "#f4f1e8"
 TROU = "#c9c3b0"
+TERM_FOND, TERM_TEXTE = "#141225", "#34d399"
+ATTENTE_FOND, ATTENTE_TEXTE = "#3b3466", "#fcd34d"
+ACTIF_FOND, ACTIF_TEXTE = "#065f46", "#a7f3d0"
+
+THEMES = {
+    "fonce": dict(FOND="#1e1b35", PANNEAU="#232041", TEXTE="#e8e5f5",
+                  PALE="#a8a3c8", ROSE="#f472b6", VIOLET="#a78bfa",
+                  TERM_FOND="#141225", TERM_TEXTE="#34d399",
+                  ATTENTE_FOND="#3b3466", ATTENTE_TEXTE="#fcd34d",
+                  ACTIF_FOND="#065f46", ACTIF_TEXTE="#a7f3d0"),
+    "clair": dict(FOND="#e9ecf0", PANNEAU="#f6f7f9", TEXTE="#1f2328",
+                  PALE="#57606a", ROSE="#be185d", VIOLET="#6d28d9",
+                  TERM_FOND="#ffffff", TERM_TEXTE="#065f46",
+                  ATTENTE_FOND="#fff7d6", ATTENTE_TEXTE="#7c5800",
+                  ACTIF_FOND="#dcfce7", ACTIF_TEXTE="#14532d"),
+}
+
+
+def appliquer_theme(nom: str):
+    """« clair » ou « fonce » : à appeler avant de créer la vue."""
+    globals().update(THEMES.get(nom, THEMES["fonce"]))
+
+
+class CanevasZoom(Canevas):
+    """Canevas en coordonnées logiques, avec un zoom qui fait tenir la
+    platine dans la fenêtre (textes compris)."""
+    zoom = 1.0
+
+    def _f(self):
+        from . import echelle
+        return echelle.ECHELLE * self.zoom
+
+    def _create(self, genre, args, kw):
+        f = self._f()
+        args = tuple(a * f if isinstance(a, (int, float)) else a
+                     for a in (args[0] if len(args) == 1 and
+                               isinstance(args[0], (list, tuple))
+                               else args))
+        if "width" in kw and genre != "window":
+            try:
+                kw["width"] = max(1, float(kw["width"]) * f)
+            except (TypeError, ValueError):
+                pass
+        if "font" in kw and isinstance(kw["font"], tuple) and \
+                len(kw["font"]) > 1:
+            fo = list(kw["font"])
+            fo[1] = max(6, round(fo[1] * self.zoom))
+            kw["font"] = tuple(fo)
+        if genre == "text" and "width" in kw:
+            pass
+        return tk.Canvas._create(self, genre, args, kw)
+
+    def coords(self, *args):
+        f = self._f()
+        if len(args) > 1:
+            args = (args[0],) + tuple(a * f for a in args[1:])
+        r = tk.Canvas.coords(self, *args)
+        return [v / f for v in r] if isinstance(r, list) else r
+
+    def move(self, tag, dx, dy):
+        f = self._f()
+        return tk.Canvas.move(self, tag, dx * f, dy * f)
+
+    def bbox(self, *args):
+        f = self._f()
+        r = tk.Canvas.bbox(self, *args)
+        return tuple(v / f for v in r) if r else r
+
+    def find_overlapping(self, x1, y1, x2, y2):
+        f = self._f()
+        return tk.Canvas.find_overlapping(self, x1 * f, y1 * f, x2 * f,
+                                          y2 * f)
+
+    def configure(self, cnf=None, **kw):
+        if "scrollregion" in kw:
+            f = self._f()
+            kw["scrollregion"] = tuple(v * f for v in kw["scrollregion"])
+        return tk.Canvas.configure(self, cnf, **kw)
+
+    config = configure
+
+    def bind(self, sequence=None, func=None, add=None):
+        if func is not None and sequence and ("Button" in sequence or
+                                              "Motion" in sequence):
+            orig = func
+
+            def func(ev, orig=orig):
+                f = self._f() or 1
+                ev.x = int(self.canvasx(ev.x) / f)
+                ev.y = int(self.canvasy(ev.y) / f)
+                return orig(ev)
+        return tk.Canvas.bind(self, sequence, func, add)
+
+
 FIL = {"sortie": "#f59e0b", "entree": "#3b82f6", "adc": "#10b981",
        "compteur": "#a855f7", "ht1621": "#ec4899", "vcc": "#dc2626",
        "gnd": "#111827"}
@@ -278,6 +372,9 @@ class MoteurMicroPython:
     def afficheurs(self):
         return list(self.sim.afficheurs)
 
+    def afficheurs_ext(self):
+        return list(self.sim.afficheurs_ext)
+
     def temps(self):
         return time.monotonic() - self.t0
 
@@ -348,23 +445,23 @@ class VueMontage:
         # Bandeau d'aide en gros dessous : dit ce que l'utilisateur peut
         # faire selon l'état de la simulation. Change couleur+texte quand
         # basculer() est appelé.
-        self.bandeau = tk.Frame(self.parent, bg="#3b3466")
+        self.bandeau = tk.Frame(self.parent, bg=ATTENTE_FOND)
         self.bandeau.pack(fill="x")
         self.lbl_aide = tk.Label(self.bandeau,
             text="  ●  Clique sur ▶ Simuler pour lancer le programme.  "
                  "Les LED s\'allumeront, tu pourras appuyer sur les boutons "
                  "et tourner les potentiomètres.",
-            bg="#3b3466", fg="#fcd34d", anchor="w",
+            bg=ATTENTE_FOND, fg=ATTENTE_TEXTE, anchor="w",
             font=("Segoe UI", 9, "bold"))
         self.lbl_aide.pack(fill="x", padx=10, pady=5)
         corps = tk.Frame(self.parent, bg=FOND)
         corps.pack(fill="both", expand=True)
         cadre = tk.Frame(corps, bg=FOND)
         cadre.pack(side="left", fill="both", expand=True)
-        self.canvas = Canevas(cadre, width=self.LARGEUR, height=self.HAUTEUR,
-                              bg=FOND, highlightthickness=0,
-                              scrollregion=(0, 0, self.LARGEUR, self.HAUTEUR))
+        self.canvas = CanevasZoom(cadre, width=300, height=200,
+                                  bg=FOND, highlightthickness=0)
         self.canvas.pack(fill="both", expand=True, padx=6, pady=6)
+        self.canvas.bind("<Configure>", self._ajuster)
         self.canvas.bind("<ButtonPress-1>", self._appui)
         self.canvas.bind("<B1-Motion>", self._glisser)
         self.canvas.bind("<ButtonRelease-1>", self._relacher)
@@ -381,14 +478,34 @@ class VueMontage:
         tk.Label(droite, text="TERMINAL", bg=PANNEAU, fg=ROSE,
                  font=("Segoe UI", 8, "bold")).pack(anchor="w", padx=10,
                                                     pady=(12, 2))
-        self.terminal = tk.Text(droite, height=12, bg="#141225",
-                                fg="#34d399", font=("Consolas", 9), bd=0,
+        self.terminal = tk.Text(droite, height=12, bg=TERM_FOND,
+                                fg=TERM_TEXTE, font=("Consolas", 9), bd=0,
                                 state="disabled", wrap="word")
         self.terminal.pack(fill="both", expand=True, padx=10)
-        self.saisie = tk.Entry(droite, bg="#141225", fg=TEXTE,
+        self.saisie = tk.Entry(droite, bg=TERM_FOND, fg=TEXTE,
                                insertbackground=TEXTE, font=("Consolas", 9))
         self.saisie.pack(fill="x", padx=10, pady=(4, 10))
         self.saisie.bind("<Return>", self._envoyer)
+
+    def _ajuster(self, ev=None):
+        """Zoom pour que toute la platine tienne dans la fenêtre."""
+        from . import echelle
+        c = self.canvas
+        w, h = c.winfo_width(), c.winfo_height()
+        if w < 50 or h < 50:
+            return
+        z = min(w / (self.LARGEUR * echelle.ECHELLE),
+                h / (self.HAUTEUR * echelle.ECHELLE))
+        z = max(0.35, min(1.4, z))
+        if abs(z - c.zoom) < 0.01 and not getattr(self, "_forcer", False):
+            return
+        self._forcer = False
+        c.zoom = z
+        c.configure(scrollregion=(0, 0, self.LARGEUR, self.HAUTEUR))
+        if hasattr(self, "brochage"):
+            self.dessiner()
+        elif self.cible is not None:
+            self._sans_montage(self.cible)
 
     # ─── chargement ─────────────────────────────────────────────
 
@@ -396,6 +513,9 @@ class VueMontage:
         self.arreter()
         self.code, self.cible = code, cible
         self.schema = analyser_cablage(code)
+        if brochage(self.schema.cible) is None:
+            self._sans_montage(cible)
+            return
         self.composants = self._composants()
         self._disposer()
         self.dessiner()
@@ -405,6 +525,29 @@ class VueMontage:
             text=f"{self.schema.titre} · {n} composant(s)"
                  + (f" · ⚠ {erreurs[0]}" if erreurs else
                     " · ▶ Simuler pour le faire vivre"))
+
+    def _sans_montage(self, cible):
+        """PC, micro:bit, écran tactile : pas de platine à dessiner."""
+        self.composants = []
+        if hasattr(self, "brochage"):
+            del self.brochage
+        c = self.canvas
+        c.delete("all")
+        nom = getattr(cible, "nom", "cette carte")
+        fam = getattr(getattr(cible, "famille", None), "value", "")
+        conseil = ("Pour le micro:bit, le bouton ◉ Simuler montre la carte "
+                   "avec sa matrice de LED et ses boutons."
+                   if fam == "microbit" else
+                   "Le montage simulé sert aux cartes à broches : ESP32, "
+                   "Pico, PIC, PICAXE, Raspberry Pi, Orange Pi.\n"
+                   "Choisis une de ces cartes (bouton Carte, en haut à "
+                   "droite).")
+        c.create_text(40, 60, anchor="nw", width=620, fill=TEXTE,
+                      font=("Segoe UI", 12, "bold"),
+                      text=f"Pas de montage pour {nom}")
+        c.create_text(40, 100, anchor="nw", width=620, fill=PALE,
+                      font=("Segoe UI", 10), text=conseil)
+        self.lbl.configure(text=f"{nom} · pas de platine")
 
     def _composants(self):
         """Un composant par broche utilisée (déduit du schéma)."""
@@ -435,6 +578,47 @@ class VueMontage:
         for nom, sig in sorted(ht.items()):
             liste.append({"id": f"lcd:{nom}", "genre": "lcd", "signaux": sig,
                           "nom": nom})
+        liste += self._afficheurs_par_fonctions()
+        return liste
+
+    # broches I2C par défaut du bus 0 (MicroPython)
+    I2C_DEFAUT = {"esp32": {"SDA": 19, "SCL": 18},
+                  "rp2": {"SDA": 8, "SCL": 9}}
+
+    def _afficheurs_par_fonctions(self):
+        """TM1637 et LCD I2C, repérés dans le code."""
+        import re
+        from types import SimpleNamespace as NS
+        consts = {}
+        for m in re.finditer(r"^\s*(\w+)\s*=\s*(\d+)\s*(?:#.*)?$", self.code,
+                             re.M):
+            consts[m.group(1)] = int(m.group(2))
+
+        def broche(t):
+            t = t.strip()
+            if t.isdigit():
+                return int(t)
+            return consts.get(t)
+        liste = []
+        for k, m in enumerate(re.finditer(
+                r"creer_afficheur_tm1637\s*\(\s*(\w+)\s*,\s*(\w+)",
+                self.code)):
+            sig = {}
+            for nom, t in (("CLK", m.group(1)), ("DIO", m.group(2))):
+                b = broche(t)
+                if b is not None:
+                    sig[nom] = NS(index_io=b, nom=f"{nom} {b}")
+            liste.append({"id": f"tm:{k}", "genre": "tm1637",
+                          "signaux": sig, "nom": f"Afficheur {k + 1}",
+                          "rang": k})
+        fam = getattr(getattr(self.cible, "famille", None), "value", "")
+        for k, m in enumerate(re.finditer(r"creer_lcd_i2c\s*\(([^)]*)\)",
+                                          self.code)):
+            sig = {n: NS(index_io=b, nom=f"{n} {b}")
+                   for n, b in self.I2C_DEFAUT.get(fam, {}).items()}
+            liste.append({"id": f"lcdi2c:{k}", "genre": "lcdi2c",
+                          "signaux": sig, "nom": f"Écran LCD {k + 1}",
+                          "rang": k})
         return liste
 
     # ─── disposition : puce au centre, chaque composant du côté de sa ───
@@ -442,6 +626,7 @@ class VueMontage:
     # le tour de la puce). Les positions réglées à la souris sont gardées.
 
     LARGEURS = {"led": 84, "bouton": 32, "pot": 40, "capteur": 40}
+    TAILLES = {"lcd": (150, 56), "tm1637": (152, 64), "lcdi2c": (240, 72)}
 
     def _disposer(self):
         g, d, boitier, _, titre = brochage(self.schema.cible)
@@ -452,8 +637,9 @@ class VueMontage:
         self.puce_x = (self.LARGEUR - self.puce_l) // 2
         self.puce_y = 110
         self.puce_h = n * self.pas + 20
-        petits = [c for c in self.composants if c["genre"] != "lcd"]
-        lcds = [c for c in self.composants if c["genre"] == "lcd"]
+        MODULES = ("lcd", "tm1637", "lcdi2c")
+        petits = [c for c in self.composants if c["genre"] not in MODULES]
+        lcds = [c for c in self.composants if c["genre"] in MODULES]
         libre = {"g": 90, "d": 90}
 
         def ordre(c):
@@ -472,16 +658,18 @@ class VueMontage:
         # afficheurs empilés sous la puce : leurs fils descendent dans les
         # couloirs de chaque côté de la puce sans traverser d'afficheur
         y_lcd = max(self.puce_y + self.puce_h, *libre.values()) + 40
-        x_lcd = self.puce_x + (self.puce_l - 150) // 2
         for i, c in enumerate(lcds):
+            larg = self.TAILLES.get(c["genre"], (150, 56))[0]
+            x_lcd = self.puce_x + (self.puce_l - larg) // 2
             if c["id"] not in self.positions:
-                self.positions[c["id"]] = (x_lcd, y_lcd + i * 100)
+                self.positions[c["id"]] = (x_lcd, y_lcd)
+            y_lcd += self.TAILLES.get(c["genre"], (150, 56))[1] + 50
         # la platine s'allonge si besoin (défilement vertical)
         bas = max([y for _, y in self.positions.values()] +
                   [self.puce_y + self.puce_h]) + 130
         self.HAUTEUR = max(600, bas)
-        self.canvas.configure(scrollregion=(0, 0, self.LARGEUR,
-                                            self.HAUTEUR))
+        self._forcer = True           # la taille a pu changer
+        self._ajuster()
 
     def _pos_broche(self, code):
         g, d, _, _ = self.brochage
@@ -588,6 +776,9 @@ class VueMontage:
         if g == "lcd":
             self._dessiner_lcd(comp, x, y, phase)
             return
+        if g in ("tm1637", "lcdi2c"):
+            self._dessiner_module(comp, x, y, phase)
+            return
         b = comp["broche"]
         p = self._pos_broche(b.index_io)
         if phase == "fils":
@@ -657,7 +848,10 @@ class VueMontage:
                               fill=FIL["gnd"], width=2, dash=(4, 3))
             else:
                 txt = f"{b.nom} {round(v * 500)} imp/s"
-            c.create_text(x + 20, y + 52, text=txt + "  (glisser)",
+            droite = x > self.puce_x + self.puce_l / 2
+            c.create_text(x + 48 if droite else x - 8, y + 20,
+                          text=txt + "\n(glisser)", justify="left" if droite
+                          else "right", anchor="w" if droite else "e",
                           fill="#374151", font=("Segoe UI", 8), tags=tag)
 
     def _bornes_a_droite(self, comp):
@@ -698,13 +892,50 @@ class VueMontage:
         c.create_text(x + 75, y + 66, text=f"{comp['nom']} (HT1621)",
                       fill="#374151", font=("Segoe UI", 8), tags=tag)
 
+    def _dessiner_module(self, comp, x, y, phase="corps"):
+        """Afficheur 4 chiffres TM1637 ou écran LCD I2C 16×2."""
+        from .simulateur_ecran import dessiner_tm1637, dessiner_lcd16
+        c = self.canvas
+        tag = ("comp", comp["id"])
+        larg, haut = self.TAILLES[comp["genre"]]
+        droite = self._bornes_a_droite(comp)
+        if phase == "fils":
+            for k, (sig, b) in enumerate(sorted(comp["signaux"].items())):
+                p = self._pos_broche(b.index_io)
+                if p:
+                    px_, py_, cote = p
+                    self._fil(px_ + (10 if cote == "d" else -10), py_,
+                              x + larg if droite else x, y + 16 + k * 16,
+                              FIL["ht1621"], cote)
+            return
+        recs = [r for r in (self.moteur.afficheurs_ext()
+                            if self.moteur and hasattr(self.moteur,
+                                                       "afficheurs_ext")
+                            else [])
+                if r["genre"] == ("tm1637" if comp["genre"] == "tm1637"
+                                  else "lcd")]
+        rec = recs[comp["rang"]] if comp["rang"] < len(recs) else {}
+        if comp["genre"] == "tm1637":
+            dessiner_tm1637(c, rec or {"segs": [0] * 4, "allume": False},
+                            x, y, larg / 190)
+            legende = f"{comp['nom']} (TM1637)"
+        else:
+            dessiner_lcd16(c, rec, x, y, larg / 300)
+            legende = f"{comp['nom']} (I2C)"
+        for k, (sig, b) in enumerate(sorted(comp["signaux"].items())):
+            c.create_text(x + larg + 4 if droite else x - 4, y + 16 + k * 16,
+                          text=sig, anchor="w" if droite else "e",
+                          fill="#374151", font=("Segoe UI", 7))
+        c.create_text(x + larg / 2, y + haut + 12, text=legende,
+                      fill="#374151", font=("Segoe UI", 8), tags=tag)
+
     # ─── souris ─────────────────────────────────────────────────
 
     def _composant_sous(self, x, y):
         for comp in reversed(self.composants):
             cx, cy = self.positions[comp["id"]]
-            l = 150 if comp["genre"] == "lcd" else 86
-            if cx - 6 <= x <= cx + l and cy - 6 <= y <= cy + 60:
+            l, hh = self.TAILLES.get(comp["genre"], (86, 60))
+            if cx - 6 <= x <= cx + l and cy - 6 <= y <= cy + hh:
                 return comp
         return None
 
@@ -780,6 +1011,9 @@ class VueMontage:
             self.demarrer()
 
     def demarrer(self):
+        if not hasattr(self, "brochage"):
+            self._ecrire("Pas de montage pour cette carte.\n")
+            return
         from .noyau.parseur import parser
         from .backends.backend_base import obtenir_backend
         from .backends.pic16_puces import PUCES
@@ -817,8 +1051,8 @@ class VueMontage:
         self.lbl.configure(text=self.lbl.cget("text").replace(
             "▶ Simuler pour le faire vivre",
             "simulation en cours : clique, glisse"))
-        self.bandeau.configure(bg="#065f46")
-        self.lbl_aide.configure(bg="#065f46", fg="#a7f3d0",
+        self.bandeau.configure(bg=ACTIF_FOND)
+        self.lbl_aide.configure(bg=ACTIF_FOND, fg=ACTIF_TEXTE,
             text="  ▶  Simulation en cours.  Clique sur un bouton pour "
                  "l\'appuyer, glisse le doigt sur un potentiomètre pour "
                  "le tourner. Un halo bleu entoure les composants "
@@ -837,8 +1071,8 @@ class VueMontage:
                 "simulation en cours : clique, glisse",
                 "▶ Simuler pour le faire vivre"))
             if hasattr(self, "bandeau"):
-                self.bandeau.configure(bg="#3b3466")
-                self.lbl_aide.configure(bg="#3b3466", fg="#fcd34d",
+                self.bandeau.configure(bg=ATTENTE_FOND)
+                self.lbl_aide.configure(bg=ATTENTE_FOND, fg=ATTENTE_TEXTE,
                     text="  ●  Clique sur ▶ Simuler pour lancer le "
                          "programme. Les LED s\'allumeront, tu pourras "
                          "appuyer sur les boutons et tourner les "
@@ -877,7 +1111,7 @@ class VueMontage:
         lignes = [f"temps   {m.temps():8.2f} s"
                   + ("  (trop lourd)" if m.lent else "")]
         for comp in self.composants:
-            if comp["genre"] == "lcd":
+            if comp["genre"] in ("lcd", "tm1637", "lcdi2c"):
                 continue
             b = comp["broche"]
             v = m.sortie(b.index_io)

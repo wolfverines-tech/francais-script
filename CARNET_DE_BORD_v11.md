@@ -142,3 +142,58 @@ Avec les 3 exemples de la 10.1, il y a désormais **14 exemples en nœuds**. Ils
 **Vérifications** : 3 nouveaux tests (composants ESP32, composants micro:bit, nœuds grisés selon la carte) ; le test des exemples vérifie maintenant les 14. **369 tests OK**.
 
 **Mode d'emploi** : au chapitre 6, un tableau des nœuds de composants et un tableau des 14 exemples.
+
+## 10. Version 11.2 : exemples en code ET en nœuds, montage revu
+
+**Ce que Fabrice a signalé** : une « Erreur interne : cannot unpack non-iterable NoneType object » ; des exemples en code sans leur version en nœuds ; les afficheurs absents de la simulation ESP32 ; l'onglet Montage simulé resté à l'ancienne apparence et trop grand pour la fenêtre.
+
+**Corrections**
+
+- **Erreur interne** : elle venait de l'onglet Montage simulé ouvert alors que la carte était « Ordinateur » (pas de brochage). L'onglet affiche maintenant « Pas de montage pour … » avec un conseil (micro:bit : utiliser ◉ Simuler).
+- **Montage simulé** :
+  - il suit le thème clair/foncé ;
+  - la platine se met à l'échelle de la fenêtre (zoom automatique de 35 % à 140 %) ;
+  - les étiquettes des potentiomètres ne débordent plus.
+- **Afficheurs simulés** :
+  - les afficheurs 4 chiffres TM1637 et les écrans LCD I2C 16×2 apparaissent sous la carte dans le montage (ESP32 et Pico) ;
+  - ils apparaissent aussi dans la fenêtre ◉ Simuler ;
+  - ils montrent en direct ce que le programme y écrit.
+- **Bug corrigé au passage** : un programme qui n'utilisait que le TM1637 plantait en simulation (fonction `afficher_nombre` absente du programme produit).
+
+**Exemples** : chaque exemple qui peut se dessiner en nœuds a maintenant son jumeau, soit **25 paires** (`nom.fsp` / `nom_noeuds.fsp`). Les anciens `noeuds_*.fsp` sont remplacés.
+
+| Carte | Paires |
+|---|---|
+| ESP32 | compteur TM1637, écran LCD, capteur OSC, compteur à bouton, servo |
+| Pico | variateur |
+| micro:bit | clignotant, humeur, niveau, dé |
+| PIC | clignotant 16F84A, variateur 16F877A |
+| PICAXE | bouton+LED, clignotant, veilleuse, potentiomètre, variateur, veilleuse à bouton, variateur au potentiomètre, chenillard, feu tricolore |
+| Raspberry / Orange Pi | clignotant, variateur, minuterie d'escalier, bouton+LED |
+
+- **Panneau Exemples** :
+  - une ligne « ⊶ en nœuds » sous chaque exemple qui a son jumeau ;
+  - ouvrir la version en nœuds affiche l'onglet Nœuds ;
+  - la console rappelle le nom de l'autre version.
+- **Exemples restés en code seulement** (les nœuds ne savent pas le faire) :
+  - les programmes pour l'ordinateur ;
+  - l'écran JC3248, le trip, le PIC 12F675 ;
+  - l'I2C et le SPI sur PIC ;
+  - le dé électronique et les potards PICAXE ;
+  - le panneau de commande Linux.
+
+**Nouveaux nœuds**
+
+- **Rampe** : monte puis redescend, pour faire « respirer » une LED.
+- **Séquenceur** : allume ses sorties l'une après l'autre, avec aller-retour possible ; sert au chenillard et au feu tricolore.
+- **Image** : nouveau réglage « garder l'image / effacer » quand l'entrée repasse à 0.
+- **Écran LCD** : plusieurs nœuds LCD à la même adresse écrivent sur le même écran.
+
+**Vérifications** :
+- 3 nouveaux tests : feu tricolore simulé, LCD partagé, afficheurs relevés par le simulateur ;
+- le test des exemples vérifie que chaque version en nœuds a sa version en code ;
+- **372 tests OK**.
+
+**Mode d'emploi** :
+- chapitre 6 : tableau des 25 paires, nœuds Rampe et Séquenceur ;
+- chapitre 7 : nouvelle capture du montage avec l'afficheur, zoom et thème.

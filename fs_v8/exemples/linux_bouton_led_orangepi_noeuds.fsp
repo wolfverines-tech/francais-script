@@ -1,6 +1,8 @@
-# Bouton, LED et compteur d'appuis — exemple du mode Nœuds
-# Bouton broche 13 (vers la masse), LED + 330 Ω broche 11
-# La LED s'allume pendant l'appui ; la console compte les appuis
+# Bouton, LED et compteur d'appuis — version en nœuds
+# Bouton broche 13 (vers la masse), LED + 330 Ω broche 11.
+# La LED s'allume pendant l'appui ; la console compte les appuis.
+# Le même exemple, écrit en code : linux_bouton_led_orangepi
+# Affichage › Nœuds pour voir le schéma.
 # (modifie-le dans le mode Nœuds : ce texte est réécrit)
 
 #cible OrangePi-One

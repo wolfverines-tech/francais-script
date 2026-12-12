@@ -1,0 +1,34 @@
+# Variateur automatique — version en nœuds
+# LED broche 12 (GPIO18) : elle s'allume et s'éteint doucement.
+# Le même exemple, écrit en code : linux_variateur_raspberry
+# Affichage › Nœuds pour voir le schéma.
+# (modifie-le dans le mode Nœuds : ce texte est réécrit)
+
+#cible RaspberryPi-400
+
+BROCHE_2 = 12
+
+variable n1_valeur = 0
+variable n1_c = 0
+
+fonction au_demarrage()
+    configurer_pwm(BROCHE_2, 200)
+fin
+
+fonction au_toujours()
+    # Rampe (nœud 1)
+    n1_c = n1_c + 1
+    si n1_c >= 84 alors
+        n1_c = 0
+    fin
+    si n1_c <= 42 alors
+        n1_valeur = 0 + n1_c * 100 / 42
+    sinon
+        n1_valeur = 0 + (84 - n1_c) * 100 / 42
+    fin
+    # Sortie variable (PWM) (nœud 2)
+    regler_pwm(BROCHE_2, n1_valeur)
+    attendre(20)
+fin
+
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"rampe","x":40,"y":60,"params":{"min":"0","max":"100","duree":"840"}},{"id":2,"type":"sortie_pwm","x":270,"y":60,"params":{"broche":"12","frequence":"200"}}],"fils":[{"de":1,"port_de":"valeur","vers":2,"port_vers":"e"}]}

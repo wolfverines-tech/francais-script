@@ -14,6 +14,7 @@
 #   - penché en arrière : y < -200
 #
 # Rien à câbler : accéléromètre intégré à la carte.
+# Le même exemple existe en nœuds : niveau_microbit_noeuds
 
 #cible microbit-v2
 # la cible ci-dessus vaut aussi microbit-v1

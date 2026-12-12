@@ -2,6 +2,7 @@
 # Capteur WiFi — ESP32 DevKit
 # ═══════════════════════════════════════════════════════════
 # Lit un potentiomètre sur GPIO36 et envoie la valeur en OSC
+# Le même exemple existe en nœuds : capteur_esp32_noeuds
 # ═══════════════════════════════════════════════════════════
 
 #cible ESP32-DevKit

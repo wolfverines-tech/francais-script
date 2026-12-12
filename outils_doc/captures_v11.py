@@ -54,7 +54,7 @@ def charger(code):
 
 def etapes():
     yield lambda: (charger(PROG), ide._log_effacer(),
-                   ide._log("Français'Script 11.0 prêt. Écris ton programme, "
+                   ide._log("Français'Script 11.2 prêt. Écris ton programme, "
                             "puis ▶ Lancer.", "titre"))
     yield lambda: ide._lancer()
     yield lambda: (ide.saisie.insert(0, "Fabrice"), ide._envoyer_saisie())
@@ -72,13 +72,20 @@ def etapes():
                            '    afficher("Par panier : " + pommes / paniers)\n'
                            'fin\n'), ide._lancer())
     yield lambda: cap("erreur.png")
-    yield lambda: ide._ouvrir_fichier(EX / "noeuds_compteur_esp32.fsp")
+    yield lambda: ide._ouvrir_fichier(EX / "compteur_bouton_esp32_noeuds.fsp")
     yield lambda: (ide.vars_panneaux["noeuds"].set(True),
                    ide._basculer_panneau("noeuds", sauver=False))
     yield lambda: (setattr(ide.vues_modes["noeuds"], "selection", ("noeud", 3)),
                    ide.vues_modes["noeuds"].afficher_reglages(),
                    ide.vues_modes["noeuds"].tout_voir())
     yield lambda: cap("noeuds.png")
+    yield lambda: ide._ouvrir_fichier(EX / "compteur_tm1637_noeuds.fsp")
+    yield lambda: (ide.vars_panneaux["montage"].set(True),
+                   ide._basculer_panneau("montage", sauver=False))
+    yield lambda: ide.vues_modes["montage"].demarrer()
+    yield lambda: None
+    yield lambda: cap("montage.png")
+    yield lambda: ide.vues_modes["montage"].arreter()
     yield lambda: ide._choisir_carte()
     yield lambda: subprocess.run(["import", "-window", "root", "-crop",
                                   "750x478+0+0", str(IMG / "carte.png")])

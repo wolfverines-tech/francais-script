@@ -184,6 +184,23 @@ NOEUDS = {
                              "intégré).",
                         sorties=[("valeur", "°C")],
                         besoin=["temperature"]),
+    "rampe": dict(cat="temps", titre="Rampe",
+                  aide="Monte doucement du minimum au maximum, puis "
+                       "redescend, sans fin (variateur automatique).",
+                  sorties=[("valeur", "Valeur")],
+                  params=[("min", "Minimum", "0", None),
+                          ("max", "Maximum", "100", None),
+                          ("duree", "Durée d'une montée (ms)", "1000",
+                           None)]),
+    "sequenceur": dict(cat="temps", titre="Séquenceur",
+                       aide="Allume ses sorties l'une après l'autre (feu "
+                            "tricolore, chenillard). Une durée par étape, "
+                            "séparées par des virgules : 3000, 3000, 1000.",
+                       sorties=[(f"s{k}", f"Étape {k}") for k in range(1, 7)],
+                       params=[("durees", "Durées des étapes (ms)",
+                                "1000, 1000, 1000", None),
+                               ("retour", "Aller-retour (chenillard)", "non",
+                                ["non", "oui"])]),
     "hasard": dict(cat="calcul", titre="Hasard",
                    aide="Tire un nombre au hasard entre le minimum et le "
                         "maximum chaque fois que « Tirer » passe à 1, et le "
@@ -220,9 +237,11 @@ NOEUDS = {
                 besoin=["creer_lcd_i2c"]),
     "image": dict(cat="composants", titre="Image (matrice)",
                   aide="Montre une image sur la matrice de LED quand "
-                       "l'entrée vaut 1, l'efface quand elle repasse à 0.",
+                       "l'entrée passe à 1.",
                   entrees=[("e", "Montrer")],
-                  params=[("image", "Image", "coeur", IMAGES_MICROBIT)],
+                  params=[("image", "Image", "coeur", IMAGES_MICROBIT),
+                          ("zero", "Quand l'entrée repasse à 0",
+                           "garder l'image", ["garder l'image", "effacer"])],
                   besoin=["afficher_image"]),
     "nombre_matrice": dict(cat="composants", titre="Nombre (matrice)",
                            aide="Montre la valeur sur la matrice de LED "
@@ -334,6 +353,7 @@ def generer_fs(graphe, cible_nom: str) -> str:
     P = int(graphe.get("cadence", 20)) or 20
 
     variables, debut, boucle, constantes = [], [], [], []
+    ecrans = set()
 
     def broche(n):
         """Constante BROCHE_<id> = broche du nœud."""
@@ -386,9 +406,9 @@ def generer_fs(graphe, cible_nom: str) -> str:
         if t == "valeur":
             continue
         for s, _ in d["sorties"]:
-            if t == "minuterie" and s == "reste" and not any(
-                    f["de"] == i and f["port_de"] == "reste"
-                    for f in graphe["fils"]):
+            if (t == "minuterie" and s == "reste" or t == "sequenceur") \
+                    and not any(f["de"] == i and f["port_de"] == s
+                                for f in graphe["fils"]):
                 continue
             var(o + s)
         boucle.append(f"    # {titre} (nœud {i})")
@@ -543,6 +563,53 @@ def generer_fs(graphe, cible_nom: str) -> str:
             boucle += si(f"geste(\"{g}\")", o + "etat")
         elif t == "temperature":
             boucle.append(f"    {o}valeur = temperature()")
+        elif t == "rampe":
+            a = _nombre(param("min"), "le minimum", titre)
+            b = _nombre(param("max"), "le maximum", titre)
+            n = tours(_nombre(param("duree"), "la durée", titre))
+            c = var(f"n{i}_c")
+            boucle += [f"    {c} = {c} + 1",
+                       f"    si {c} >= {2 * n} alors", f"        {c} = 0",
+                       "    fin",
+                       f"    si {c} <= {n} alors",
+                       f"        {o}valeur = {a} + {c} * {b - a} / {n}",
+                       "    sinon",
+                       f"        {o}valeur = {a} + ({2 * n} - {c}) * {b - a}"
+                       f" / {n}", "    fin"]
+        elif t == "sequenceur":
+            try:
+                durees = [tours(_nombre(x, "une durée", titre))
+                          for x in str(param("durees")).replace(";", ",")
+                          .split(",") if x.strip()]
+            except ErreurNoeuds:
+                raise
+            if not 2 <= len(durees) <= 6:
+                raise ErreurNoeuds(f"« {titre} » : de 2 à 6 durées, "
+                                   "séparées par des virgules")
+            ordre = list(range(len(durees)))
+            if param("retour") == "oui" and len(durees) > 2:
+                ordre += list(range(len(durees) - 2, 0, -1))
+            pos = var(f"n{i}_p")
+            t_ = var(f"n{i}_t")
+            boucle.append(f"    {t_} = {t_} + 1")
+            for k, etape in enumerate(ordre):
+                mot = "si" if k == 0 else "sinon si"
+                boucle += [f"    {mot} {pos} == {k} alors",
+                           f"        si {t_} >= {durees[etape]} alors",
+                           f"            {t_} = 0",
+                           f"            {pos} = {(k + 1) % len(ordre)}",
+                           "        fin"]
+            boucle.append("    fin")
+            for j in range(6):
+                if not any(f["de"] == i and f["port_de"] == f"s{j + 1}"
+                           for f in graphe["fils"]):
+                    continue
+                places = [k for k, e in enumerate(ordre) if e == j]
+                if not places:
+                    boucle.append(f"    {o}s{j + 1} = 0")
+                    continue
+                cond = " ou ".join(f"{pos} == {k}" for k in places)
+                boucle += si(cond, f"{o}s{j + 1}")
         elif t == "hasard":
             a = _nombre(param("min"), "le minimum", titre)
             b = _nombre(param("max"), "le maximum", titre)
@@ -571,11 +638,17 @@ def generer_fs(graphe, cible_nom: str) -> str:
             adr = str(param("adresse")).strip() or "0x27"
             if not (adr.lower().startswith("0x") or adr.isdigit()):
                 raise ErreurNoeuds(f"« {titre} » : adresse I2C du type 0x27")
-            ecran = var(f"n{i}_lcd")
+            # un seul écran par adresse I2C, partagé par les nœuds LCD
+            ecran = "ecran_" + "".join(ch for ch in adr if ch.isalnum())
+            nouveau = ecran not in ecrans
+            if nouveau:
+                ecrans.add(ecran)
+                var(ecran)
             ligne = 1 if str(param("ligne")) == "2" else 0
             col = max(0, int(_nombre(param("colonne"), "la colonne", titre)) - 1)
             texte = str(param("texte")).replace('"', "'")
-            debut.append(f"    {ecran} = creer_lcd_i2c({adr}, 16, 2)")
+            if nouveau:
+                debut.insert(0, f"    {ecran} = creer_lcd_i2c({adr}, 16, 2)")
             if (i, "e") in entree_de:
                 prec = var(f"n{i}_p")
                 premier = var(f"n{i}_f", 1)
@@ -597,10 +670,11 @@ def generer_fs(graphe, cible_nom: str) -> str:
             e = entree(n, "e")
             boucle += [f"    si {e} != 0 et {prec} == 0 alors",
                        f"        afficher_image(\"{img}\")",
-                       "    fin",
-                       f"    si {e} == 0 et {prec} != 0 alors",
-                       "        matrice_effacer()", "    fin",
-                       f"    {prec} = {e}"]
+                       "    fin"]
+            if param("zero") == "effacer":
+                boucle += [f"    si {e} == 0 et {prec} != 0 alors",
+                           "        matrice_effacer()", "    fin"]
+            boucle.append(f"    {prec} = {e}")
         elif t == "nombre_matrice":
             prec = var(f"n{i}_p")
             premier = var(f"n{i}_f", 1)
@@ -1022,6 +1096,11 @@ class VueNoeuds:
             return str(p.get("adresse"))
         if t == "texte":
             return f"{p.get('avant')}…{p.get('apres')}"
+        if t == "rampe":
+            return f"{p.get('min')} ↔ {p.get('max')}, {p.get('duree')} ms"
+        if t == "sequenceur":
+            return str(p.get("durees")) + (" ↔" if p.get("retour") == "oui"
+                                           else "")
         return ""
 
     # ── souris ───────────────────────────────────────────────────────

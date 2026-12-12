@@ -3,6 +3,7 @@
 # ═══════════════════════════════════════════════════════════
 # Potentiomètre 10 kΩ : extrémités sur 0 V et +5 V, curseur sur B.1.
 # La valeur (0 à 1023) s'affiche dans le terminal série.
+# Le même exemple existe en nœuds : picaxe_potentiometre_14m2_noeuds
 
 #cible PICAXE-14M2
 

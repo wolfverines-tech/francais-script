@@ -1,13 +1,14 @@
-# Compteur à bouton et variateur — exemple du mode Nœuds
-# Bouton broche 4 : compte (5 appuis = la LED 2 clignote)
-# Bouton BOOT (broche 0) : remise à zéro
-# Potentiomètre broche 34 : luminosité de la LED broche 5
+# Compteur à bouton et variateur — version en nœuds
+# Bouton broche 4 : compte (au 5e appui la LED broche 2 clignote).
+# Bouton broche 15 : remise à zéro. Potentiomètre broche 34 : LED 5.
+# Le même exemple, écrit en code : compteur_bouton_esp32
+# Affichage › Nœuds pour voir le schéma.
 # (modifie-le dans le mode Nœuds : ce texte est réécrit)
 
 #cible ESP32-DevKit
 
 BROCHE_1 = 4
-BROCHE_2 = 0
+BROCHE_2 = 15
 BROCHE_9 = 34
 BROCHE_11 = 5
 BROCHE_7 = 2
@@ -50,7 +51,7 @@ fonction au_toujours()
     fin
     # Clignotant (nœud 5)
     n5_c = n5_c + 1
-    si n5_c >= 10 alors
+    si n5_c >= 20 alors
         n5_c = 0
         n5_etat = 1 - n5_etat
     fin
@@ -108,4 +109,4 @@ fonction au_toujours()
     attendre(20)
 fin
 
-# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"entree","x":40,"y":40,"params":{"broche":"4","appui":"0"}},{"id":2,"type":"entree","x":40,"y":170,"params":{"broche":"0","appui":"0"}},{"id":3,"type":"front","x":260,"y":40,"params":{}},{"id":4,"type":"compteur","x":470,"y":60,"params":{"objectif":"5"}},{"id":5,"type":"clignotant","x":470,"y":230,"params":{"periode":"400"}},{"id":6,"type":"et","x":700,"y":150,"params":{}},{"id":7,"type":"sortie","x":920,"y":150,"params":{"broche":"2"}},{"id":8,"type":"afficher","x":700,"y":30,"params":{"texte":"Appuis : "}},{"id":9,"type":"entree_analogique","x":40,"y":330,"params":{"broche":"34"}},{"id":10,"type":"echelle","x":260,"y":330,"params":{"de_min":"0","de_max":"4095","vers_min":"0","vers_max":"100"}},{"id":11,"type":"sortie_pwm","x":470,"y":360,"params":{"broche":"5","frequence":"1000"}}],"fils":[{"de":1,"port_de":"etat","vers":3,"port_vers":"e"},{"de":3,"port_de":"s","vers":4,"port_vers":"plus"},{"de":2,"port_de":"etat","vers":4,"port_vers":"raz"},{"de":4,"port_de":"valeur","vers":8,"port_vers":"e"},{"de":4,"port_de":"atteint","vers":6,"port_vers":"a"},{"de":5,"port_de":"etat","vers":6,"port_vers":"b"},{"de":6,"port_de":"s","vers":7,"port_vers":"e"},{"de":9,"port_de":"valeur","vers":10,"port_vers":"e"},{"de":10,"port_de":"s","vers":11,"port_vers":"e"}]}
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"entree","x":40,"y":40,"params":{"broche":"4","appui":"0"}},{"id":2,"type":"entree","x":40,"y":170,"params":{"broche":"15","appui":"0"}},{"id":3,"type":"front","x":270,"y":40,"params":{}},{"id":4,"type":"compteur","x":500,"y":60,"params":{"objectif":"5"}},{"id":5,"type":"clignotant","x":500,"y":230,"params":{"periode":"800"}},{"id":6,"type":"et","x":730,"y":150,"params":{}},{"id":7,"type":"sortie","x":960,"y":150,"params":{"broche":"2"}},{"id":8,"type":"afficher","x":730,"y":30,"params":{"texte":"Appuis : "}},{"id":9,"type":"entree_analogique","x":40,"y":330,"params":{"broche":"34"}},{"id":10,"type":"echelle","x":270,"y":330,"params":{"de_min":"0","de_max":"4095","vers_min":"0","vers_max":"100"}},{"id":11,"type":"sortie_pwm","x":500,"y":380,"params":{"broche":"5","frequence":"1000"}}],"fils":[{"de":1,"port_de":"etat","vers":3,"port_vers":"e"},{"de":3,"port_de":"s","vers":4,"port_vers":"plus"},{"de":2,"port_de":"etat","vers":4,"port_vers":"raz"},{"de":4,"port_de":"valeur","vers":8,"port_vers":"e"},{"de":4,"port_de":"atteint","vers":6,"port_vers":"a"},{"de":5,"port_de":"etat","vers":6,"port_vers":"b"},{"de":6,"port_de":"s","vers":7,"port_vers":"e"},{"de":9,"port_de":"valeur","vers":10,"port_vers":"e"},{"de":10,"port_de":"s","vers":11,"port_vers":"e"}]}

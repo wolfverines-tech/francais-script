@@ -3,6 +3,7 @@
 # ═══════════════════════════════════════════════════════════
 # Rouge sur B.0, orange sur B.1, vert sur B.2 (+ résistances 330 Ω).
 # Un petit grafcet : la variable « etape » dit où en est le feu.
+# Le même exemple existe en nœuds : picaxe_feu_tricolore_18m2_noeuds
 
 #cible PICAXE-18M2
 

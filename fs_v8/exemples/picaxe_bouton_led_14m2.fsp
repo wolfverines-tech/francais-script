@@ -3,6 +3,7 @@
 # ═══════════════════════════════════════════════════════════
 # Bouton entre C.3 et +5 V, avec une résistance de 10 kΩ de C.3 vers 0 V.
 # LED + résistance 330 Ω sur B.1.
+# Le même exemple existe en nœuds : picaxe_bouton_led_14m2_noeuds
 
 #cible PICAXE-14M2
 

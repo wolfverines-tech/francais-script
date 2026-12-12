@@ -2,6 +2,7 @@
 # Variateur de LED (PWM) — PICAXE 14M2
 # ═══════════════════════════════════════════════════════════
 # LED + résistance 330 Ω sur C.2 : sa luminosité monte puis descend.
+# Le même exemple existe en nœuds : picaxe_variateur_14m2_noeuds
 
 #cible PICAXE-14M2
 

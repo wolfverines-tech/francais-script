@@ -16,6 +16,7 @@
 #   afficher(...) sort sur la matrice LED (défilement).
 
 # La cible ci-dessous vaut aussi microbit-v1 : le langage est le même.
+# Le même exemple existe en nœuds : clignotant_microbit_noeuds
 #cible microbit-v2
 
 LED = 0

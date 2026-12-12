@@ -1,0 +1,44 @@
+#
+# Minuterie d'escalier — Raspberry Pi
+#
+# Bouton broche 13 (vers la masse) : allume la lumière (relais broche 11)
+# pendant 30 secondes. Les 5 dernières secondes, le voyant broche 12
+# clignote pour prévenir.
+# Le même exemple existe en nœuds : linux_minuterie_escalier_raspberry_noeuds
+#
+#cible RaspberryPi-400
+
+BOUTON = 13
+LUMIERE = 11
+VOYANT = 12
+
+variable reste = 0
+variable clignote = 0
+
+fonction au_demarrage()
+    configurer_pin(BOUTON, ENTREE)
+    configurer_pin(LUMIERE, SORTIE)
+    configurer_pin(VOYANT, SORTIE)
+fin
+
+fonction au_toujours()
+    si lire_pin(BOUTON) == 0 alors
+        reste = 30000
+    fin
+    si reste > 0 alors
+        reste = reste - 20
+        allumer_pin(LUMIERE)
+    sinon
+        eteindre_pin(LUMIERE)
+    fin
+    si reste > 0 et reste < 5000 alors
+        clignote = clignote + 1
+        si clignote >= 13 alors
+            clignote = 0
+            basculer_pin(VOYANT)
+        fin
+    sinon
+        eteindre_pin(VOYANT)
+    fin
+    attendre(20)
+fin

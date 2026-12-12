@@ -1,6 +1,8 @@
-# Minuterie d'escalier — exemple du mode Nœuds
-# Bouton broche 13 : allume la lumière (relais broche 11) 30 secondes
-# Les 5 dernières secondes, le voyant broche 12 clignote pour prévenir
+# Minuterie d'escalier — version en nœuds
+# Bouton broche 13 : allume la lumière (relais broche 11) 30 secondes.
+# Les 5 dernières secondes, le voyant broche 12 clignote.
+# Le même exemple, écrit en code : linux_minuterie_escalier_raspberry
+# Affichage › Nœuds pour voir le schéma.
 # (modifie-le dans le mode Nœuds : ce texte est réécrit)
 
 #cible RaspberryPi-400
@@ -86,4 +88,4 @@ fonction au_toujours()
     attendre(20)
 fin
 
-# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"entree","x":40,"y":60,"params":{"broche":"13","appui":"0"}},{"id":2,"type":"minuterie","x":260,"y":60,"params":{"duree":"30000"}},{"id":3,"type":"sortie","x":480,"y":40,"params":{"broche":"11"}},{"id":4,"type":"comparer","x":480,"y":170,"params":{"op":"<","seuil":"5000"}},{"id":5,"type":"clignotant","x":480,"y":300,"params":{"periode":"500"}},{"id":6,"type":"et","x":700,"y":200,"params":{}},{"id":7,"type":"et","x":900,"y":200,"params":{}},{"id":8,"type":"sortie","x":1110,"y":200,"params":{"broche":"12"}}],"fils":[{"de":1,"port_de":"etat","vers":2,"port_vers":"go"},{"de":2,"port_de":"s","vers":3,"port_vers":"e"},{"de":2,"port_de":"reste","vers":4,"port_vers":"a"},{"de":4,"port_de":"s","vers":6,"port_vers":"a"},{"de":2,"port_de":"s","vers":6,"port_vers":"b"},{"de":6,"port_de":"s","vers":7,"port_vers":"a"},{"de":5,"port_de":"etat","vers":7,"port_vers":"b"},{"de":7,"port_de":"s","vers":8,"port_vers":"e"}]}
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"entree","x":40,"y":60,"params":{"broche":"13","appui":"0"}},{"id":2,"type":"minuterie","x":270,"y":60,"params":{"duree":"30000"}},{"id":3,"type":"sortie","x":500,"y":40,"params":{"broche":"11"}},{"id":4,"type":"comparer","x":500,"y":170,"params":{"op":"<","seuil":"5000"}},{"id":5,"type":"clignotant","x":500,"y":300,"params":{"periode":"500"}},{"id":6,"type":"et","x":730,"y":200,"params":{}},{"id":7,"type":"et","x":960,"y":200,"params":{}},{"id":8,"type":"sortie","x":960,"y":330,"params":{"broche":"12"}}],"fils":[{"de":1,"port_de":"etat","vers":2,"port_vers":"go"},{"de":2,"port_de":"s","vers":3,"port_vers":"e"},{"de":2,"port_de":"reste","vers":4,"port_vers":"a"},{"de":4,"port_de":"s","vers":6,"port_vers":"a"},{"de":2,"port_de":"s","vers":6,"port_vers":"b"},{"de":6,"port_de":"s","vers":7,"port_vers":"a"},{"de":5,"port_de":"etat","vers":7,"port_vers":"b"},{"de":7,"port_de":"s","vers":8,"port_vers":"e"}]}

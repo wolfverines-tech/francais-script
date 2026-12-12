@@ -1,0 +1,53 @@
+# Potentiomètre envoyé en OSC (WiFi) — version en nœuds
+# Potentiomètre broche 36 → message OSC /capteur/lumiere de 0 à 1.
+# LED broche 2 allumée. Mets ton réseau WiFi, son mot de passe et
+# l'adresse IP de l'ordinateur qui reçoit (console lumière…).
+# Le même exemple, écrit en code : capteur_esp32
+# Affichage › Nœuds pour voir le schéma.
+# (modifie-le dans le mode Nœuds : ce texte est réécrit)
+
+#cible ESP32-DevKit
+
+BROCHE_3 = 36
+BROCHE_2 = 2
+
+variable n3_valeur = 0
+variable n4_s = 0
+variable n4_x = 0
+variable n5_p = 0
+variable n5_f = 1
+
+fonction au_demarrage()
+    configurer_pin(BROCHE_2, SORTIE)
+    WiFi_connecter("MonReseau", "MotDePasse")
+    OSC_destination("192.168.1.100", 8000)
+fin
+
+fonction au_toujours()
+    # Entrée analogique (nœud 3)
+    n3_valeur = lire_adc(BROCHE_3)
+    # Sortie (nœud 2)
+    si 1 != 0 alors
+        allumer_pin(BROCHE_2)
+    sinon
+        eteindre_pin(BROCHE_2)
+    fin
+    # Mise à l'échelle (nœud 4)
+    n4_x = n3_valeur
+    si n4_x < 0 alors
+        n4_x = 0
+    fin
+    si n4_x > 4095 alors
+        n4_x = 4095
+    fin
+    n4_s = 0 + (n4_x - 0) * 1 / (4095)
+    # Envoi OSC (WiFi) (nœud 5)
+    si n4_s != n5_p ou n5_f == 1 alors
+        OSC_envoyer("/capteur/lumiere", n4_s)
+        n5_p = n4_s
+        n5_f = 0
+    fin
+    attendre(20)
+fin
+
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"valeur","x":40,"y":30,"params":{"valeur":"1"}},{"id":2,"type":"sortie","x":270,"y":30,"params":{"broche":"2"}},{"id":3,"type":"entree_analogique","x":40,"y":170,"params":{"broche":"36"}},{"id":4,"type":"echelle","x":270,"y":170,"params":{"de_min":"0","de_max":"4095","vers_min":"0","vers_max":"1"}},{"id":5,"type":"osc","x":500,"y":170,"params":{"adresse":"/capteur/lumiere","ip":"192.168.1.100","port":"8000","reseau":"MonReseau","mdp":"MotDePasse"}}],"fils":[{"de":1,"port_de":"valeur","vers":2,"port_vers":"e"},{"de":3,"port_de":"valeur","vers":4,"port_vers":"e"},{"de":4,"port_de":"s","vers":5,"port_vers":"e"}]}

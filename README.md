@@ -14,8 +14,8 @@ Langage de programmation en français, avec son atelier (IDE). Il permet d'écri
 
 1. Sur cette page GitHub, clique à droite sur **Releases**.
 2. Prends la plus récente :
-   - **FrancaisScript_11.1_portable.exe** : un seul fichier, à poser où tu veux (clé USB, bureau…) ;
-   - ou **FrancaisScript_11.1_Windows_dossier.zip** : la version dossier, à décompresser. Elle démarre plus vite.
+   - **FrancaisScript_11.2_portable.exe** : un seul fichier, à poser où tu veux (clé USB, bureau…) ;
+   - ou **FrancaisScript_11.2_Windows_dossier.zip** : la version dossier, à décompresser. Elle démarre plus vite.
 
 ## Comment le .exe est fabriqué
 

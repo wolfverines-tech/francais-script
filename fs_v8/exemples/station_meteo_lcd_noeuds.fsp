@@ -1,0 +1,49 @@
+# Mesure affichée sur écran LCD — version en nœuds
+# Écran LCD I2C 16×2 (SDA 19, SCL 18, adresse 0x27).
+# Potentiomètre sur la broche 34 : ligne 2, la mesure en %.
+# Le même exemple, écrit en code : station_meteo_lcd
+# Affichage › Nœuds pour voir le schéma.
+# (modifie-le dans le mode Nœuds : ce texte est réécrit)
+
+#cible ESP32-DevKit
+
+BROCHE_2 = 34
+
+variable ecran_0x27 = 0
+variable n2_valeur = 0
+variable n3_s = 0
+variable n3_x = 0
+variable n4_s = 0
+variable n5_p = 0
+variable n5_f = 1
+
+fonction au_demarrage()
+    ecran_0x27 = creer_lcd_i2c(0x27, 16, 2)
+    lcd_ecrire(ecran_0x27, 0, 0, "Français Script")
+fin
+
+fonction au_toujours()
+    # Écran LCD 16×2 (nœud 1)
+    # Entrée analogique (nœud 2)
+    n2_valeur = lire_adc(BROCHE_2)
+    # Mise à l'échelle (nœud 3)
+    n3_x = n2_valeur
+    si n3_x < 0 alors
+        n3_x = 0
+    fin
+    si n3_x > 4095 alors
+        n3_x = 4095
+    fin
+    n3_s = 0 + (n3_x - 0) * 100 / (4095)
+    # Texte + nombre (nœud 4)
+    n4_s = "" + n3_s + " %"
+    # Écran LCD 16×2 (nœud 5)
+    si n4_s != n5_p ou n5_f == 1 alors
+        lcd_ecrire(ecran_0x27, 1, 0, "Potentio : " + n4_s + "     ")
+        n5_p = n4_s
+        n5_f = 0
+    fin
+    attendre(20)
+fin
+
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"lcd","x":500,"y":20,"params":{"ligne":"1","colonne":"1","texte":"Français Script","adresse":"0x27"}},{"id":2,"type":"entree_analogique","x":40,"y":170,"params":{"broche":"34"}},{"id":3,"type":"echelle","x":270,"y":170,"params":{"de_min":"0","de_max":"4095","vers_min":"0","vers_max":"100"}},{"id":4,"type":"texte","x":500,"y":170,"params":{"avant":"","apres":" %"}},{"id":5,"type":"lcd","x":730,"y":170,"params":{"ligne":"2","colonne":"1","texte":"Potentio : ","adresse":"0x27"}}],"fils":[{"de":2,"port_de":"valeur","vers":3,"port_vers":"e"},{"de":3,"port_de":"s","vers":4,"port_vers":"e"},{"de":4,"port_de":"s","vers":5,"port_vers":"e"}]}

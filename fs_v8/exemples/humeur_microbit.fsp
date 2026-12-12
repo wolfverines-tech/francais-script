@@ -15,6 +15,7 @@
 #   Bouton B  → triste
 #   Secouer   → surpris + petit air
 #   Rien      → endormi (yeux clos)
+# Le même exemple existe en nœuds : humeur_microbit_noeuds
 
 #cible microbit-v2
 

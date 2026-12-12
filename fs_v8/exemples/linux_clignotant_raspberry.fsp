@@ -4,6 +4,7 @@
 # Câblage : LED + résistance 330 ohms entre la broche 11 du connecteur
 # (GPIO17) et une masse (broche 9).
 # Les broches s'écrivent par leur NUMÉRO sur le connecteur 40 broches.
+# Le même exemple existe en nœuds : linux_clignotant_raspberry_noeuds
 
 #cible RaspberryPi-400
 

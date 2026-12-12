@@ -1,0 +1,49 @@
+# ═══════════════════════════════════════════════════════════
+# Veilleuse : bouton ou obscurité — PICAXE 14M2
+# ═══════════════════════════════════════════════════════════
+# Bouton entre C.3 et +5 V (10 kΩ de C.3 vers 0 V) : allume / éteint.
+# Photorésistance sur B.2 : dans le noir, la LED s'allume 5 secondes.
+# LED + 330 Ω sur B.1.
+# Le même exemple existe en nœuds : picaxe_veilleuse_bouton_14m2_noeuds
+# ═══════════════════════════════════════════════════════════
+#cible PICAXE-14M2
+
+BOUTON = "C.3"
+CAPTEUR = "B.2"
+LED = "B.1"
+
+variable allumee = 0
+variable avant = 0
+variable reste = 0
+variable nuit_avant = 0
+
+fonction au_demarrage()
+    configurer_pin(BOUTON, ENTREE)
+    configurer_pin(LED, SORTIE)
+fin
+
+fonction au_toujours()
+    # le bouton inverse l'état à chaque appui
+    si lire_pin(BOUTON) == 1 et avant == 0 alors
+        allumee = 1 - allumee
+    fin
+    avant = lire_pin(BOUTON)
+    # la nuit tombe : 5 secondes de lumière (250 tours de 20 ms)
+    nuit = 0
+    si lire_adc(CAPTEUR) < 300 alors
+        nuit = 1
+    fin
+    si nuit == 1 et nuit_avant == 0 alors
+        reste = 250
+    fin
+    nuit_avant = nuit
+    si reste > 0 alors
+        reste = reste - 1
+    fin
+    si allumee == 1 ou reste > 0 alors
+        allumer_pin(LED)
+    sinon
+        eteindre_pin(LED)
+    fin
+    attendre(20)
+fin

@@ -1,0 +1,21 @@
+# ═══════════════════════════════════════════════════════════
+# Variateur de LED au potentiomètre — PICAXE 14M2
+# ═══════════════════════════════════════════════════════════
+# Potentiomètre 10 kΩ : curseur sur B.2.
+# LED + 330 Ω sur C.2 (sortie PWM).
+# Le même exemple existe en nœuds : picaxe_variateur_pot_14m2_noeuds
+# ═══════════════════════════════════════════════════════════
+#cible PICAXE-14M2
+
+POT = "B.2"
+LED = "C.2"
+
+fonction au_demarrage()
+    configurer_pwm(LED, 1000)
+fin
+
+fonction au_toujours()
+    # lire_adc donne 0 à 255 → 0 à 100 %
+    regler_pwm(LED, lire_adc(POT) * 100 / 255)
+    attendre(20)
+fin

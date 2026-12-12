@@ -1,0 +1,97 @@
+# Humeur : boutons et secousse — version en nœuds
+# Bouton A : content et une note · bouton B : triste ·
+# secouée : surpris et une note · sinon : endormi.
+# Le même exemple, écrit en code : humeur_microbit
+# Affichage › Nœuds pour voir le schéma.
+# (modifie-le dans le mode Nœuds : ce texte est réécrit)
+
+#cible microbit-v2
+
+variable n1_etat = 0
+variable n2_etat = 0
+variable n3_etat = 0
+variable n4_p = 0
+variable n5_p = 0
+variable n6_p = 0
+variable n7_p = 0
+variable n8_p = 0
+variable n9_s = 0
+variable n10_s = 0
+variable n11_s = 0
+variable n12_p = 0
+
+fonction au_demarrage()
+    attendre(1)
+fin
+
+fonction au_toujours()
+    # Bouton A / B (nœud 1)
+    si bouton_appuye("A") alors
+        n1_etat = 1
+    sinon
+        n1_etat = 0
+    fin
+    # Bouton A / B (nœud 2)
+    si bouton_appuye("B") alors
+        n2_etat = 1
+    sinon
+        n2_etat = 0
+    fin
+    # Geste (nœud 3)
+    si geste("shake") alors
+        n3_etat = 1
+    sinon
+        n3_etat = 0
+    fin
+    # Image (matrice) (nœud 4)
+    si n1_etat != 0 et n4_p == 0 alors
+        afficher_image("content")
+    fin
+    n4_p = n1_etat
+    # Note de musique (nœud 5)
+    si n1_etat != 0 et n5_p == 0 alors
+        jouer_note(660, 150)
+    fin
+    n5_p = n1_etat
+    # Image (matrice) (nœud 6)
+    si n2_etat != 0 et n6_p == 0 alors
+        afficher_image("triste")
+    fin
+    n6_p = n2_etat
+    # Image (matrice) (nœud 7)
+    si n3_etat != 0 et n7_p == 0 alors
+        afficher_image("surpris")
+    fin
+    n7_p = n3_etat
+    # Note de musique (nœud 8)
+    si n3_etat != 0 et n8_p == 0 alors
+        jouer_note(880, 150)
+    fin
+    n8_p = n3_etat
+    # OU (nœud 9)
+    si n1_etat != 0 ou n2_etat != 0 alors
+        n9_s = 1
+    sinon
+        n9_s = 0
+    fin
+    # OU (nœud 10)
+    si n9_s != 0 ou n3_etat != 0 alors
+        n10_s = 1
+    sinon
+        n10_s = 0
+    fin
+    # NON (nœud 11)
+    si n10_s == 0 alors
+        n11_s = 1
+    sinon
+        n11_s = 0
+    fin
+    # Image (matrice) (nœud 12)
+    si n11_s != 0 et n12_p == 0 alors
+        afficher_image("endormi")
+    fin
+    n12_p = n11_s
+    attendre(20)
+fin
+
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"bouton_ab","x":40,"y":30,"params":{"bouton":"A"}},{"id":2,"type":"bouton_ab","x":40,"y":170,"params":{"bouton":"B"}},{"id":3,"type":"geste","x":40,"y":310,"params":{"geste":"secouée"}},{"id":4,"type":"image","x":500,"y":20,"params":{"image":"content","zero":"garder l'image"}},{"id":5,"type":"note","x":500,"y":140,"params":{"frequence":"660","duree":"150"}},{"id":6,"type":"image","x":500,"y":260,"params":{"image":"triste","zero":"garder l'image"}},{"id":7,"type":"image","x":500,"y":380,"params":{"image":"surpris","zero":"garder l'image"}},{"id":8,"type":"note","x":500,"y":500,"params":{"frequence":"880","duree":"150"}},{"id":9,"type":"ou","x":270,"y":420,"params":{}},{"id":10,"type":"ou","x":270,"y":540,"params":{}},{"id":11,"type":"non","x":500,"y":620,"params":{}},{"id":12,"type":"image","x":730,"y":620,"params":{"image":"endormi","zero":"garder l'image"}}],"fils":[{"de":1,"port_de":"etat","vers":4,"port_vers":"e"},{"de":1,"port_de":"etat","vers":5,"port_vers":"e"},{"de":2,"port_de":"etat","vers":6,"port_vers":"e"},{"de":3,"port_de":"etat","vers":7,"port_vers":"e"},{"de":3,"port_de":"etat","vers":8,"port_vers":"e"},{"de":1,"port_de":"etat","vers":9,"port_vers":"a"},{"de":2,"port_de":"etat","vers":9,"port_vers":"b"},{"de":9,"port_de":"s","vers":10,"port_vers":"a"},{"de":3,"port_de":"etat","vers":10,"port_vers":"b"},{"de":10,"port_de":"s","vers":11,"port_vers":"a"},{"de":11,"port_de":"s","vers":12,"port_vers":"e"}]}

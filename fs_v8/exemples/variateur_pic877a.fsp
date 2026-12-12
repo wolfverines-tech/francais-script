@@ -5,6 +5,7 @@
 # Bouton sur RB1 (vers la masse) → allume / éteint la LED RD0
 # Toutes les secondes : état envoyé sur la liaison série
 # F6 : simulation sur le PC · F9 : flashage avec le PICkit 3
+# Le même exemple existe en nœuds : variateur_pic877a_noeuds
 # ═══════════════════════════════════════════════════════════
 
 #cible PIC16F877A

@@ -1,0 +1,35 @@
+# Bouton et LED — version en nœuds
+# Bouton entre C.3 et +5 V (10 kΩ vers 0 V), LED + 330 Ω sur B.1.
+# Le même exemple, écrit en code : picaxe_bouton_led_14m2
+# Affichage › Nœuds pour voir le schéma.
+# (modifie-le dans le mode Nœuds : ce texte est réécrit)
+
+#cible PICAXE-14M2
+
+BROCHE_1 = "C.3"
+BROCHE_2 = "B.1"
+
+variable n1_etat = 0
+
+fonction au_demarrage()
+    configurer_pin(BROCHE_1, ENTREE)
+    configurer_pin(BROCHE_2, SORTIE)
+fin
+
+fonction au_toujours()
+    # Entrée (nœud 1)
+    si lire_pin(BROCHE_1) == 1 alors
+        n1_etat = 1
+    sinon
+        n1_etat = 0
+    fin
+    # Sortie (nœud 2)
+    si n1_etat != 0 alors
+        allumer_pin(BROCHE_2)
+    sinon
+        eteindre_pin(BROCHE_2)
+    fin
+    attendre(20)
+fin
+
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"entree","x":40,"y":60,"params":{"broche":"C.3","appui":"1"}},{"id":2,"type":"sortie","x":270,"y":60,"params":{"broche":"B.1"}}],"fils":[{"de":1,"port_de":"etat","vers":2,"port_vers":"e"}]}

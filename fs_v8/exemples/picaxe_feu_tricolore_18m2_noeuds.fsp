@@ -1,0 +1,81 @@
+# Feu tricolore — version en nœuds
+# Rouge sur B.0, orange sur B.1, vert sur B.2 (+ 330 Ω).
+# Rouge 3 s, vert 3 s, orange 1 s.
+# Le même exemple, écrit en code : picaxe_feu_tricolore_18m2
+# Affichage › Nœuds pour voir le schéma.
+# (modifie-le dans le mode Nœuds : ce texte est réécrit)
+
+#cible PICAXE-18M2
+
+BROCHE_2 = "B.0"
+BROCHE_3 = "B.2"
+BROCHE_4 = "B.1"
+
+variable n1_s1 = 0
+variable n1_s2 = 0
+variable n1_s3 = 0
+variable n1_p = 0
+variable n1_t = 0
+
+fonction au_demarrage()
+    configurer_pin(BROCHE_2, SORTIE)
+    configurer_pin(BROCHE_3, SORTIE)
+    configurer_pin(BROCHE_4, SORTIE)
+fin
+
+fonction au_toujours()
+    # Séquenceur (nœud 1)
+    n1_t = n1_t + 1
+    si n1_p == 0 alors
+        si n1_t >= 150 alors
+            n1_t = 0
+            n1_p = 1
+        fin
+    sinon si n1_p == 1 alors
+        si n1_t >= 150 alors
+            n1_t = 0
+            n1_p = 2
+        fin
+    sinon si n1_p == 2 alors
+        si n1_t >= 50 alors
+            n1_t = 0
+            n1_p = 0
+        fin
+    fin
+    si n1_p == 0 alors
+        n1_s1 = 1
+    sinon
+        n1_s1 = 0
+    fin
+    si n1_p == 1 alors
+        n1_s2 = 1
+    sinon
+        n1_s2 = 0
+    fin
+    si n1_p == 2 alors
+        n1_s3 = 1
+    sinon
+        n1_s3 = 0
+    fin
+    # Sortie (nœud 2)
+    si n1_s1 != 0 alors
+        allumer_pin(BROCHE_2)
+    sinon
+        eteindre_pin(BROCHE_2)
+    fin
+    # Sortie (nœud 3)
+    si n1_s2 != 0 alors
+        allumer_pin(BROCHE_3)
+    sinon
+        eteindre_pin(BROCHE_3)
+    fin
+    # Sortie (nœud 4)
+    si n1_s3 != 0 alors
+        allumer_pin(BROCHE_4)
+    sinon
+        eteindre_pin(BROCHE_4)
+    fin
+    attendre(20)
+fin
+
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"sequenceur","x":40,"y":60,"params":{"durees":"3000, 3000, 1000","retour":"non"}},{"id":2,"type":"sortie","x":270,"y":20,"params":{"broche":"B.0"}},{"id":3,"type":"sortie","x":270,"y":140,"params":{"broche":"B.2"}},{"id":4,"type":"sortie","x":270,"y":260,"params":{"broche":"B.1"}}],"fils":[{"de":1,"port_de":"s1","vers":2,"port_vers":"e"},{"de":1,"port_de":"s2","vers":3,"port_vers":"e"},{"de":1,"port_de":"s3","vers":4,"port_vers":"e"}]}

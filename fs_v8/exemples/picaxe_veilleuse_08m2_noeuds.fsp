@@ -1,0 +1,38 @@
+# Veilleuse automatique — version en nœuds
+# Photorésistance sur C.4, LED + 330 Ω sur C.1 :
+# la LED s'allume quand il fait sombre.
+# Le même exemple, écrit en code : picaxe_veilleuse_08m2
+# Affichage › Nœuds pour voir le schéma.
+# (modifie-le dans le mode Nœuds : ce texte est réécrit)
+
+#cible PICAXE-08M2
+
+BROCHE_1 = "C.4"
+BROCHE_3 = "C.1"
+
+variable n1_valeur = 0
+variable n2_s = 0
+
+fonction au_demarrage()
+    configurer_pin(BROCHE_3, SORTIE)
+fin
+
+fonction au_toujours()
+    # Entrée analogique (nœud 1)
+    n1_valeur = lire_adc(BROCHE_1)
+    # Comparer (nœud 2)
+    si n1_valeur < 300 alors
+        n2_s = 1
+    sinon
+        n2_s = 0
+    fin
+    # Sortie (nœud 3)
+    si n2_s != 0 alors
+        allumer_pin(BROCHE_3)
+    sinon
+        eteindre_pin(BROCHE_3)
+    fin
+    attendre(20)
+fin
+
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"entree_analogique","x":40,"y":60,"params":{"broche":"C.4"}},{"id":2,"type":"comparer","x":270,"y":60,"params":{"op":"<","seuil":"300"}},{"id":3,"type":"sortie","x":500,"y":60,"params":{"broche":"C.1"}}],"fils":[{"de":1,"port_de":"valeur","vers":2,"port_vers":"a"},{"de":2,"port_de":"s","vers":3,"port_vers":"e"}]}

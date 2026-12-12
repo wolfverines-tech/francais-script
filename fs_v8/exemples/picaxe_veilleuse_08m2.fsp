@@ -3,6 +3,7 @@
 # ═══════════════════════════════════════════════════════════
 # Photorésistance entre +5 V et C.4, résistance 10 kΩ de C.4 vers 0 V.
 # LED + résistance 330 Ω sur C.1 : elle s'allume quand il fait sombre.
+# Le même exemple existe en nœuds : picaxe_veilleuse_08m2_noeuds
 
 #cible PICAXE-08M2
 
