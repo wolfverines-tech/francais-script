@@ -21,7 +21,7 @@ from PIL import Image as PILImage
 
 from fs_v8.noyau.cible import obtenir_cible
 
-VERSION = "11.2"
+VERSION = "11.2.1"
 IMG = "/tmp/manuel/img/"
 SORTIE = "/tmp/manuel/Francais_Script_mode_emploi.pdf"
 
@@ -204,7 +204,7 @@ FONCTIONS = {
     # base
     "afficher": ("afficher(valeur)", "Écrit un texte ou un nombre : console (PC), terminal série USB (ESP32, Pico), liaison série 9600 bauds (PIC 628A, 648A, 877A). Sur 16F84A et 12F : ignoré, avec un avertissement."),
     "attendre": ("attendre(ms)", "Pause en millisecondes (PIC : jusqu'à 65 535 ms, exacte au cycle près)."),
-    "demander": ("demander(question)", "Pose une question dans la console et renvoie la réponse tapée (PC, programme sans fenêtre)."),
+    "demander": ("demander(question)", "Pose une question dans la console et renvoie la réponse tapée ; si c'est un nombre (« 3,5 » compris), on obtient un nombre (PC, programme sans fenêtre)."),
     "abs": ("abs(x)", "Valeur absolue."),
     "min": ("min(a, b)", "Le plus petit des deux."),
     "max": ("max(a, b)", "Le plus grand des deux."),
@@ -426,6 +426,11 @@ H.append(toc)
 
 # ─── 1
 h1("1. Bienvenue")
+note("Tu débutes en programmation ? Commence par le <b>livre "
+     "d'apprentissage</b> (menu <b>Aide › Livre d'apprentissage</b>) : des "
+     "leçons pas à pas, des tutoriels de montages et des exercices "
+     "corrigés. Ce mode d'emploi, lui, décrit l'atelier et toutes les "
+     "fonctions.")
 p("Français'Script est un langage de programmation en français, avec son "
   "atelier pour l'écrire, le suivre pas à pas, le simuler et l'envoyer sur "
   "une carte. Un même langage sert pour :")
@@ -457,7 +462,7 @@ puces("<b>Pas à pas</b> : le programme s'arrête à chaque ligne, la ligne "
       "ont été retirés. Les fenêtres PC et l'écran tactile se programment "
       "toujours, en écrivant le code.")
 h2("Installation")
-puces("Télécharge <b>FrancaisScript_11.2_portable.exe</b> et pose-le où tu "
+puces("Télécharge <b>FrancaisScript_11.2.1_portable.exe</b> et pose-le où tu "
       "veux (bureau, clé USB) : c'est un seul fichier, sans installation. "
       "La version « dossier » (zip) démarre plus vite.",
       "Au premier lancement, Windows peut afficher « Windows a protégé votre "

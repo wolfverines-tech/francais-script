@@ -202,6 +202,25 @@ class TestBackendPC(unittest.TestCase):
         self.assertTrue(r.succes, f"Erreurs : {r.erreurs}")
         return r.code_source
 
+    def test_texte_variable_plus_nombre_et_booleens(self):
+        """Une variable texte + un calcul se colle ; vrai/faux en français."""
+        import subprocess, sys, tempfile, os
+        src = ('#cible PC\nfonction au_demarrage()\n    t = ""\n'
+               '    t = t + (2 * 3) + "!"\n    afficher(t)\n'
+               '    afficher(5 > 3)\n    afficher("ok : " + (1 > 2))\nfin\n')
+        code = self._compiler(src) if hasattr(self, "_compiler") else None
+        if code is None:
+            from fs_v8.noyau.parseur import parser
+            from fs_v8.backends.backend_base import obtenir_backend
+            from fs_v8.noyau.validation import valider
+            p = parser(src)
+            code = obtenir_backend(valider(p).cible).compiler(p).code_source
+        f = os.path.join(tempfile.mkdtemp(), "p.py")
+        open(f, "w", encoding="utf-8").write(code)
+        r = subprocess.run([sys.executable, f], capture_output=True,
+                           text=True, encoding="utf-8")
+        self.assertEqual(r.stdout.split("\n")[:3], ["6!", "vrai", "ok : faux"])
+
     def test_afficher_simple(self):
         code = self._compiler('''
 #cible PC
@@ -209,7 +228,7 @@ fonction au_demarrage()
     afficher("Hello")
 fin
 ''')
-        self.assertIn('print("Hello")', code)
+        self.assertIn('_fs_afficher("Hello")', code)
 
     def test_boucle_pour(self):
         code = self._compiler('''
@@ -377,6 +396,9 @@ class TestModeEmploi(unittest.TestCase):
         from ..chemins import dossier_ressources
         pdf = dossier_ressources() / "ressources" / \
             "Francais_Script_mode_emploi.pdf"
+        livre = pdf.with_name("Francais_Script_livre_apprentissage.pdf")
+        self.assertTrue(livre.exists(), livre)
+        self.assertTrue(livre.read_bytes().startswith(b"%PDF"))
         self.assertTrue(pdf.exists(), pdf)
         donnees = pdf.read_bytes()
         self.assertTrue(donnees.startswith(b"%PDF"))

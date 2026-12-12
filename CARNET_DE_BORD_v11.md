@@ -197,3 +197,33 @@ Avec les 3 exemples de la 10.1, il y a désormais **14 exemples en nœuds**. Ils
 **Mode d'emploi** :
 - chapitre 6 : tableau des 25 paires, nœuds Rampe et Séquenceur ;
 - chapitre 7 : nouvelle capture du montage avec l'afficheur, zoom et thème.
+
+## 11. Version 11.2.1 : le livre d'apprentissage
+
+**Demande de Fabrice** : un « livre d'apprentissage » avec plus d'explications, de tutoriels et d'exemples que le mode d'emploi.
+
+**Le livre** (`Francais_Script_livre_apprentissage.pdf`, 84 pages) :
+- il s'ouvre par **Aide › Livre d'apprentissage (PDF)** ;
+- le mode d'emploi y renvoie dès sa première page.
+
+| Partie | Contenu |
+|---|---|
+| 1. Les bases, sur l'ordinateur | 8 leçons (afficher, variables, demander, si, boucles, fonctions, listes et hasard, trouver ses erreurs) + 2 projets (le juste prix, une vraie fenêtre) |
+| 2. Les cartes | du PC à la carte, LED, bouton (front, télérupteur), mesure (règle de trois, hystérésis), PWM et servo, TM1637 et LCD, micro:bit, PIC, PICAXE, Raspberry Pi et OSC |
+| 3. Vrais automatismes | le grafcet en Français'Script (feu piéton testé sur PC puis sur ESP32, plusieurs tâches à la fois, porte de garage), du code aux nœuds, mener un projet |
+| Annexes | solutions des 33 exercices, aide-mémoire, calculs utiles, lexique |
+
+**Chaque programme du livre est vérifié à la fabrication** (98 programmes) :
+- vérification et compilation pour sa carte ;
+- sur PC, le programme est exécuté et ce qu'il affiche est recopié dans le livre, réponses au clavier comprises.
+
+Le livre ne peut donc pas montrer un programme faux ni un résultat inventé. Outils : `outils_doc/generer_livre.py`, `livre_base.py`, `livre_partie2.py`, `livre_partie3.py`.
+
+**Défauts du langage trouvés en écrivant le livre, et corrigés**
+- **Texte + nombre** : « texte + nombre » échouait sur PC quand le texte était dans une variable et le nombre un calcul (`t = t + (a * b)`). Corrigé sur PC, Linux, ESP32, Pico et micro:bit.
+- **Booléens en français** : `afficher(5 > 3)` écrivait « True ». Il écrit maintenant **vrai** ; « faux » de même, y compris collé à un texte.
+- **`demander()`** : une réponse qui est un nombre devient un nombre (« 3,5 » compris). On peut donc calculer directement avec, par exemple « 2026 − année ».
+- **Entrées des cartes** : sur ESP32, Pico et micro:bit, une broche en entrée n'avait pas de tirage interne. Un bouton câblé vers la masse donnait donc des lectures au hasard sur une vraie carte. L'entrée a maintenant son tirage vers le +3,3 V (sauf GPIO34 à 39, qui n'en ont pas).
+- **Exemple station_meteo_lcd** : le commentaire de câblage indiquait SDA 21 / SCL 22. Le programme utilise en réalité **SDA 19 / SCL 18** ; commentaire corrigé.
+
+**Vérifications** : 1 nouveau test (texte + calcul, vrai/faux en français) ; le test du mode d'emploi vérifie aussi la présence du livre ; **373 tests OK**.

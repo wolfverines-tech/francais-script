@@ -32,7 +32,7 @@ from .ide_graphique import (IDEFrancaisScript, Couleurs, InfoBulle,
 from .noyau.cible import obtenir_cible, Famille
 from .pas_a_pas import instrumenter, lire_message
 
-VERSION = "11.2"
+VERSION = "11.2.1"
 
 THEMES = {
     "clair": dict(
@@ -306,6 +306,8 @@ class IDESimple(IDEFrancaisScript):
         m = tk.Menu(barre, **coul)
         m.add_command(label="Mode d'emploi (PDF)", accelerator="F1",
                       command=self._mode_emploi)
+        m.add_command(label="Livre d'apprentissage (PDF)",
+                      command=self._livre)
         m.add_command(label="Nouveautés de la version 11",
                       command=self._nouveautes)
         m.add_separator()
@@ -1272,7 +1274,11 @@ class IDESimple(IDEFrancaisScript):
             "• 11.2 : chaque exemple existe en code ET en nœuds (« ⊶ en "
             "nœuds » sous son nom) ; nouveaux nœuds Rampe et Séquenceur ; "
             "le montage simulé suit le thème, s'ajuste à la fenêtre et "
-            "montre les afficheurs 4 chiffres et écrans LCD.",
+            "montre les afficheurs 4 chiffres et écrans LCD.\n"
+            "• 11.2.1 : livre d'apprentissage (menu Aide) ; sur PC, vrai et "
+            "faux s'affichent en français, une réponse à demander() qui est "
+            "un nombre devient un nombre ; sur ESP32, Pico et micro:bit, "
+            "une entrée a son tirage interne (bouton vers la masse).",
             parent=self.racine)
 
     def _a_propos(self):

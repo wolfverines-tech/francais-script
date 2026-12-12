@@ -413,6 +413,7 @@ class IDEFrancaisScript:
 
         m = tk.Menu(barre, **couleurs)
         m.add_command(label="Mode d'emploi (PDF)", accelerator="F1", command=self._mode_emploi)
+        m.add_command(label="Livre d'apprentissage (PDF)", command=self._livre)
         m.add_command(label="Nouveautés de la version 10", command=self._nouveautes)
         m.add_separator()
         m.add_command(label="À propos", command=self._a_propos)
@@ -458,7 +459,7 @@ class IDEFrancaisScript:
 
         tk.Label(barre, text="Français'Script", bg=Couleurs.BG_PANEL, fg=Couleurs.TEXT_MAIN,
                  font=("Segoe UI", 13, "bold")).pack(side="left", padx=(14, 2))
-        tk.Label(barre, text="v11.2", bg=Couleurs.BG_PANEL, fg=Couleurs.ACCENT,
+        tk.Label(barre, text="v11.2.1", bg=Couleurs.BG_PANEL, fg=Couleurs.ACCENT,
                  font=("Segoe UI", 10, "bold")).pack(side="left", padx=(0, 14))
 
         def separateur():
@@ -2567,14 +2568,20 @@ fin
 
     def _mode_emploi(self):
         """Ouvre le mode d'emploi PDF dans le lecteur de l'ordinateur."""
+        self._ouvrir_pdf("Francais_Script_mode_emploi.pdf", "Mode d'emploi")
+
+    def _livre(self):
+        """Ouvre le livre d'apprentissage PDF."""
+        self._ouvrir_pdf("Francais_Script_livre_apprentissage.pdf",
+                         "Livre d'apprentissage")
+
+    def _ouvrir_pdf(self, fichier, titre):
         import os
         import sys
         from .chemins import dossier_ressources
-        pdf = dossier_ressources() / "ressources" / \
-            "Francais_Script_mode_emploi.pdf"
+        pdf = dossier_ressources() / "ressources" / fichier
         if not pdf.exists():
-            messagebox.showerror("Mode d'emploi",
-                                 f"Fichier introuvable :\n{pdf}")
+            messagebox.showerror(titre, f"Fichier introuvable :\n{pdf}")
             return
         try:
             if sys.platform == "win32":
@@ -2582,9 +2589,9 @@ fin
             else:
                 import webbrowser
                 webbrowser.open(pdf.as_uri())
-            self._statut("Mode d'emploi ouvert")
+            self._statut(f"{titre} ouvert")
         except OSError as e:
-            messagebox.showerror("Mode d'emploi",
+            messagebox.showerror(titre,
                                  f"Impossible d'ouvrir le PDF :\n{e}\n\n"
                                  f"Il se trouve ici :\n{pdf}")
 

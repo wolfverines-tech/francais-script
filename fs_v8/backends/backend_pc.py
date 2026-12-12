@@ -633,8 +633,8 @@ class BackendPC(BackendBase):
 
     # Table de correspondance : fonction FS → code Python
     FONCTIONS_MAP = {
-        "afficher": "print",
-        "demander": "input",
+        "afficher": "_fs_afficher",
+        "demander": "_fs_demander",
         "abs": "abs",
         "min": "min",
         "max": "max",
@@ -720,10 +720,21 @@ faux = False
 
 # ─── Helpers Français'Script ───
 
+def _fs_texte(x):
+    # vrai / faux écrits en français
+    if x is True:
+        return "vrai"
+    if x is False:
+        return "faux"
+    return str(x)
+
+def _fs_afficher(*valeurs):
+    print(*[_fs_texte(v) for v in valeurs])
+
 def _fs_plus(a, b):
     # texte + nombre (variables) : le nombre est écrit en texte
     if isinstance(a, str) or isinstance(b, str):
-        return str(a) + str(b)
+        return _fs_texte(a) + _fs_texte(b)
     return a + b
 
 def _fs_attendre(ms):
@@ -741,6 +752,18 @@ def _fs_puissance(x, n):
 
 def _fs_aleatoire(mini=0, maxi=100):
     return random.randint(mini, maxi)
+
+def _fs_demander(question=""):
+    """Réponse tapée : un nombre si c'en est un (« 3,5 » donne 3.5)."""
+    r = input(question)
+    t = r.strip().replace(",", ".")
+    try:
+        return int(t)
+    except ValueError:
+        try:
+            return float(t)
+        except ValueError:
+            return r
 
 
 # ═════════════════════════════════════════════════════════
@@ -937,10 +960,10 @@ def _fs_aleatoire(mini=0, maxi=100):
             # Cas spécial : concaténation avec + où un côté est une chaîne
             # → force str() sur les deux côtés (comme le fait Français'Script)
             if expr.operateur == "+" and self._contient_chaine(expr):
-                return f"(str({gauche}) + str({droite}))"
+                return f"(_fs_texte({gauche}) + _fs_texte({droite}))"
             if expr.operateur == "+" and not (self._numerique(expr.gauche)
-                                              or self._numerique(expr.droite)):
-                # deux variables (ou appels) : texte ou nombre, décidé à
+                                              and self._numerique(expr.droite)):
+                # une variable (ou un appel) : texte ou nombre, décidé à
                 # l'exécution
                 return f"_fs_plus({gauche}, {droite})"
             return f"({gauche} {op} {droite})"

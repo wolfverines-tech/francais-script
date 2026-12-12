@@ -692,14 +692,24 @@ _pins = {}
 def _fs_attendre(ms):
     time.sleep_ms(int(ms))
 
+def _fs_nouvelle_broche(num, mode):
+    # Une entrée reçoit son tirage interne vers le +3,3 V : un bouton
+    # câblé vers la masse lit 1 relâché, 0 appuyé (jamais « en l'air »).
+    if mode == Pin.IN:
+        try:
+            return Pin(num, Pin.IN, Pin.PULL_UP)
+        except Exception:          # broche sans tirage (ESP32 : 34 à 39)
+            pass
+    return Pin(num, mode)
+
 def _fs_configurer_pin(num, mode):
-    _pins[num] = Pin(num, mode)
+    _pins[num] = _fs_nouvelle_broche(num, mode)
 
 def _fs_pin(num, mode):
     # Une broche utilisée sans configurer_pin() est configurée
     # automatiquement : sinon la LED resterait éteinte sans explication.
     if num not in _pins:
-        _pins[num] = Pin(num, mode)
+        _pins[num] = _fs_nouvelle_broche(num, mode)
     return _pins[num]
 
 def _fs_allumer_pin(num):
@@ -1277,7 +1287,7 @@ class BackendESP32(BackendBase):
             if expr.operateur == "+" and self._contient_chaine(expr):
                 return f"(str({g}) + str({d}))"
             if expr.operateur == "+" and not (self._numerique(expr.gauche)
-                                              or self._numerique(expr.droite)):
+                                              and self._numerique(expr.droite)):
                 return f"_fs_plus({g}, {d})"
             return f"({g} {op} {d})"
         if isinstance(expr, OpUnaire):
