@@ -1131,7 +1131,7 @@ class BackendESP32(BackendBase):
             base = "from microbit import *\n" + base
         etiquette = {"rp2": "Raspberry Pi Pico",
                      "microbit": "BBC micro:bit v2"}.get(famille, "ESP32")
-        code = (f"# Généré par Français'Script 10\n"
+        code = (f"# Généré par Français'Script 11\n"
                 f"# Cible : {self.cible.nom}\n"
                 f"# Backend : MicroPython ({etiquette})\n\n"
                 + base)

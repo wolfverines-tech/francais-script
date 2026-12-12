@@ -4,7 +4,7 @@ Français'Script v8.1 — Flasheur ESP32 (MicroPython)
 
 Envoie un programme compilé sur un ESP32 qui fait tourner MicroPython,
 sans outil externe : on parle directement au « raw REPL » par le port
-série (protocole documenté, le même que mpremote et Thonny).
+série (protocole documenté de MicroPython).
 
     lister_ports()                 → ports série, ESP32 probables en tête
     Connexion(port)                → connexion MicroPython
@@ -93,7 +93,7 @@ class Connexion:
         except Exception as e:
             raise ErreurESP32(
                 f"Impossible d'ouvrir {port} : {e}\n"
-                "→ Port déjà utilisé (Thonny, moniteur série…) ou carte "
+                "→ Port déjà utilisé (un autre logiciel ouvert sur ce port) ou carte "
                 "débranchée ?") from e
         self.port = port
         self.vitesse = vitesse

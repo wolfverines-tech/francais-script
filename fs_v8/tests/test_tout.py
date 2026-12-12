@@ -381,9 +381,9 @@ class TestModeEmploi(unittest.TestCase):
         donnees = pdf.read_bytes()
         self.assertTrue(donnees.startswith(b"%PDF"))
         self.assertGreater(len(donnees), 200_000)
-        ide = (Path(__file__).parent.parent / "ide_graphique.py").read_text(
+        ide = (Path(__file__).parent.parent / "ide_simple.py").read_text(
             encoding="utf-8")
-        version = re.search(r'text="v(\d+\.\d+(?:\.\d+)?)"', ide).group(1)
+        version = re.search(r'^VERSION = "([\d.]+)"', ide, re.M).group(1)
         self.assertIn(f"version={version}".encode(), donnees,
                       "mode d'emploi d'une autre version : le régénérer")
 

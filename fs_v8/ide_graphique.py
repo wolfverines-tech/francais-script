@@ -458,7 +458,7 @@ class IDEFrancaisScript:
 
         tk.Label(barre, text="Français'Script", bg=Couleurs.BG_PANEL, fg=Couleurs.TEXT_MAIN,
                  font=("Segoe UI", 13, "bold")).pack(side="left", padx=(14, 2))
-        tk.Label(barre, text="v10.1", bg=Couleurs.BG_PANEL, fg=Couleurs.ACCENT,
+        tk.Label(barre, text="v11.0", bg=Couleurs.BG_PANEL, fg=Couleurs.ACCENT,
                  font=("Segoe UI", 10, "bold")).pack(side="left", padx=(0, 14))
 
         def separateur():
@@ -1113,10 +1113,10 @@ class IDEFrancaisScript:
         """Template de départ selon la cible."""
         cible = obtenir_cible(modele)
         if not cible:
-            return "# Nouveau programme Français'Script 10\n\n"
+            return "# Nouveau programme Français'Script\n\n"
 
         if cible.famille == Famille.PC:
-            return f"""# Nouveau programme Français'Script 10
+            return f"""# Nouveau programme Français'Script
 # Cible : {modele}
 
 #cible {modele}
@@ -1141,7 +1141,7 @@ fonction au_toujours()
 fin
 """
         elif cible.famille == Famille.ESP32:
-            return f"""# Nouveau programme Français'Script 10
+            return f"""# Nouveau programme Français'Script
 # Cible : {modele}
 
 #cible {modele}
@@ -1201,7 +1201,7 @@ fin
 """
         else:  # PIC
             freq = cible.ressources.frequence_hz
-            return f"""# Nouveau programme Français'Script 10
+            return f"""# Nouveau programme Français'Script
 # Cible : {modele}
 
 #cible {modele}

@@ -822,6 +822,17 @@ def _fs_aleatoire(mini=0, maxi=100):
         return "    " * niveau
 
     def _generer_instruction(self, instr: Instruction, indent: int = 0) -> str:
+        """Une instruction ; repère la ligne source (« # @L12 ») quand le
+        mode pas à pas le demande (attribut marquer_lignes)."""
+        code = self._generer_instruction_brute(instr, indent)
+        n = getattr(instr, "ligne", 0)
+        if getattr(self, "marquer_lignes", False) and n:
+            premiere, _, reste = code.partition("\n")
+            code = f"{premiere}  # @L{n}" + ("\n" + reste if reste else "")
+        return code
+
+    def _generer_instruction_brute(self, instr: Instruction,
+                                   indent: int = 0) -> str:
         """Dispatch selon le type d'instruction."""
         if isinstance(instr, Assignation):
             valeur = self._generer_expression(instr.valeur)

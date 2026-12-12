@@ -105,7 +105,8 @@ def reparer_flux_standard():
     Si le processus parent (l'IDE) a fourni un tube, on s'y rebranche ;
     sinon on écrit dans le vide plutôt que de planter.
     """
-    for nom, poignee in (("stdout", -11), ("stderr", -12)):
+    for nom, poignee, mode in (("stdout", -11, "w"), ("stderr", -12, "w"),
+                               ("stdin", -10, "r")):
         if getattr(sys, nom) is not None:
             continue
         flux = None
@@ -116,10 +117,12 @@ def reparer_flux_standard():
                 h = ctypes.windll.kernel32.GetStdHandle(poignee)
                 if h not in (0, -1, None):
                     fd = msvcrt.open_osfhandle(h, 0)
-                    flux = open(fd, "w", encoding="utf-8", buffering=1)
+                    flux = (open(fd, "w", encoding="utf-8", buffering=1)
+                            if mode == "w" else
+                            open(fd, "r", encoding="utf-8"))
             except Exception:
                 flux = None
-        setattr(sys, nom, flux or open(os.devnull, "w", encoding="utf-8"))
+        setattr(sys, nom, flux or open(os.devnull, mode, encoding="utf-8"))
 
 
 def activer_dpi_windows():

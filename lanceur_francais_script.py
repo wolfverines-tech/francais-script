@@ -143,7 +143,7 @@ def main() -> int:
 
     from fs_v8.chemins import activer_dpi_windows
     activer_dpi_windows()
-    from fs_v8.ide_graphique import main as lancer_ide
+    from fs_v8.ide_simple import main as lancer_ide
     lancer_ide(args)
     return 0
 

@@ -39,7 +39,7 @@ jobs:
       - name: Ranger les fichiers
         shell: pwsh
         run: |
-          $v = "10.1"
+          $v = "11.0"
           Compress-Archive -Path dist/FrancaisScript -DestinationPath "FrancaisScript_${v}_Windows_dossier.zip"
           Copy-Item dist/FrancaisScript_portable.exe "FrancaisScript_${v}_portable.exe"
           Get-FileHash "FrancaisScript_${v}_portable.exe" -Algorithm SHA256 | Format-List | Out-File empreintes_SHA256.txt
@@ -48,13 +48,13 @@ jobs:
       - name: Publier la version
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v10.1-build${{ github.run_number }}
-          name: Français'Script 10.1 (fabrication n°${{ github.run_number }})
+          tag_name: v11.0-build${{ github.run_number }}
+          name: Français'Script 11.0 (fabrication n°${{ github.run_number }})
           body: |
-            FrancaisScript_10.1_portable.exe : un seul fichier, à poser où tu veux.
-            FrancaisScript_10.1_Windows_dossier.zip : version dossier (démarre plus vite, moins de fausses alertes antivirus).
+            FrancaisScript_11.0_portable.exe : un seul fichier, à poser où tu veux.
+            FrancaisScript_11.0_Windows_dossier.zip : version dossier (démarre plus vite, moins de fausses alertes antivirus).
             empreintes_SHA256.txt : pour vérifier les fichiers.
           files: |
-            FrancaisScript_10.1_portable.exe
-            FrancaisScript_10.1_Windows_dossier.zip
+            FrancaisScript_11.0_portable.exe
+            FrancaisScript_11.0_Windows_dossier.zip
             empreintes_SHA256.txt

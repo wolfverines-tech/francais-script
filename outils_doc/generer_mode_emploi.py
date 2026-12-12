@@ -21,7 +21,7 @@ from PIL import Image as PILImage
 
 from fs_v8.noyau.cible import obtenir_cible
 
-VERSION = "10.1"
+VERSION = "11.0"
 IMG = "/tmp/manuel/img/"
 SORTIE = "/tmp/manuel/Francais_Script_mode_emploi.pdf"
 
@@ -377,7 +377,7 @@ GROUPES = [
     ("Port série du PC", ["ports_disponibles", "port_ouvrir", "port_lire",
                           "port_lire_ligne", "port_lire_hexa", "port_ecrire",
                           "port_fermer"]),
-    ("Fenêtres PC (Designer de fenêtres)",
+    ("Fenêtres PC",
      ["creer_fenetre", "fermer_fenetre", "creer_etiquette", "creer_bouton",
       "creer_champ_texte", "creer_zone_texte", "creer_case_a_cocher",
       "creer_bouton_radio", "lire_choix", "creer_liste_deroulante",
@@ -412,11 +412,11 @@ H.append(Spacer(1, 0.4 * cm))
 H.append(Paragraph("Mode d'emploi", ParagraphStyle(
     "x", parent=S["titre"], fontSize=20, textColor=GRIS)))
 H.append(Spacer(1, 1 * cm))
-H.append(Paragraph(f"Version {VERSION} — septembre 2026", S["sous"]))
+H.append(Paragraph(f"Version {VERSION} — décembre 2026", S["sous"]))
 H.append(Spacer(1, 0.4 * cm))
 H.append(Paragraph("Programmer en français un PC, un ESP32, un Raspberry Pi "
-                   "Pico ou un PIC :<br/>écrire, assembler des blocs, "
-                   "dessiner, simuler, compiler et flasher.", S["sous"]))
+                   "Pico, un PIC ou un PICAXE :<br/>écrire, suivre pas à pas, "
+                   "relier des nœuds, simuler et envoyer à la carte.", S["sous"]))
 H.append(NextPageTemplate("normal"))
 H.append(PageBreak())
 H.append(Paragraph("Sommaire", ParagraphStyle("sommaire", parent=S["h1"])))
@@ -426,96 +426,106 @@ H.append(toc)
 
 # ─── 1
 h1("1. Bienvenue")
-p("Français'Script est un langage de programmation en français, avec un "
-  "environnement complet (l'IDE) pour l'écrire, le simuler et l'envoyer sur "
+p("Français'Script est un langage de programmation en français, avec son "
+  "atelier pour l'écrire, le suivre pas à pas, le simuler et l'envoyer sur "
   "une carte. Un même langage sert pour :")
-puces("<b>le PC</b> : programmes en console, ou vraies applications "
-      "fenêtrées dessinées à la souris ;",
+puces("<b>le PC</b> : programmes qui écrivent dans la console, posent des "
+      "questions, ou ouvrent de vraies fenêtres (boutons, champs, "
+      "curseurs…) ;",
       "<b>l'ESP32</b> (DevKit, C3 SuperMini, JC3248W535 à écran tactile) et le "
       "<b>Raspberry Pi Pico</b> (Pico, Pico W / WH, Pico 2, Pico 2 W), en "
-      "MicroPython ;",
+      "MicroPython ; le <b>micro:bit</b> v1 et v2 ;",
       "<b>les PIC</b> 16F84A, 16F628A, 16F648A, 16F877A, 12F629, 12F675, "
       "12F683, compilés en assembleur puis en fichier .hex ;",
-      "<b>les PICAXE</b> 08M2, 14M2, 18M2 et 20M2 (nouveau en version 10) : "
-      "le programme est traduit en BASIC PICAXE, prêt à transférer dans la "
-      "puce ;",
-      "<b>les cartes Linux</b> à connecteur 40 broches (nouveau en version 10) : "
-      "Raspberry Pi 400, 5, 4, 3, Zero 2 W, Orange Pi One et PC. Le programme "
-      "est en Python et pilote les broches ; il est envoyé à la carte par le "
-      "réseau.")
+      "<b>les PICAXE</b> 08M2, 14M2, 18M2 et 20M2 : le programme est traduit "
+      "en BASIC PICAXE, prêt à transférer dans la puce ;",
+      "<b>les cartes Linux</b> à connecteur 40 broches : Raspberry Pi 400, "
+      "5, 4, 3, Zero 2 W et Orange Pi One. Le programme est en Python et "
+      "pilote les broches ; il est envoyé à la carte par le réseau.")
+h2("Ce qui change dans la version 11")
+p("L'atelier a été <b>simplifié</b> : un seul écran avec le code, la "
+  "console en dessous et les variables à droite. Les outils moins utilisés "
+  "sont devenus des panneaux qu'on ouvre quand on en a besoin.")
+puces("<b>Pas à pas</b> : le programme s'arrête à chaque ligne, la ligne "
+      "en cours est surlignée et les variables se mettent à jour.",
+      "<b>Points d'arrêt</b> : un clic sur un numéro de ligne.",
+      "<b>Erreurs en français</b>, surlignées sur la ligne fautive.",
+      "<b>La console répond au programme</b> : quand il pose une question "
+      "(<font face='DVM'>demander</font>), on tape la réponse en bas.",
+      "<b>Thème clair ou foncé</b>, taille du texte réglable.",
+      "Les modes Blocs, Câblage et les dessinateurs de fenêtre et d'écran "
+      "ont été retirés. Les fenêtres PC et l'écran tactile se programment "
+      "toujours, en écrivant le code.")
 h2("Installation")
-puces("Décompresse <b>FrancaisScript_9.8.1_Windows.zip</b> où tu veux : "
-      "tu obtiens un dossier <b>FrancaisScript</b>. Lance "
-      "<b>FrancaisScript.exe</b> ; garde le sous-dossier _internal à côté.",
+puces("Télécharge <b>FrancaisScript_11.0_portable.exe</b> et pose-le où tu "
+      "veux (bureau, clé USB) : c'est un seul fichier, sans installation. "
+      "La version « dossier » (zip) démarre plus vite.",
       "Au premier lancement, Windows peut afficher « Windows a protégé votre "
       "ordinateur » : <i>Informations complémentaires → Exécuter quand "
       "même</i>.",
       "Si Windows annonce un <b>virus</b> : c'est un faux positif connu des "
       "programmes Python empaquetés. Vérifie l'empreinte de l'exe comme "
       "l'explique le guide (GUIDE_WINDOWS.md) avant de l'autoriser.",
-      "Tes projets et les exemples sont dans <b>Documents\\FrancaisScript</b>.",
+      "Tes projets sont dans <b>Documents\\FrancaisScript</b>.",
       "En cas de souci : <font face='DVM'>FrancaisScript.exe --diagnostic</font> "
       "dans une invite de commandes vérifie tout et écrit diagnostic.txt.",
       "L'interface s'adapte aux écrans à 150 % ou 200 %.")
-h2("Les cinq façons de travailler")
-p("Les cinq modes sont les gros boutons de la <b>colonne de gauche</b> "
-  "(ou le menu <b>Affichage</b>). Les raccourcis clavier restent possibles "
-  "en bonus.")
-tableau(["Bouton", "Raccourci", "Pour quoi faire"],
-        [["✎ Code", "Ctrl+1", "Écrire le programme en texte, en français."],
-         ["▤ Blocs", "Ctrl+2", "Assembler des blocs à emboîter, à la "
-          "souris."],
-         ["⊶ Nœuds", "Ctrl+5", "Relier des nœuds par des fils, comme un "
-          "schéma : le programme s'écrit tout seul. Toutes les cartes."],
-         ["Fenêtre / Écran / Montage", "Ctrl+3", "Le nom du bouton suit la "
-          "carte. PC : dessiner une fenêtre. Écran tactile : placer les "
-          "widgets. PIC, PICAXE, ESP32, Pico : montage sur platine d'essai, "
-          "simulé."],
-         ["⚡ Câblage", "Ctrl+4", "Schéma de branchement et liste des "
-          "composants, déduits du programme."]],
-        [3.6 * cm, 2.2 * cm, 11.2 * cm])
 
 # ─── 2
-h1("2. Découvrir l'IDE")
-image("editeur.png", "L'interface de la version 10 : menus, barre "
-      "d'outils en trois groupes, modes à gauche, exemples rangés par carte, "
-      "fiche de la carte à droite, messages sous le code.")
-p("La version 10 a été réorganisée pour que tout se fasse <b>à la "
-  "souris</b>, de gauche à droite, dans l'ordre où on travaille :")
-puces("<b>Menus</b> (tout en haut) : Fichier, Édition, Carte, Programme, "
-      "Affichage, Outils, Aide. Chaque commande y est rangée, avec son "
-      "raccourci clavier noté à côté.",
-      "<b>Barre d'outils</b>, en trois groupes : <b>fichier</b> (Nouveau, "
-      "Ouvrir, Enregistrer) ; <b>programme</b> (✔ Vérifier, ▶ Simuler, "
-      "⬆ Envoyer, ■ Arrêter) ; <b>carte</b> à droite (le bouton qui "
-      "affiche la carte choisie et l'Assistant). Le bouton vert change de "
-      "nom selon la carte : « Lancer » sur PC, « Envoyer à la carte », "
-      "« Programmer le PIC », « Préparer pour la puce » sur PICAXE.",
-      "<b>Colonne de gauche</b> : les cinq modes (Code, Blocs, Nœuds, "
-      "Montage, Câblage).",
-      "<b>Panneau des exemples</b> : rangés par carte (Ordinateur, ESP32, "
-      "Pico, micro:bit, PIC, PICAXE). Double-clic pour en ouvrir un.",
-      "<b>Panneau « Ma carte »</b> à droite : mémoire, variables, broches, "
-      "horloge, ce que la carte « sait faire », et pour les puces la liste "
-      "des broches utilisables. Le bouton <b>Changer de carte…</b> ouvre le "
-      "choix de la carte.",
-      "<b>Sous le code</b> : l'onglet <b>Messages</b> (vérification, "
-      "erreurs, sortie du programme) et l'onglet <b>Code produit</b> qui "
-      "montre ce que Français'Script a fabriqué (Python, BASIC, "
-      "assembleur), avec un bouton Copier.")
+h1("2. L'atelier")
+image("atelier.png", "L'atelier en thème clair : la barre de boutons, le "
+      "code au centre, la console en dessous, les variables à droite.")
+p("Tout se fait <b>à la souris</b>, avec les boutons et les menus ; les "
+  "raccourcis clavier sont notés à côté, en bonus.")
+puces("<b>Les menus</b> : Fichier, Édition, Affichage, Programme, Carte, "
+      "Outils, Aide.",
+      "<b>La barre de boutons</b> : Nouveau, Ouvrir, Enregistrer ; puis "
+      "<b>▶ Lancer</b> et les boutons du pas à pas ; puis <b>✔ Vérifier</b> "
+      "(et <b>◉ Simuler</b> pour une carte). À droite, le bouton de la "
+      "<b>carte</b> choisie.",
+      "<b>Le code</b>, dans un onglet qui porte le nom du fichier (un point "
+      "• signale qu'il n'est pas enregistré). La marge des numéros de ligne "
+      "sert aussi aux points d'arrêt.",
+      "<b>La console</b>, en dessous : ce que le programme affiche, les "
+      "erreurs, et la case <b>Réponse au programme</b>.",
+      "<b>Les variables</b>, à droite : leur valeur pendant le pas à pas et à "
+      "la fin du programme.",
+      "<b>La barre d'état</b>, tout en bas : ce qui se passe, la position du "
+      "curseur et la carte.")
+h2("Les panneaux : menu Affichage")
+tableau(["Panneau", "Où il s'ouvre", "Pour quoi faire"],
+        [["Variables", "à droite", "Voir les variables (ouvert au départ)."],
+         ["Nœuds", "onglet à côté du code", "Construire le programme en "
+          "reliant des nœuds par des fils (chapitre 6)."],
+         ["Montage simulé", "onglet à côté du code", "Platine d'essai "
+          "simulée : LED, boutons, potentiomètres (chapitre 7)."],
+         ["Exemples", "à gauche", "Les exemples rangés par carte : un clic "
+          "pour en ouvrir un (aussi dans Fichier › Exemples)."],
+         ["Ma carte", "à droite", "Mémoire, broches, horloge et ce que la "
+          "carte sait faire."],
+         ["Code produit", "onglet à côté de la console", "Ce que "
+          "Français'Script a fabriqué (Python, BASIC, assembleur), avec un "
+          "bouton Copier."]],
+        [3.2 * cm, 4.2 * cm, 9.6 * cm])
+p("Chaque panneau se ferme avec sa petite croix ✕ ou en décochant le menu. "
+  "L'atelier se souvient des panneaux ouverts. Les séparations entre les "
+  "zones se déplacent à la souris.")
+h2("Thème et taille du texte")
+p("<b>Affichage › Thème</b> : Clair ou Foncé ; l'atelier se redessine aussitôt "
+  "en gardant ton programme. <b>Affichage › Agrandir / Réduire le texte</b> "
+  "change la taille du code et de la console.")
 h2("Choisir sa carte")
 image("carte.png", "Le choix de la carte : la famille à gauche, le modèle "
       "à droite.", 12 * cm)
-p("Clique sur le bouton de carte (en haut à droite) ou sur <b>Changer de "
-  "carte…</b> : à gauche la famille, à droite les modèles avec une phrase "
+p("Clique sur le bouton de carte (en haut à droite), ou passe par le menu "
+  "<b>Carte</b> : à gauche la famille, à droite les modèles avec une phrase "
   "d'explication. Le choix écrit la ligne <font face='DVM'>#cible</font> "
-  "en tête du programme. L'inverse marche aussi : taper ou modifier la "
-  "ligne <font face='DVM'>#cible</font> met à jour la carte affichée.")
-h2("Créer un projet : Ctrl+N")
-image("wizard.png", "L'assistant de nouveau projet : famille, puis modèle "
-      "de départ, puis nom et dossier.", 9.5 * cm)
-p("L\'assistant propose des modèles adaptés à la carte choisie avec les "
-  "bonnes broches par défaut :")
+  "en tête du programme. L'inverse marche aussi : modifier la ligne "
+  "<font face='DVM'>#cible</font> change la carte affichée.")
+h2("Créer un projet")
+p("<b>Nouveau</b> ouvre un programme de départ pour la carte choisie. "
+  "<b>Fichier › Nouveau projet guidé…</b> ouvre un assistant qui propose des "
+  "modèles avec les bonnes broches :")
 puces("<b>Toutes cartes</b> : programme vide, Bonjour (afficher texte).",
       "<b>PC</b> : fenêtre interactive avec bouton et étiquette.",
       "<b>ESP32 / Pico / PIC</b> : LED clignotante, bouton + LED, lecteur "
@@ -525,8 +535,62 @@ puces("<b>Toutes cartes</b> : programme vide, Bonjour (afficher texte).",
       "<b>micro:bit</b> : cœur qui bat, boutons A et B, dé électronique "
       "(secoue la carte), niveau à bulle (avec l\'accéléromètre).")
 
+# ─── 3 lancer et pas à pas
+h1("3. Lancer et suivre pas à pas")
+h2("Lancer")
+p("<b>▶ Lancer</b> vérifie le programme puis le fait tourner. Sur PC, ce qu'il "
+  "affiche arrive dans la console ; s'il ouvre une fenêtre, elle "
+  "apparaît. Sur une carte, le bouton s'appelle <b>Envoyer</b> (ou "
+  "<b>Préparer</b> pour un PICAXE) : voir le chapitre 9. <b>■ Arrêter</b> "
+  "coupe le programme à tout moment.")
+p("Quand le programme pose une question avec "
+  "<font face='DVM'>demander(\"Ton prénom ?\")</font>, la case <b>Réponse au "
+  "programme</b> s'active sous la console : tape la réponse, puis Entrée.")
+h2("Le pas à pas (programmes PC)")
+image("pas_a_pas.png", "En pause dans la fonction carre_de : la ligne "
+      "surlignée en jaune va s'exécuter ; à droite, les variables de la "
+      "fonction et du programme, la dernière modifiée en couleur.")
+p("<b>⇣ Pas à pas</b> lance le programme et l'arrête <b>avant sa première "
+  "ligne</b>. La ligne surlignée en jaune est celle qui va s'exécuter. "
+  "Le code ne se modifie pas pendant le pas à pas. Ensuite :")
+tableau(["Bouton", "Ce qu'il fait"],
+        [["↷ Ligne suivante", "Exécute la ligne et s'arrête à la suivante. "
+          "Si la ligne appelle une de tes fonctions, celle-ci s'exécute en "
+          "entier."],
+         ["↘ Entrer", "Si la ligne appelle une de tes fonctions, s'arrête à "
+          "sa première ligne : on la suit de l'intérieur."],
+         ["↗ Sortir", "Finit la fonction en cours et s'arrête dans celle qui "
+          "l'a appelée."],
+         ["» Continuer", "Laisse le programme courir jusqu'au prochain point "
+          "d'arrêt, ou jusqu'au bout."],
+         ["■ Arrêter", "Arrête le programme."]],
+        [3.6 * cm, 13.4 * cm])
+p("Le panneau <b>Variables</b> montre, à chaque arrêt, les variables du "
+  "programme et, quand on est dans une fonction, ses variables à elle "
+  "(paramètres compris) sous « Dans nom() ». Les valeurs qui viennent de "
+  "changer sont en couleur.")
+h2("Les points d'arrêt")
+p("Un <b>clic sur un numéro de ligne</b> pose un point d'arrêt : le numéro "
+  "passe en rouge avec un ●. Un second clic l'enlève. En pas à pas, "
+  "<b>» Continuer</b> va directement jusqu'au prochain point d'arrêt : "
+  "pratique pour sauter une boucle. <b>Programme › Effacer les points "
+  "d'arrêt</b> les retire tous.")
+note("Le pas à pas fonctionne pour les programmes PC. Pour une carte, "
+     "utilise <b>◉ Simuler</b> ou le panneau <b>Montage simulé</b>, qui "
+     "montrent les broches en direct.")
+h2("Quand le programme plante")
+image("erreur.png", "Une division par zéro : la ligne est surlignée en rouge "
+      "et le message dit pourquoi, en français.", 13 * cm)
+p("L'atelier <b>surligne la ligne fautive en rouge</b> et écrit dans la "
+  "console son numéro et la raison en français : division par zéro, "
+  "variable inconnue, types incompatibles… Le surlignage disparaît dès qu'on "
+  "modifie le code.")
+p("<b>✔ Vérifier</b> contrôle le programme sans le lancer : orthographe des "
+  "fonctions, broches qui existent sur la carte, mémoire. Les messages "
+  "détaillés s'affichent dans la console.")
+
 # ─── 3
-h1("3. Le langage Français'Script")
+h1("4. Le langage Français'Script")
 h2("Structure d'un programme")
 code("""#cible PIC16F628A          # la carte visée
 #horloge 4000000           # (facultatif) fréquence en Hz
@@ -619,7 +683,7 @@ tableau(["Message", "Cause", "Correction"],
           "d\'indentation"],
          ["Indentation inattendue",
           "mélange d\'espaces et de tabulations",
-          "reformater en 4 espaces (l\'IDE le fait avec Tab)"],
+          "reformater en 4 espaces (l\'atelier le fait avec Tab)"],
          ["Fonction inconnue « Afficher »",
           "majuscule mise par erreur",
           "les noms de fonctions sont en minuscules : afficher"]],
@@ -745,7 +809,7 @@ puces("Deux versions : <b>micro:bit v1</b> (nRF51822, 16 Ko RAM) et "
       "l\'<b>accéléromètre</b> et le <b>haut-parleur</b> (v2) sont "
       "pilotés par les fonctions dédiées ci-dessous.",
       "Le micro:bit apparaît en USB comme un lecteur \"MICROBIT\". "
-      "<b>F9 flashe la v2</b> automatiquement : Français'Script copie "
+      "<b>« Envoyer » flashe la v2</b> automatiquement : Français'Script copie "
       "ton programme sur ce lecteur et la carte redémarre pour "
       "l\'exécuter. Pour la v1, il faut encore passer par Mu Editor "
       "(https://codewith.mu) en attendant.")
@@ -841,7 +905,7 @@ image("saisie_aide.png", "L'aide aux paramètres pendant la saisie d'un "
 image("saisie_preemption.png", "Ligne suivante proposée en gris : Tab "
       "l'accepte.", 15 * cm)
 
-h1("4. Les fonctions, cible par cible")
+h1("5. Les fonctions, cible par cible")
 p("Table tirée du catalogue du logiciel lui-même. ● = disponible. "
   "Colonnes : <b>PC</b> ; <b>ESP</b> = ESP32 DevKit / C3 ; <b>Pico</b> = "
   "Pico W (le Pico sans WiFi n'a pas les fonctions réseau) ; <b>Écr.</b> = "
@@ -862,46 +926,19 @@ for titre, liste in GROUPES:
             [5.0 * cm, 6.6 * cm] + [0.9 * cm] * len(noms), mono_col0=True,
             centre_depuis=2)
 
-# ─── 5 blocs
-h1("5. Le mode Blocs (Ctrl+2)")
-image("blocs.png", "Le variateur Pico transcrit en blocs en entrant dans le "
-      "mode Blocs ; le code correspondant s'écrit à droite.")
-h2("Voir un programme en blocs")
-p("En entrant dans le mode Blocs, le programme de l'éditeur est "
-  "<b>transcrit automatiquement</b> (le bouton <b>⇥ Transcrire le code de "
-  "l'éditeur</b> le refait à la demande). Chaque fonction devient un "
-  "chapeau (« Quand ça démarre », « Fonction nom() »), les constantes vont "
-  "dans « Début du programme », les « si », « sinon », « tant que », "
-  "« pour » deviennent des blocs en C qui englobent leur contenu. Ce qui "
-  "n'a pas de bloc dédié devient un bloc « Code » : rien n'est perdu.")
-note("La transcription est vérifiée : pour chaque exemple, le programme "
-     "retranscrit se compile exactement comme l'original (même .hex sur "
-     "PIC). Seuls les commentaires ne sont pas repris.")
-h2("Construire avec les blocs")
-puces("À gauche, les <b>catégories</b> (Événements, Broches, Entrées, "
-      "Contrôle, Temps, Maths, Variables, Fonctions) ; au milieu, la "
-      "palette : <b>clique</b> un bloc pour le poser.",
-      "<b>Glisse</b> les blocs sous un événement (« Quand ça démarre », "
-      "« Quand ça tourne ») : ils s'aimantent. Les blocs « si », « tant "
-      "que », « pour » peuvent en contenir d'autres.",
-      "<b>Clic droit</b> sur un bloc : modifier ses valeurs, ou le "
-      "supprimer.",
-      "<b>⇤ Envoyer vers l'éditeur</b> copie le programme dans l'éditeur "
-      "(nouveau fichier, non enregistré).")
-
-
 # ─── 6 nœuds
-h1("6. Le mode Nœuds (Ctrl+5)")
+h1("6. Les nœuds")
 image("noeuds.png", "L'exemple « compteur » sur ESP32 : deux boutons, un "
       "compteur, un voyant qui clignote à l'objectif, un potentiomètre qui "
       "règle une LED. À droite, le réglage du nœud choisi.")
 p("Le mode Nœuds construit un programme <b>comme un schéma</b> : chaque "
   "nœud est une petite boîte (une entrée, une porte ET, un compteur, une "
   "sortie…), et des <b>fils</b> transportent les valeurs d'une boîte à "
-  "l'autre. Il n'y a rien à écrire : le programme Français'Script "
-  "correspondant s'écrit tout seul dans l'onglet <b>Code</b>. Vérifier, "
-  "Simuler, Montage, Câblage et l'envoi à la carte marchent donc comme "
-  "d'habitude, <b>sur toutes les cartes</b> (PC excepté).")
+  "l'autre. On l'ouvre par <b>Affichage › Nœuds</b> : un onglet « Nœuds » "
+  "s'ajoute à côté du code. Il n'y a rien à écrire : le programme "
+  "Français'Script correspondant s'écrit tout seul dans l'onglet du code. "
+  "Vérifier, Simuler, le montage simulé et l'envoi à la carte marchent "
+  "donc comme d'habitude, <b>sur toutes les cartes</b> (PC excepté).")
 h2("Construire")
 puces("À gauche, la <b>palette</b> rangée par couleur : Entrées (bleu), "
       "Logique (violet), Calcul (vert d'eau), Mémoire et temps (orange), "
@@ -979,62 +1016,12 @@ puces("<b>noeuds_compteur_esp32</b> : le schéma de l'image ci-dessus.",
 
 
 # ─── 6 designer VB
-h1("7. Le Designer de fenêtres (PC, Ctrl+3)")
-image("designer_vb.png", "La calculatrice d'exemple ouverte dans le "
-      "Designer : boîte à outils, fenêtre, propriétés du bouton « = ».")
-h2("Dessiner")
-puces("Clique un <b>outil</b> (18 éléments : étiquette, bouton, champ et "
-      "zone de texte, case, radio, listes, tableau, compteur, curseur, "
-      "barre, image, toile, cadre, séparateur, menu, minuterie), puis "
-      "<b>clique dans la fenêtre</b>. Double-clic sur un outil = le poser "
-      "directement.",
-      "<b>Glisser</b> déplace ; les <b>poignées violettes</b> "
-      "redimensionnent ; les <b>flèches</b> ajustent au pixel près (Maj = "
-      "8 px) ; <b>Suppr</b> efface. Devant / Derrière règlent l'empilement.",
-      "À droite : les <b>propriétés</b> (texte, position, taille, police, "
-      "couleurs, actif) ; sans sélection, celles de la fenêtre.",
-      "Menus et minuteries, invisibles, apparaissent sous la fenêtre.")
-h2("Programmer les événements")
-p("<b>Double-clic sur un bouton</b> (ou « Écrire le code de l'événement ») : "
-  "l'éditeur s'ouvre dans sa fonction, prête à remplir, comme en Visual "
-  "Basic.")
-code("""fonction au_clic_bouton_ok()
-    n = lire_valeur(champ_age)          # nombre si c'est un nombre
-    changer_texte(resultat, "Dans 10 ans : " + (n + 10))
-fin""")
-h2("L'aller-retour avec le code")
-puces("Le Designer et l'éditeur sont <b>synchronisés</b> : chaque "
-      "modification se voit aussitôt dans le code.",
-      "Il ne réécrit que le bloc « Interface » du programme ; tes fonctions "
-      "ne sont <b>jamais</b> modifiées.",
-      "Un programme existant, même écrit à la main, s'ouvre dans le "
-      "Designer ; ce qu'il ne sait pas représenter est gardé tel quel. Un "
-      "programme qui contient une erreur n'est pas modifié.",
-      "La vue est construite avec le code qui s'exécute au lancement : "
-      "F9 montre exactement ce que tu as dessiné.")
-
-# ─── 7 écran
-h1("8. Le Designer d'écran tactile (JC3248W535)")
-image("designer_ecran.png", "L'exemple de régie lumière ouvert dans le "
-      "Designer d'écran : rendu par le même moteur que l'aperçu F6.")
-puces("Avec la cible <b>ESP32-JC3248W535</b>, Ctrl+3 ouvre ce Designer : "
-      "étiquette, bouton, curseur, interrupteur, jauge, barre, voyant, carte.",
-      "Clique un widget de la palette, glisse-le sur l'écran 320 × 480, "
-      "règle ses propriétés à droite.",
-      "Comme le Designer de fenêtres, il est <b>synchronisé</b> avec "
-      "l'éditeur : il relit l'écran de ton programme (même écrit à la "
-      "main) et ne réécrit que son bloc « Interface ». Tes fonctions, et "
-      "tout ce qu'il ne sait pas représenter, sont conservés.",
-      "Bouton, curseur, interrupteur : la propriété <b>Fonction "
-      "d'action</b> donne le nom de la fonction appelée ; <b>✎ Écrire le "
-      "code de l'action</b> ouvre l'éditeur dedans.",
-      "F6 pour l'essayer, F9 pour la carte.")
-
 # ─── 8 montage
-h1("9. Le mode Montage : simuler sans matériel")
+h1("7. Le montage simulé")
 image("montage.png", "Le variateur PIC16F877A en simulation : potentiomètre "
       "tourné, LED PWM allumée, sondes et terminal à droite.")
-p("Avec une cible <b>PIC, ESP32 ou Pico</b>, Ctrl+3 ouvre une platine "
+p("Avec une cible <b>PIC, PICAXE, ESP32, Pico ou carte Linux</b>, "
+  "<b>Affichage › Montage simulé</b> ouvre une platine "
   "d'essai : la puce ou la carte avec son vrai brochage et, "
   "pour chaque broche utilisée, son composant câblé (LED + résistance, "
   "bouton, potentiomètre, capteur de roue, afficheurs HT1621). Rien à "
@@ -1050,27 +1037,15 @@ puces("<b>▶ Simuler</b> : le vrai programme tourne (PIC : le .hex "
       "Hors simulation, glisser un composant le déplace. <b>↻ Relire le "
       "code</b> reprend le programme de l'éditeur.")
 
-# ─── 9 câblage
-h1("10. Le schéma de câblage (Ctrl+4)")
-image("cablage.png", "Le trip ESP32 : capteur, bouton, deux afficheurs "
-      "HT1621, nomenclature et vérifications.")
-puces("Le schéma est <b>déduit du programme</b> : broches utilisées, "
-      "composants (résistance de LED, résistance de tirage du bouton, "
-      "potentiomètre, découplage…) avec leurs valeurs et codes couleur.",
-      "La <b>nomenclature</b> (BOM) et les <b>vérifications</b> (broche "
-      "d'entrée seule utilisée en sortie, ADC impossible sur une broche, "
-      "tension…) sont à droite.",
-      "Exports : schéma PostScript, nomenclature CSV, liste des connexions.")
-
 # ─── 10 simulation F6
-h1("11. L'aperçu F6")
-p("<b>F6</b> ouvre une fenêtre de simulation rapide, sans quitter "
-  "l'éditeur.")
-image("f6_pic.png", "F6 sur PIC : la puce avec ses LED et boutons, les "
+h1("8. Simuler sans la carte")
+p("Avec une carte choisie, le bouton <b>◉ Simuler</b> ouvre une fenêtre "
+  "de simulation rapide, sans quitter l'atelier.")
+image("f6_pic.png", "Simuler sur PIC : la puce avec ses LED et boutons, les "
       "curseurs analogiques, le terminal série, l'EEPROM.", 13 * cm)
 image("f6_picaxe.png", "Simuler sur PICAXE : sorties, entrées, "
       "terminal série.", 13 * cm)
-image("f6_ecran.png", "F6 sur l'écran tactile : on touche l'écran à la "
+image("f6_ecran.png", "Simuler sur l'écran tactile : on touche l'écran à la "
       "souris.", 9 * cm)
 puces("PIC : simulation au cycle près, en temps réel ; si le programme est "
       "trop lourd, la fenêtre le signale.",
@@ -1085,7 +1060,7 @@ puces("PIC : simulation au cycle près, en temps réel ; si le programme est "
       "Les simulateurs sont <b>stricts</b> : une erreur dans l\'aperçu serait "
       "une erreur sur la carte.")
 h2("Piloter le micro:bit simulé")
-p("Dans la fenêtre F6 sur cible micro:bit, quatre gestes sont possibles :")
+p("Dans la fenêtre de simulation du micro:bit, quatre gestes sont possibles :")
 puces("<b>Clic gauche</b> sur le bouton A ou B : appuie sur le bouton.",
       "<b>Clic droit</b> sur la carte : déclenche un geste "
       "<font face='DVM'>shake</font> (secousse) pendant 500 ms.",
@@ -1095,19 +1070,20 @@ puces("<b>Clic gauche</b> sur le bouton A ou B : appuie sur le bouton.",
       "en rouge selon sa luminosité 0-9, comme sur la vraie carte.")
 
 # ─── 11 compiler / flasher
-h1("12. Compiler et flasher")
-tableau(["Touche", "Action"],
-        [["F5", "✔ Vérifier : vérifie le programme et écrit le fichier "
+h1("9. Envoyer à la carte")
+tableau(["Bouton", "Action"],
+        [["✔ Vérifier (F9)", "Vérifie le programme et écrit le fichier "
           "produit (.py pour PC / ESP32 / Pico, .asm + .hex pour PIC, "
-          ".bas pour PICAXE). Le résultat est dans l'onglet Code produit."],
-         ["F9", "Compiler + exécuter (PC) ou envoyer / flasher sur la "
-          "carte."],
-         ["Ctrl+F2", "Arrêter le programme en cours (PC, ESP32, Pico)."],
-         ["F6", "Aperçu sans matériel."]],
-        [2.2 * cm, 14.8 * cm])
+          ".bas pour PICAXE). Le résultat est dans le panneau Code produit."],
+         ["▶ Lancer / Envoyer (F5)", "Exécute (PC) ou envoie le programme "
+          "dans la carte."],
+         ["■ Arrêter (Ctrl+F2)", "Arrête le programme en cours (PC, ESP32, "
+          "Pico)."],
+         ["◉ Simuler", "Essai sans matériel."]],
+        [4.2 * cm, 12.8 * cm])
 h2("PC")
-p("F9 lance le programme (console ou fenêtre). Ce qu'il affiche arrive "
-  "dans la console de l'IDE.")
+p("<b>▶ Lancer</b> fait tourner le programme (console ou fenêtre) : voir le "
+  "chapitre 3, avec le pas à pas.")
 h2("ESP32 et JC3248W535")
 puces("<b>Une seule fois</b> : Compilation → <b>ESP32 / Pico : installer "
       "MicroPython…</b> avec le fichier .bin de micropython.org (ESP32). "
@@ -1115,19 +1091,19 @@ puces("<b>Une seule fois</b> : Compilation → <b>ESP32 / Pico : installer "
       "automatiquement, puis gardé pour un usage hors ligne.",
       "Pilote USB selon la puce de la carte : CP210x (Silicon Labs) ou "
       "CH340 / CH9102 (WCH).",
-      "<b>F9</b> : envoie le programme (main.py vérifié), redémarre la "
+      "<b>Envoyer</b> : envoie le programme (main.py vérifié), redémarre la "
       "carte et affiche sa sortie en direct. Le port est choisi "
       "automatiquement s'il n'y a qu'une carte ; sinon une fenêtre le "
       "demande (« Autre port » pour taper COM5…).",
-      "« Port déjà utilisé » : ferme Thonny, Arduino IDE ou tout moniteur "
-      "série.")
+      "« Port déjà utilisé » : ferme tout autre logiciel qui utilise "
+      "le port série de la carte.")
 h2("Raspberry Pi Pico")
 puces("<b>Une seule fois</b> : télécharge le .uf2 de ta carte sur "
       "micropython.org (RPI_PICO, RPI_PICO_W, RPI_PICO2, RPI_PICO2_W). "
       "Débranche le Pico, <b>maintiens BOOTSEL</b> et rebranche-le : un "
       "lecteur « RPI-RP2 » (ou « RP2350 ») apparaît. Compilation → "
       "<b>installer MicroPython…</b> copie le fichier ; le Pico redémarre.",
-      "Aucun pilote à installer. Ensuite, <b>F9</b> comme pour l'ESP32.")
+      "Aucun pilote à installer. Ensuite, <b>Envoyer</b> comme pour l'ESP32.")
 h2("Carte Linux (Raspberry Pi, Orange Pi)")
 image("linux_envoi.png", "Envoyer à la carte : l'adresse, l'utilisateur, "
       "les deux réglages à faire une seule fois, puis l'envoi.", 12 * cm)
@@ -1168,8 +1144,8 @@ puces("Il faut <b>MPLAB X v6.20</b> avec l'IPE (page d'archives de "
       "PICkit 3 ; les deux peuvent cohabiter, Français'Script choisit la "
       "bonne. Vérification : Compilation → <b>PIC : vérifier MPLAB X / "
       "PICkit 3</b>.",
-      "Ferme MPLAB X IDE et IPE avant F9.",
-      "<b>F9</b> compile, programme, vérifie, puis relâche le reset : le "
+      "Ferme MPLAB X IDE et IPE avant d'envoyer.",
+      "<b>Envoyer</b> compile, programme, vérifie, puis relâche le reset : le "
       "programme démarre aussitôt.",
       "Montage sans alimentation propre : coche <b>PIC : alimenter le "
       "montage par le PICkit (5 V)</b> (30 mA au plus).",
@@ -1185,7 +1161,7 @@ p("La flèche du connecteur du PICkit indique la broche 1. En cas d'échec, "
   "non alimenté, PIC non vu, mauvais PIC, vérification échouée).")
 
 # ─── 12 dépannage
-h1("13. L'Assistant IA (Ctrl+I)")
+h1("10. L'Assistant IA")
 p("Français'Script embarque un assistant qui peut te générer du "
   "code à partir d'une description en français. C'est utile quand "
   "tu sais ce que tu veux faire mais pas encore quelles fonctions "
@@ -1266,12 +1242,12 @@ puces("Sois précis dans le prompt : « fais clignoter la LED sur "
       "L'IA se trompe parfois : relis toujours le code avant de le "
       "flasher sur du vrai matériel.")
 
-h1("14. Dépannage")
+h1("11. Dépannage")
 tableau(["Symptôme", "Cause probable", "Que faire"],
         [["« Aucune carte détectée »", "câble USB de charge seule, ou "
           "pilote manquant", "Autre câble ; pilote CP210x ou CH340 ; ou "
           "taper le port dans « Autre port »."],
-         ["ESP32 : rien ne se passe après F9", "MicroPython absent",
+         ["ESP32 : rien ne se passe après Envoyer", "MicroPython absent",
           "Compilation → installer MicroPython."],
          ["Pico : pas de lecteur RPI-RP2", "BOOTSEL non maintenu",
           "Débrancher, maintenir BOOTSEL, rebrancher."],
@@ -1282,10 +1258,10 @@ tableau(["Symptôme", "Cause probable", "Que faire"],
          ["PIC : valeurs bizarres", "calcul au-delà de 255",
           "Découper le calcul (ex. diviser avant de multiplier)."],
          ["Bouton sans effet", "entrée « en l'air »",
-          "Résistance de tirage 10 kΩ vers +V (voir Câblage)."],
+          "Résistance de tirage 10 kΩ vers +V."],
          ["Afficheur HT1621 incohérent", "module alimenté en 5 V avec une "
           "carte 3,3 V", "Alimenter le module en 3,3 V."],
-         ["Texte coupé dans l'IDE", "ancienne version",
+         ["Texte coupé dans l'atelier", "ancienne version",
           "Utiliser la dernière FrancaisScript.exe."],
          ["« Virus détecté » au téléchargement", "faux positif des "
           "programmes Python empaquetés", "Vérifier l'empreinte SHA-256 "
@@ -1306,16 +1282,17 @@ tableau(["Symptôme", "Cause probable", "Que faire"],
         [4.3 * cm, 5 * cm, 7.7 * cm])
 
 # ─── 13 annexe
-h1("15. Aide-mémoire")
+h1("12. Aide-mémoire")
 tableau(["Raccourci", "Action"],
-        [["Ctrl+N / Ctrl+O / Ctrl+S", "Nouveau projet / Ouvrir / "
-          "Sauvegarder"],
-         ["Ctrl+1 … Ctrl+5", "Éditeur, Blocs, Designer, Câblage, Nœuds"],
-         ["F5 / F9 / F6", "Compiler / Compiler + Flasher / Aperçu"],
+        [["Ctrl+N / Ctrl+O / Ctrl+S", "Nouveau / Ouvrir / Enregistrer"],
+         ["F5", "Lancer (PC) ou envoyer à la carte"],
+         ["Ctrl+F5", "Pas à pas"],
+         ["F6 / F7 / Maj+F7 / F8", "Ligne suivante / Entrer / Sortir / "
+          "Continuer"],
          ["Ctrl+F2", "Arrêter le programme"],
-         ["Designer : flèches, Maj+flèches, Suppr", "Déplacer (1 ou 8 px), "
-          "effacer"],
-         ["Designer : double-clic", "Écrire le code de l'événement"],
+         ["F9", "Vérifier"],
+         ["Clic sur un numéro de ligne", "Point d'arrêt"],
+         ["Ctrl+plus / Ctrl+moins", "Agrandir / réduire le texte"],
          ["Montage : clic, clic tenu, glisser", "Bouton, appui maintenu, "
           "potentiomètre"]],
         [6 * cm, 11 * cm])
@@ -1326,7 +1303,7 @@ puces("PIC : nombres de 0 à 255 ; I2C et SPI logiciels (un octet à la fois) ; 
       "Bluetooth : recherche d'appareils seulement (pas encore de "
       "connexion).",
       "Écran JC3248W535 : portrait uniquement.",
-      "Blocs : les commentaires du programme ne sont pas repris.",
+      "Pas à pas : programmes PC seulement.",
       "Nœuds : le programme produit est réécrit à chaque changement ; "
       "garde tes retouches à la main dans un autre fichier.",
       "PICAXE : 10 variables, entiers de 0 à 65 535 ; le transfert dans la "

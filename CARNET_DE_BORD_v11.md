@@ -1,0 +1,102 @@
+# Carnet de bord — Français'Script 11.0
+
+12 décembre 2026
+
+## 1. La demande
+
+Fabrice trouvait l'interface de la version 10 trop chargée. Il a demandé une version plus simple, en s'inspirant d'un atelier Python dont il apprécie l'interface.
+
+Ses choix :
+
+- garder les **Nœuds** et le **Montage simulé** ;
+- retirer les Blocs, le Câblage et les dessinateurs de fenêtre et d'écran ;
+- ouvrir les outils gardés comme des **panneaux**, par le menu Affichage ;
+- ajouter l'**exécution pas à pas** ;
+- proposer un thème **clair** et un thème **foncé**, au choix.
+
+## 2. Le nouvel écran
+
+- **En haut**, une barre de boutons :
+  - Nouveau, Ouvrir, Enregistrer ;
+  - ▶ Lancer, ⇣ Pas à pas, ↷ Ligne suivante, ↘ Entrer, ↗ Sortir, » Continuer, ■ Arrêter ;
+  - ✔ Vérifier, et ◉ Simuler quand une carte est choisie ;
+  - à droite, le bouton de la carte.
+- **Au centre**, le code, dans un onglet qui porte le nom du fichier.
+- **En dessous**, la console : la sortie du programme, les erreurs, et la case « Réponse au programme ».
+- **À droite**, les variables.
+- **Menu Affichage**, pour ouvrir les panneaux :
+  - Variables, Exemples et Ma carte s'ouvrent sur les côtés ;
+  - Nœuds et Montage simulé s'ouvrent en onglet à côté du code ;
+  - Code produit s'ouvre en onglet à côté de la console.
+
+  Chaque panneau se ferme avec sa croix ✕, et l'atelier se souvient des panneaux ouverts.
+- **Thème clair ou foncé**. Le changement se fait aussitôt, sans perdre le programme. La taille du texte est réglable.
+
+Le bouton Lancer change de nom selon la carte : « Lancer » sur PC, « Envoyer » sur une carte, « Préparer » pour un PICAXE.
+
+## 3. Le pas à pas
+
+**Principe** : le programme PC est compilé en Python, puis l'atelier y ajoute une « sonde » (fichier `pas_a_pas.py`).
+
+- Chaque instruction garde le numéro de sa ligne dans ton programme, sous la forme d'une marque `# @L12`.
+- La sonde arrête le programme avant chaque ligne. Elle envoie à l'atelier la ligne en cours et les variables (celles du programme et celles de la fonction en cours), puis attend un ordre.
+- Les ordres possibles :
+  - **Ligne suivante** : ne descend pas dans les fonctions appelées ;
+  - **Entrer** : descend dans la fonction appelée ;
+  - **Sortir** : finit la fonction en cours ;
+  - **Continuer** : va jusqu'au prochain point d'arrêt ;
+  - **Arrêter**.
+- **Points d'arrêt** : un clic sur un numéro de ligne (le numéro passe en rouge avec un ●). On peut les changer pendant une pause.
+- **Panneau Variables** : les valeurs qui viennent de changer sont en couleur. Après un lancement normal, il montre les variables à la fin du programme.
+- **La console répond au programme** : quand celui-ci appelle `demander`, la case de saisie s'active.
+- **Erreurs** : une erreur du programme est traduite en français (division par zéro, nom inconnu…) et sa ligne est surlignée en rouge. Les détails techniques de Python sont masqués.
+
+## 4. Ce qui n'a pas changé
+
+Le langage, les compilateurs, les cartes, l'envoi, les simulateurs, les Nœuds, le Montage, l'Assistant IA et les exemples sont ceux de la version 10.1.
+
+Le nouvel atelier (`ide_simple.py`) réutilise toutes les fonctions de l'ancien (`ide_graphique.py`) et n'en remplace que l'interface.
+
+## 5. Corrections au passage
+
+- **Programmes compilés en .exe** : ils peuvent désormais lire l'entrée standard. C'est ce qui permet de répondre à `demander` depuis la console.
+- **Panneau Nœuds** : thème clair, couleurs adaptées.
+- **Messages** : plus aucun nom d'autre logiciel dans les messages du port série.
+
+## 6. Vérifications
+
+- 9 nouveaux tests pour le pas à pas :
+  - ligne suivante, entrer, sortir, points d'arrêt, arrêt ;
+  - variables à la fin du programme ;
+  - réponse au programme ;
+  - traduction des erreurs.
+- **366 tests OK** au total.
+- Essais de l'interface, en clair et en foncé :
+  - pas à pas complet ;
+  - point d'arrêt ;
+  - réponse au programme ;
+  - erreur surlignée ;
+  - Nœuds et Montage en onglets ;
+  - changement de thème sans perte du programme.
+
+## 7. Mode d'emploi
+
+Nouveaux chapitres :
+
+- 2 « L'atelier » ;
+- 3 « Lancer et suivre pas à pas ».
+
+Les chapitres sur les Blocs, le Câblage et les dessinateurs ont été retirés. Les raccourcis de l'aide-mémoire ont été mis à jour.
+
+## 8. Raccourcis (en bonus des boutons)
+
+| Touche | Action |
+|---|---|
+| F5 | Lancer |
+| Ctrl+F5 | Pas à pas |
+| F6 | Ligne suivante |
+| F7 | Entrer |
+| Maj+F7 | Sortir |
+| F8 | Continuer |
+| Ctrl+F2 | Arrêter |
+| F9 | Vérifier |

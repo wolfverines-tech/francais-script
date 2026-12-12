@@ -457,6 +457,32 @@ def graphe_depuis_code(code: str):
 LARGEUR, TETE, LIGNE = 178, 26, 22
 FOND, GRILLE, CORPS, TEXTE, DOUX = ("#171425", "#211d33", "#2a2540",
                                     "#e9e6f5", "#a29cc0")
+PANNEAU, CHAMP, CHAMP_OFF, TEXTE_OFF, BOUTON, BORD, PORT_IN, FIL = (
+    "#1e1a30", "#2a2540", "#221e33", "#5c5677", "#3a3358", "#3d3658",
+    "#d4d0e6", "#8b84ad")
+SELECTION = "#fbbf24"
+ERREUR = "#fca5a5"
+RESUME = "#fbbf24"
+
+THEMES = {
+    "fonce": dict(FOND="#171425", GRILLE="#211d33", CORPS="#2a2540",
+                  TEXTE="#e9e6f5", DOUX="#a29cc0", PANNEAU="#1e1a30",
+                  CHAMP="#2a2540", CHAMP_OFF="#221e33", TEXTE_OFF="#5c5677",
+                  BOUTON="#3a3358", BORD="#3d3658", PORT_IN="#d4d0e6",
+                  FIL="#8b84ad", SELECTION="#fbbf24", RESUME="#fbbf24",
+                  ERREUR="#fca5a5"),
+    "clair": dict(FOND="#ffffff", GRILLE="#eceff3", CORPS="#ffffff",
+                  TEXTE="#1f2328", DOUX="#57606a", PANNEAU="#f6f7f9",
+                  CHAMP="#ffffff", CHAMP_OFF="#f0f1f3", TEXTE_OFF="#a5adb6",
+                  BOUTON="#e6e9ee", BORD="#b8c0ca", PORT_IN="#8a929c",
+                  FIL="#8a929c", SELECTION="#2563eb", RESUME="#b45309",
+                  ERREUR="#dc2626"),
+}
+
+
+def appliquer_theme(nom: str):
+    """« clair » ou « fonce » : à appeler avant de créer la vue."""
+    globals().update(THEMES.get(nom, THEMES["fonce"]))
 
 
 class VueNoeuds:
@@ -477,11 +503,11 @@ class VueNoeuds:
 
         self.cadre = tk.Frame(parent, bg=FOND)
         self.cadre.pack(fill="both", expand=True)
-        self.palette = tk.Frame(self.cadre, bg="#1e1a30",
+        self.palette = tk.Frame(self.cadre, bg=PANNEAU,
                                 width=echelle.px(235))
         self.palette.pack(side="left", fill="y")
         self.palette.pack_propagate(False)
-        self.reglages = tk.Frame(self.cadre, bg="#1e1a30",
+        self.reglages = tk.Frame(self.cadre, bg=PANNEAU,
                                  width=echelle.px(300))
         self.reglages.pack(side="right", fill="y")
         self.reglages.pack_propagate(False)
@@ -490,7 +516,7 @@ class VueNoeuds:
         self.canvas = tk.Canvas(centre, bg=FOND, highlightthickness=0)
         self.canvas.pack(fill="both", expand=True)
         self._barre_zoom(centre)
-        self.message = tk.Label(centre, text="", bg=FOND, fg="#fca5a5",
+        self.message = tk.Label(centre, text="", bg=FOND, fg=ERREUR,
                                 font=("Segoe UI", 9), anchor="w",
                                 wraplength=echelle.px(700), justify="left")
         self.message.place(x=10, rely=1.0, y=-8, anchor="sw")
@@ -514,15 +540,15 @@ class VueNoeuds:
             w.destroy()
         fns = self.fonctions_carte()
         tk.Label(self.palette, text="Clic : ajouter le nœud. Grisé : "
-                 "impossible sur cette carte.", bg="#1e1a30", fg=DOUX,
+                 "impossible sur cette carte.", bg=PANNEAU, fg=DOUX,
                  font=("Segoe UI", 8), justify="left", wraplength=echelle.px(205),
                  anchor="w").pack(side="bottom", fill="x", padx=10, pady=6)
-        haut = tk.Frame(self.palette, bg="#1e1a30")
+        haut = tk.Frame(self.palette, bg=PANNEAU)
         haut.pack(fill="both", expand=True)
-        canvas = tk.Canvas(haut, bg="#1e1a30", highlightthickness=0,
+        canvas = tk.Canvas(haut, bg=PANNEAU, highlightthickness=0,
                            width=echelle.px(215))
         barre = ttk.Scrollbar(haut, orient="vertical", command=canvas.yview)
-        interieur = tk.Frame(canvas, bg="#1e1a30")
+        interieur = tk.Frame(canvas, bg=PANNEAU)
         interieur.bind("<Configure>", lambda e: canvas.configure(
             scrollregion=canvas.bbox("all")))
         fen = canvas.create_window((0, 0), window=interieur, anchor="nw")
@@ -532,7 +558,7 @@ class VueNoeuds:
         canvas.pack(side="left", fill="both", expand=True)
         barre.pack(side="right", fill="y")
         for cat, nom, couleur in CATEGORIES:
-            tk.Label(interieur, text=nom, bg="#1e1a30", fg=couleur,
+            tk.Label(interieur, text=nom, bg=PANNEAU, fg=couleur,
                      font=("Segoe UI", 9, "bold"), anchor="w").pack(
                 fill="x", padx=10, pady=(12, 3))
             for t, d in NOEUDS.items():
@@ -542,26 +568,26 @@ class VueNoeuds:
                 b = tk.Button(interieur, text=d["titre"], anchor="w",
                               relief="flat", bd=0, padx=10, pady=4,
                               font=("Segoe UI", 9), cursor="hand2",
-                              bg="#2a2540" if ok else "#221e33",
-                              fg=TEXTE if ok else "#5c5677",
+                              bg=CHAMP if ok else CHAMP_OFF,
+                              fg=TEXTE if ok else TEXTE_OFF,
                               activebackground=couleur,
                               state="normal" if ok else "disabled",
                               command=lambda tt=t: self.ajouter(tt))
                 b.pack(fill="x", padx=8, pady=1)
 
     def _barre_zoom(self, parent):
-        b = tk.Frame(parent, bg="#2a2540")
+        b = tk.Frame(parent, bg=CHAMP)
         b.place(relx=1.0, rely=1.0, x=-12, y=-12, anchor="se")
-        style = dict(bg="#2a2540", fg=TEXTE, relief="flat", bd=0, padx=10,
+        style = dict(bg=CHAMP, fg=TEXTE, relief="flat", bd=0, padx=10,
                      pady=4, font=("Segoe UI", 10), cursor="hand2",
-                     activebackground="#3a3358")
+                     activebackground=BOUTON)
         tk.Button(b, text="Annuler", command=self.annuler,
                   **style).pack(side="left")
         tk.Button(b, text="Rétablir", command=self.retablir,
                   **style).pack(side="left")
         tk.Button(b, text="−", command=lambda: self._zoomer(1 / 1.2),
                   **style).pack(side="left")
-        self.lbl_zoom = tk.Label(b, text="100 %", bg="#2a2540", fg=DOUX,
+        self.lbl_zoom = tk.Label(b, text="100 %", bg=CHAMP, fg=DOUX,
                                  font=("Segoe UI", 9), width=6)
         self.lbl_zoom.pack(side="left")
         tk.Button(b, text="+", command=lambda: self._zoomer(1.2),
@@ -701,13 +727,13 @@ class VueNoeuds:
             c.create_line(x1, y1, x1 + dx, y1, x2 - dx, y2, x2, y2,
                           smooth=True, splinesteps=24,
                           width=(4 if choisi else 2.5) * z,
-                          fill="#fbbf24" if choisi else "#8b84ad",
+                          fill=SELECTION if choisi else FIL,
                           tags=("fil", f"fil{k}"))
         for n in self.graphe["noeuds"]:
             self._dessiner_noeud(n)
         if self._glisse and self._glisse[0] == "fil":
             _, n, port, x1, y1, x2, y2 = self._glisse
-            c.create_line(x1, y1, x2, y2, fill="#fbbf24", width=2, dash=(4, 3))
+            c.create_line(x1, y1, x2, y2, fill=SELECTION, width=2, dash=(4, 3))
         self.lbl_zoom.config(text=f"{round(z / echelle.ECHELLE * 100)} %")
 
     def _dessiner_noeud(self, n):
@@ -718,7 +744,7 @@ class VueNoeuds:
         choisi = self.selection == ("noeud", n["id"])
         tag = f"n{n['id']}"
         c.create_rectangle(x, y, x + L, y + H, fill=CORPS,
-                           outline="#fbbf24" if choisi else "#3d3658",
+                           outline=SELECTION if choisi else BORD,
                            width=2 if choisi else 1, tags=("noeud", tag))
         c.create_rectangle(x, y, x + L, y + TETE * z, fill=coul, outline="",
                            tags=("tete", tag))
@@ -729,12 +755,12 @@ class VueNoeuds:
         resume = self._resume(n)
         if resume:
             c.create_text(x + 8 * z, y + H - 10 * z, anchor="w",
-                          fill="#fbbf24", font=("Segoe UI", max(5, police - 1)),
+                          fill=RESUME, font=("Segoe UI", max(5, police - 1)),
                           text=resume, tags=("noeud", tag))
         for k, (p, lib) in enumerate(d["entrees"]):
             px, py = self.port(n, "in", p)
             c.create_oval(px - 5 * z, py - 5 * z, px + 5 * z, py + 5 * z,
-                          fill="#d4d0e6", outline=FOND,
+                          fill=PORT_IN, outline=FOND,
                           tags=("port_in", f"in:{n['id']}:{p}"))
             c.create_text(px + 10 * z, py, anchor="w", fill=DOUX,
                           font=("Segoe UI", max(5, police - 1)), text=lib,
@@ -906,12 +932,12 @@ class VueNoeuds:
             w.destroy()
 
         def titre(t, couleur=TEXTE):
-            tk.Label(f, text=t, bg="#1e1a30", fg=couleur, anchor="w",
+            tk.Label(f, text=t, bg=PANNEAU, fg=couleur, anchor="w",
                      font=("Segoe UI", 12, "bold")).pack(fill="x", padx=14,
                                                          pady=(14, 4))
 
         def texte(t, couleur=DOUX):
-            tk.Label(f, text=t, bg="#1e1a30", fg=couleur, anchor="w",
+            tk.Label(f, text=t, bg=PANNEAU, fg=couleur, anchor="w",
                      justify="left", wraplength=echelle.px(265),
                      font=("Segoe UI", 9)).pack(fill="x", padx=14, pady=2)
 
@@ -922,7 +948,7 @@ class VueNoeuds:
             titre(d["titre"], COULEUR_CAT[d["cat"]])
             texte(d["aide"])
             for nom, lib, defaut, choix in d["params"]:
-                tk.Label(f, text=lib, bg="#1e1a30", fg=TEXTE, anchor="w",
+                tk.Label(f, text=lib, bg=PANNEAU, fg=TEXTE, anchor="w",
                          font=("Segoe UI", 9)).pack(fill="x", padx=14,
                                                     pady=(10, 2))
                 var = tk.StringVar(value=str(n["params"].get(nom, defaut)))
@@ -933,8 +959,8 @@ class VueNoeuds:
                            lambda e, nn=n, k=nom, v=var: self._regler(nn, k,
                                                                       v.get()))
                 else:
-                    w = tk.Entry(f, textvariable=var, bg="#2a2540", fg=TEXTE,
-                                 insertbackground="white", relief="flat",
+                    w = tk.Entry(f, textvariable=var, bg=CHAMP, fg=TEXTE,
+                                 insertbackground=TEXTE, relief="flat",
                                  font=("Consolas", 11))
                     for ev in ("<Return>", "<FocusOut>"):
                         w.bind(ev, lambda e, nn=n, k=nom, v=var:
@@ -942,14 +968,14 @@ class VueNoeuds:
                 w.pack(fill="x", padx=14, ipady=3)
             if d["params"]:
                 texte("Valide avec Entrée ou en cliquant ailleurs.")
-            style = dict(relief="flat", bd=0, padx=10, pady=5, fg="white",
+            style = dict(relief="flat", bd=0, padx=10, pady=5,
                          font=("Segoe UI", 9, "bold"), cursor="hand2")
-            ligne = tk.Frame(f, bg="#1e1a30")
+            ligne = tk.Frame(f, bg=PANNEAU)
             ligne.pack(fill="x", padx=14, pady=16)
-            tk.Button(ligne, text="Dupliquer", bg="#3a3358",
+            tk.Button(ligne, text="Dupliquer", bg=BOUTON, fg=TEXTE,
                       command=lambda: self.dupliquer(n["id"]),
                       **style).pack(side="left")
-            tk.Button(ligne, text="Supprimer", bg="#b91c1c",
+            tk.Button(ligne, text="Supprimer", bg="#b91c1c", fg="white",
                       command=self.supprimer_selection,
                       **style).pack(side="left", padx=6)
             return
@@ -966,12 +992,12 @@ class VueNoeuds:
         nb_n, nb_f = len(self.graphe["noeuds"]), len(self.graphe["fils"])
         texte(f"{nb_n} nœud(s), {nb_f} fil(s) · carte {self.cible_nom()}",
               TEXTE)
-        tk.Label(f, text="Cadence (ms entre deux tours)", bg="#1e1a30",
+        tk.Label(f, text="Cadence (ms entre deux tours)", bg=PANNEAU,
                  fg=TEXTE, anchor="w", font=("Segoe UI", 9)).pack(
             fill="x", padx=14, pady=(10, 2))
         var = tk.StringVar(value=str(self.graphe.get("cadence", 20)))
-        e = tk.Entry(f, textvariable=var, bg="#2a2540", fg=TEXTE,
-                     insertbackground="white", relief="flat",
+        e = tk.Entry(f, textvariable=var, bg=CHAMP, fg=TEXTE,
+                     insertbackground=TEXTE, relief="flat",
                      font=("Consolas", 11))
         e.pack(fill="x", padx=14, ipady=3)
 
