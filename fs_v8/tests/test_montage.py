@@ -54,10 +54,18 @@ def composant(v, genre):
     return next(c for c in v.composants if c["genre"] == genre)
 
 
+def ecran(v, x, y):
+    """Coordonnées du schéma → pixels du canevas (le montage est zoomé
+    pour tenir dans la fenêtre)."""
+    f = v.canvas._f() or 1
+    return (round(x * f - v.canvas.canvasx(0)),
+            round(y * f - v.canvas.canvasy(0)))
+
+
 def cliquer(v, genre, evenement):
     c = composant(v, genre)
-    x, y = v.positions[c["id"]]
-    v.canvas.event_generate(evenement, x=x + 16, y=y + 20)
+    x, y = ecran(v, *v.positions[c["id"]])
+    v.canvas.event_generate(evenement, x=x + 10, y=y + 12)
 
 
 class TestMontageDeduit(unittest.TestCase):
@@ -129,10 +137,12 @@ class TestSimulationVivante(unittest.TestCase):
 
         def tourner(v, notes):
             pot = composant(v, "pot")
-            x, y = v.positions[pot["id"]]
-            v.canvas.event_generate("<ButtonPress-1>", x=x + 20, y=y + 20)
-            v.canvas.event_generate("<B1-Motion>", x=x + 20, y=y - 20)
-            v.canvas.event_generate("<ButtonRelease-1>", x=x + 20, y=y - 20)
+            mx, my = v.positions[pot["id"]]
+            x, y = ecran(v, mx + 20, my + 20)
+            _, y2 = ecran(v, mx + 20, my - 20)      # 40 unités plus haut
+            v.canvas.event_generate("<ButtonPress-1>", x=x, y=y)
+            v.canvas.event_generate("<B1-Motion>", x=x, y=y2)
+            v.canvas.event_generate("<ButtonRelease-1>", x=x, y=y2)
 
         def lire(v, notes):
             notes["pwm"] = v.moteur.sortie(15)
