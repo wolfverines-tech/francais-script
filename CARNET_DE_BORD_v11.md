@@ -294,6 +294,8 @@ Les compilateurs **ne sont pas fournis** avec Français'Script : leur licence in
 - Une recherche automatique ne trouve plus aucune fonction réservée aux Python récents.
 - L'interface a été parcourue sous Python 3.12 après les changements.
 
-**Limite** : je n'ai pas pu afficher l'interface sous Python 3.8 ici, à cause d'un défaut de l'environnement de test sous Linux. La première ouverture sur ton PC Windows 7 sera donc le vrai test de l'interface.
+- Sur le PC Windows de fabrication, avec Python 3.8 : **386 tests OK**, y compris ceux qui ouvrent de vraies fenêtres (montage simulé).
+
+**Limite** : la fabrication se fait sur un Windows récent. Le vrai test sous Windows 7 sera la première ouverture sur ton PC.
 
 **En passant** : deux tests du montage simulé échouaient sur le PC de fabrication (bouton du PIC16F628A, potentiomètre du Pico). Ce n'était pas un défaut de Français'Script : depuis la 11.2, le montage est zoomé pour tenir dans la fenêtre, et ces tests cliquaient encore aux coordonnées d'avant le zoom. Les tests convertissent maintenant les coordonnées, et ils passent de nouveau.
