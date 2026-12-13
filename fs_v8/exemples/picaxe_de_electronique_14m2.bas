@@ -19,6 +19,7 @@ gosub montrer
 
 ' ── Boucle principale (répétée sans fin) ──
 main:
+    random hasard
     let w13 = pinC.3
     if w13 = 1 then
         for tour = 1 to 8

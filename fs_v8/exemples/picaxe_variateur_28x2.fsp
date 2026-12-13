@@ -1,0 +1,42 @@
+# ═══════════════════════════════════════════════════════════
+# Variateur et bouton marche / arrêt — PICAXE 28X2
+# ═══════════════════════════════════════════════════════════
+# Potentiomètre 10 kΩ : curseur sur A.0 (patte 2).
+# LED + 330 Ω sur C.2 (patte 13, sortie PWM).
+# Bouton entre C.0 (patte 11) et +5 V, 10 kΩ vers 0 V :
+# chaque appui allume / éteint la LED B.0 (patte 21).
+# Reset (patte 1) relié au +V par 4,7 kΩ. Terminal série : 9600 bauds.
+# Le même exemple existe en nœuds : picaxe_variateur_28x2_noeuds
+# ═══════════════════════════════════════════════════════════
+#cible PICAXE-28X2
+
+POT = "A.0"
+LED_PWM = "C.2"
+BOUTON = "C.0"
+LED = "B.0"
+variable allumee = 0
+variable avant = 0
+
+fonction au_demarrage()
+    configurer_pin(BOUTON, ENTREE)
+    configurer_pin(LED, SORTIE)
+    configurer_pwm(LED_PWM, 1000)
+    afficher("PICAXE 28X2 prête")
+fin
+
+fonction au_toujours()
+    # le potentiomètre (0 à 1023) règle la luminosité (0 à 100 %)
+    regler_pwm(LED_PWM, lire_adc(POT) * 10 / 102)
+    # un appui (passage de 0 à 1) inverse l'état de la LED
+    appui = lire_pin(BOUTON)
+    si appui == 1 et avant == 0 alors
+        allumee = 1 - allumee
+        si allumee == 1 alors
+            allumer_pin(LED)
+        sinon
+            eteindre_pin(LED)
+        fin
+    fin
+    avant = appui
+    attendre(20)
+fin

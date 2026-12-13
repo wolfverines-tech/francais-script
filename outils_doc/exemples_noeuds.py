@@ -217,10 +217,22 @@ EX = {
      "Variateur de LED au potentiomètre",
      "Potentiomètre sur B.2, LED + 330 Ω sur C.2.", [
      N(1, "entree_analogique", X[0], 60, broche="B.2"),
-     N(2, "echelle", X[1], 60, de_min="0", de_max="255", vers_min="0",
+     N(2, "echelle", X[1], 60, de_min="0", de_max="1023", vers_min="0",
        vers_max="100"),
      N(3, "sortie_pwm", X[2], 80, broche="C.2", frequence="1000")],
      [F(1, "valeur", 2, "e"), F(2, "s", 3, "e")]),
+ "picaxe_variateur_28x2": ("PICAXE-28X2", "Variateur et bouton marche / arrêt",
+     "Potentiomètre sur A.0 → luminosité de la LED PWM (C.2).\n"
+     "Bouton sur C.0 (+5 V, 10 kΩ vers 0 V) → allume / éteint la LED B.0.", [
+     N(1, "entree_analogique", X[0], 40, broche="A.0"),
+     N(2, "echelle", X[1], 40, de_min="0", de_max="1023", vers_min="0",
+       vers_max="100"),
+     N(3, "sortie_pwm", X[2], 60, broche="C.2", frequence="1000"),
+     N(4, "entree", X[0], 220, broche="C.0", appui="1"),
+     N(5, "telerupteur", X[1], 220),
+     N(6, "sortie", X[2], 220, broche="B.0")],
+     [F(1, "valeur", 2, "e"), F(2, "s", 3, "e"), F(4, "etat", 5, "e"),
+      F(5, "s", 6, "e")]),
  "picaxe_chenillard_18m2": ("PICAXE-18M2", "Chenillard 4 LED",
      "4 LED (+ 330 Ω) sur B.0 à B.3 : la lumière va et vient.", [
      N(1, "sequenceur", X[0], 60, durees="150, 150, 150, 150", retour="oui"),

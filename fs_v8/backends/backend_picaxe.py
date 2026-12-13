@@ -23,6 +23,7 @@ import re
 import unicodedata
 
 from .backend_base import BackendBase, ResultatCompilation, noms_affectes
+from .mots_picaxe import MOTS_RESERVES
 from ..noyau.arbre import (
     Programme, Instruction, Expression, Nombre, Chaine, Booleen, Identifiant,
     OpBinaire, OpUnaire, AppelFonction, Assignation, Si, TantQue, Pour,
@@ -75,6 +76,28 @@ PUCES_PICAXE = {
         "pwm": ["B.1", "C.2", "C.3", "C.5"],
         "par_defaut": "B",
     },
+    # 28X2 (PIC18F25K22) : 8 MHz par défaut, 28 variables mot, et readadc10
+    # attend le n° de canal ADC (pas le nom de la broche) — manuel 2, readadc10.
+    # A.4 (patte 6) et A.5 (patte 7) servent au câble de programmation.
+    "PICAXE-28X2": {
+        "directive": "28x2",
+        "broches": ["A.0", "A.1", "A.2", "A.3",
+                    "B.0", "B.1", "B.2", "B.3", "B.4", "B.5", "B.6", "B.7",
+                    "C.0", "C.1", "C.2", "C.3", "C.4", "C.5", "C.6", "C.7"],
+        "entree_seule": [],
+        "sortie_seule": [],
+        "adc": ["A.0", "A.1", "A.2", "A.3", "B.0", "B.1", "B.2", "B.3",
+                "B.4", "B.5", "C.2", "C.3", "C.4", "C.5", "C.6", "C.7"],
+        "canaux_adc": {"A.0": 0, "A.1": 1, "A.2": 2, "A.3": 3,
+                       "B.2": 8, "B.3": 9, "B.1": 10, "B.4": 11, "B.0": 12,
+                       "B.5": 13, "C.2": 14, "C.3": 15, "C.4": 16, "C.5": 17,
+                       "C.6": 18, "C.7": 19},
+        "pwm": ["B.0", "B.5", "C.1", "C.2"],
+        "pwm_meme_minuterie": ["C.1", "C.2"],
+        "horloge_mhz": 8,
+        "mots": 28,
+        "par_defaut": "B",
+    },
 }
 
 # Mots réservés du BASIC PICAXE (un nom de variable ne doit pas les reprendre)
@@ -87,7 +110,7 @@ irout min max on off select case endselect main time setfreq sleep nap wait
 debug peek poke get put inc dec rev bintoascii bcdtoascii cr lf call stop
 reset restart suspend resume hi2cin hi2cout hi2csetup spiin spiout hserin
 hserout hsersetup button touch touch16 readtemp readtemp12 ptr bptr
-""".split())
+""".split()) | MOTS_RESERVES | {"a", "b", "c", "d"}   # + liste officielle (pot, sin, …) et noms de ports
 
 TEMPS = ["w13", "w12", "w11", "w10"]        # variables temporaires des calculs
 MOTS = [f"w{i}" for i in range(14)]
@@ -134,13 +157,16 @@ class BackendPICAXE(BackendBase):
         self.indent = 0
         self.symboles: dict[str, str] = {}       # nom FS → texte de la puce (registre ou constante)
         self.constantes: dict[str, object] = {}  # nom FS → valeur fixe (nombre, broche ou texte)
-        self.registres_libres = [m for m in MOTS if m not in TEMPS]
+        self.mots = [f"w{i}" for i in range(self.puce.get("mots", 14))]
+        self.registres_libres = [m for m in self.mots if m not in TEMPS]
+        self.canaux_utilises: set[int] = set()
         self.temps_libres = list(TEMPS)
         self.etiquettes = 0
         self.fonctions = {f.nom: f for f in programme.fonctions}
         self.parametres: dict[str, str] = {}     # paramètre → registre, pour la fonction en cours
         self.fonction_courante = None
         self.pwm_periodes: dict[str, int] = {}
+        self.pwm_divs: dict[str, int] = {}
         self.retours: dict[str, str] = {}
         self.rnd = None
         self.declarations: list[str] = []
@@ -163,7 +189,7 @@ class BackendPICAXE(BackendBase):
         r.code_source = "\n".join(entete + corps) + "\n"
         r.metadonnees = {
             "lignes": len(r.code_source.splitlines()),
-            "variables": len([m for m in MOTS if m not in TEMPS]) - len(self.registres_libres),
+            "variables": len([m for m in self.mots if m not in TEMPS]) - len(self.registres_libres),
             "puce": self.cible.nom,
         }
         return r
@@ -245,8 +271,8 @@ class BackendPICAXE(BackendBase):
     def _allouer(self, nom_lisible: str) -> str:
         if not self.registres_libres:
             raise ErreurPicaxe(
-                "trop de variables pour la puce (10 au maximum en plus des calculs) : "
-                "regroupez ou supprimez-en")
+                f"trop de variables pour la puce ({len(self.mots) - len(TEMPS)} au maximum "
+                "en plus des calculs) : regroupez ou supprimez-en")
         reg = self.registres_libres.pop(0)
         nb = _nom_basic(nom_lisible)
         self._declarer(f"symbol {nb} = {reg}")
@@ -270,7 +296,7 @@ class BackendPICAXE(BackendBase):
 
     # ── broches ──────────────────────────────────────────────────────
     def _est_broche(self, t) -> bool:
-        return isinstance(t, str) and re.fullmatch(r"[BbCc]\.[0-7]", t.strip()) is not None
+        return isinstance(t, str) and re.fullmatch(r"[AaBbCc]\.[0-7]", t.strip()) is not None
 
     def _broche(self, e: Expression, role: str = "") -> str:
         """Nom de broche (« B.0 ») à partir d'un argument : texte, nombre ou constante."""
@@ -380,6 +406,22 @@ class BackendPICAXE(BackendBase):
             self.parametres = {}
             self.fonction_courante = None
             self.indent -= 1
+        if self.canaux_utilises:
+            # X2 : les entrées analogiques se déclarent (manuel 2, adcsetup)
+            bas = sum(1 << c for c in self.canaux_utilises if c < 16)
+            haut = sum(1 << (c - 16) for c in self.canaux_utilises if c >= 16)
+            ajout = []
+            if bas:
+                ajout.append(f"let adcsetup = %{bas:016b}")
+            if haut:
+                ajout.append(f"let adcsetup2 = %{haut:016b}")
+            self.lignes[1:1] = ajout
+        if self.rnd is not None and "main:" in self.lignes:
+            # « random » donne la même suite après chaque mise sous tension :
+            # on la fait tourner à chaque passage de la boucle (le temps
+            # passé à attendre un bouton rend alors les tirages imprévisibles)
+            i = self.lignes.index("main:")
+            self.lignes.insert(i + 1, f"    random {self.rnd}")
         return self.lignes
 
     def _bloc(self, instructions):
@@ -536,15 +578,28 @@ class BackendPICAXE(BackendBase):
     def _atome(self, e) -> bool:
         return isinstance(e, (Nombre, Booleen)) or (isinstance(e, Identifiant))
 
+    def _est_fixe(self, e) -> bool:
+        """Nombre, vrai/faux ou constante : le BASIC refuse un nombre à gauche d'une comparaison."""
+        if isinstance(e, (Nombre, Booleen)):
+            return True
+        return isinstance(e, Identifiant) and e.nom not in self.parametres and \
+            isinstance(self.constantes.get(e.nom), int)
+
+    def _op_fixe(self, op: str) -> bool:
+        """Opérande BASIC qui n'est pas une variable (nombre ou symbole de constante)."""
+        return op.isdigit() or any(isinstance(v, int) and _nom_basic(n) == op
+                                   for n, v in self.constantes.items())
+
     def _condition_simple(self, e) -> bool:
         """Condition traduisible sans calcul préalable (utile pour do while / elseif)."""
         if isinstance(e, OpBinaire) and e.operateur in self.COMPARAISONS:
-            return self._atome(e.gauche) and self._atome(e.droite)
+            return self._atome(e.gauche) and self._atome(e.droite) and \
+                not (self._est_fixe(e.gauche) and self._est_fixe(e.droite))
         if isinstance(e, OpBinaire) and e.operateur in ("et", "ou"):
             return self._condition_simple(e.gauche) and self._condition_simple(e.droite) and \
                 not self._melange_et_ou(e)
         if isinstance(e, (Identifiant, Booleen)):
-            return True
+            return not self._est_fixe(e)
         return False
 
     def _melange_et_ou(self, e) -> bool:
@@ -564,8 +619,18 @@ class BackendPICAXE(BackendBase):
         if isinstance(e, OpBinaire) and e.operateur in self.COMPARAISONS:
             g = self._valeur(e.gauche)
             d = self._valeur(e.droite)
+            op = self.COMPARAISONS[e.operateur]
+            if self._op_fixe(g):
+                if not self._op_fixe(d):
+                    # « 5 > x » s'écrit « x < 5 » : un nombre ne peut pas être à gauche
+                    miroir = {"=": "=", "<>": "<>", "<": ">", ">": "<", "<=": ">=", ">=": "<="}
+                    g, d, op = d, g, miroir[op]
+                else:
+                    t = self._temp()
+                    self._emettre(f"let {t} = {g}")
+                    g = t
             temps += [g, d]
-            return f"{g} {self.COMPARAISONS[e.operateur]} {d}", temps
+            return f"{g} {op} {d}", temps
         if isinstance(e, OpBinaire) and e.operateur in ("et", "ou") and not self._melange_et_ou(e):
             parties = []
             for cote in (e.gauche, e.droite):
@@ -576,6 +641,10 @@ class BackendPICAXE(BackendBase):
             return f" {mot} ".join(parties), temps
         # cas général : on calcule une valeur 0 / 1
         op = self._valeur(e)
+        if self._op_fixe(op):
+            t = self._temp()
+            self._emettre(f"let {t} = {op}")
+            op = t
         return f"{op} <> 0", [op]
 
     # ── valeurs (expressions) ────────────────────────────────────────
@@ -754,7 +823,14 @@ class BackendPICAXE(BackendBase):
             args(1)
             b = self._broche(a[0], "adc")
             t = destination or self._temp()
-            self._emettre(f"readadc10 {b}, {t}")
+            canaux = self.puce.get("canaux_adc")
+            if canaux:          # X2 : n° de canal ADC, déclaré dans adcsetup
+                brute = self._broche_brute(a[0])
+                c = canaux[brute]
+                self.canaux_utilises.add(c)
+                self._emettre(f"readadc10 {c}, {t}    ' {brute} = canal ADC{c}")
+            else:
+                self._emettre(f"readadc10 {b}, {t}")
             return t
         if n == "configurer_pwm":
             args(2)
@@ -762,17 +838,37 @@ class BackendPICAXE(BackendBase):
             if not isinstance(a[1], Nombre):
                 raise ErreurPicaxe("la fréquence du PWM doit être un nombre fixe sur PICAXE", e.ligne)
             freq = int(a[1].valeur)
+            mhz = self.puce.get("horloge_mhz", 4)
+            base = mhz * 250_000            # fréquence = horloge / (4 × div × (période + 1))
             choix = None
             for div, mot in ((1, ""), (4, "pwmdiv4, "), (16, "pwmdiv16, "), (64, "pwmdiv64, ")):
-                periode = round(1_000_000 / (div * freq)) - 1 if freq > 0 else 0
+                periode = round(base / (div * freq)) - 1 if freq > 0 else 0
                 if 0 < periode <= 255:
                     choix = (mot, periode, div)
                     break
             if not choix:
-                raise ErreurPicaxe(f"fréquence PWM {freq} Hz impossible à 4 MHz (de 61 Hz à 250 kHz environ)", e.ligne)
+                raise ErreurPicaxe(f"fréquence PWM {freq} Hz impossible à {mhz} MHz "
+                                   f"(de {base // (64 * 256) + 1} Hz à {base // 2 // 1000} kHz environ)", e.ligne)
             mot, periode, div = choix
-            self.pwm_periodes[self._broche_brute(a[0])] = periode
-            reelle = 1_000_000 / (div * (periode + 1))
+            brute = self._broche_brute(a[0])
+            jumelles = self.puce.get("pwm_meme_minuterie", [])
+            if brute in jumelles:
+                for autre in jumelles:
+                    if autre != brute and autre in self.pwm_periodes and \
+                            self.pwm_periodes[autre] != periode:
+                        raise ErreurPicaxe(f"{brute} et {autre} partagent la même minuterie "
+                                           f"sur la {self.cible.nom} : donnez-leur la même fréquence", e.ligne)
+            meme_groupe = brute in jumelles and all(x in jumelles for x in self.pwm_divs)
+            if "horloge_mhz" in self.puce and (div > 1 or any(
+                    d > 1 for d in self.pwm_divs.values())) and self.pwm_divs and \
+                    brute not in self.pwm_divs and not meme_groupe:
+                self.r.ajouter_avertissement(
+                    f"ligne {e.ligne} : sur la {self.cible.nom}, chaque nouveau pwmout remet les autres "
+                    "sorties PWM en « pwmdiv1 » (manuel 2, pwmout) : préférez des fréquences "
+                    f"d'au moins {base // 256 + 1} Hz quand plusieurs sorties PWM servent")
+            self.pwm_divs[brute] = div
+            self.pwm_periodes[brute] = periode
+            reelle = base / (div * (periode + 1))
             if abs(reelle - freq) / freq > 0.02:
                 self.r.ajouter_avertissement(f"ligne {e.ligne} : PWM réglé à {reelle:.0f} Hz (au plus près de {freq} Hz)")
             self._emettre(f"pwmout {mot}{b}, {periode}, 0")
@@ -790,8 +886,9 @@ class BackendPICAXE(BackendBase):
                 return ""
             x = self._valeur(a[1])
             t = self._temp_pour(x)
-            # rapport = pourcentage × 4 × (période + 1) / 100, sans dépasser 65535
-            self._emettre(f"let {t} = {x} * {periode + 1} / 25")
+            # rapport = pourcentage × 4 × (période + 1) / 100, sans dépasser 65535 ;
+            # « max 100 » plafonne à 100 % (au-delà le manuel annonce un signal erratique)
+            self._emettre(f"let {t} = {x} max 100 * {periode + 1} / 25")
             self._emettre(f"pwmduty {b}, {t}")
             self._liberer(t)
             self._liberer(x)

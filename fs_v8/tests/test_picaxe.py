@@ -40,7 +40,7 @@ def lancer(source, puce="PICAXE-14M2", duree=2000, **reglages):
 
 class TestCatalogue(unittest.TestCase):
     def test_quatre_puces(self):
-        for nom in ("PICAXE-08M2", "PICAXE-14M2", "PICAXE-18M2", "PICAXE-20M2"):
+        for nom in ("PICAXE-08M2", "PICAXE-14M2", "PICAXE-18M2", "PICAXE-20M2", "PICAXE-28X2"):
             c = obtenir_cible(nom)
             self.assertIsNotNone(c, nom)
             self.assertEqual(c.famille.value, "picaxe")
@@ -293,7 +293,7 @@ class TestAssistantNouveauProjet(unittest.TestCase):
         from ..backends.simulateur_picaxe import SimulateurPICAXE
         self.assertIn("PICAXE", [f[0] for f in FAMILLES_UI])
         puces = cibles_de_famille("PICAXE")
-        self.assertEqual(len(puces), 4)
+        self.assertEqual(len(puces), 5)          # 08M2, 14M2, 18M2, 20M2, 28X2
         for c in puces:
             modeles = [m for m in MODELES if m.compatible(c)]
             self.assertGreaterEqual(len(modeles), 5, c.nom)
@@ -304,6 +304,152 @@ class TestAssistantNouveauProjet(unittest.TestCase):
                     res = obtenir_backend(c).compiler(prog)
                     self.assertTrue(res.succes, res.erreurs)
                     SimulateurPICAXE(res.code_source).executer(1000)
+
+
+class TestVerification113(unittest.TestCase):
+    """Corrections de la 11.3, trouvées en passant le BASIC produit au
+    compilateur officiel et en relisant les manuels PICAXE."""
+
+    def test_nombre_a_gauche_d_une_comparaison(self):
+        # le BASIC refuse « if 5 > x » : FS retourne la comparaison
+        sim, r = lancer("LIMITE = 5\nx = 3\nfonction au_demarrage()\n"
+                        "    si 5 > x alors\n        afficher(1)\n    fin\n"
+                        "    si LIMITE == 5 alors\n        afficher(2)\n    fin\n"
+                        "    afficher(3 < 4)\nfin\n")
+        self.assertEqual(sim.terminal.split(), ["1", "2", "1"])
+        self.assertNotIn("if 5 ", r.code_source)
+        self.assertNotIn("if LIMITE ", r.code_source)
+
+    def test_noms_a_b_c_d(self):
+        # « symbol a = … » est refusé (noms de ports) : renommés
+        sim, r = lancer("a = 6\nb = 7\nc = 2\nd = 1\nfonction au_demarrage()\n"
+                        "    afficher(a * b - c + d)\nfin\n")
+        self.assertEqual(sim.terminal.strip(), "41")
+        self.assertNotRegex(r.code_source, r"symbol [abcd] =")
+
+    def test_regler_pwm_plafonne_a_100(self):
+        src = ("x = 250\nfonction au_demarrage()\n    configurer_pwm(\"C.2\", 1000)\n"
+               "    regler_pwm(\"C.2\", x)\nfin\n")
+        sim, r = lancer(src)
+        periode, rapport = sim.pwm["C.2"]
+        self.assertLessEqual(rapport, 4 * (periode + 1))
+        self.assertIn("max 100", r.code_source)
+
+    def test_hasard_brasse_dans_la_boucle(self):
+        src = ("fonction au_toujours()\n    afficher(aleatoire(1, 6))\n"
+               "    attendre(100)\nfin\n")
+        r = compiler(src)
+        lignes = [l.strip() for l in r.code_source.splitlines()]
+        self.assertEqual(lignes[lignes.index("main:") + 1].split()[0], "random")
+
+    def test_noeud_echelle_sans_debordement(self):
+        from ..vue_noeuds import generer_fs
+        g = {"noeuds": [
+            {"id": 1, "type": "entree_analogique", "x": 0, "y": 0,
+             "params": {"broche": "B.2"}},
+            {"id": 2, "type": "echelle", "x": 0, "y": 0,
+             "params": {"de_min": "0", "de_max": "1023", "vers_min": "0",
+                        "vers_max": "100"}},
+            {"id": 3, "type": "afficher", "x": 0, "y": 0,
+             "params": {"texte": ""}}],
+            "fils": [{"de": 1, "port_de": "valeur", "vers": 2, "port_vers": "e"},
+                     {"de": 2, "port_de": "s", "vers": 3, "port_vers": "e"}]}
+        code = generer_fs(g, "PICAXE-14M2")
+        for brut, attendu in ((0, 0), (512, 50), (1023, 100)):
+            sim, _ = lancer(code, duree=60, adc={"B.2": brut})
+            v = int(sim.terminal.split()[-1])
+            self.assertLessEqual(abs(v - attendu), 1, (brut, v))
+
+    def test_noeud_echelle_sur_pic_8_bits(self):
+        # sur PIC (nombres de 0 à 255), « x × 100 / 255 » débordait
+        from ..vue_noeuds import generer_fs
+        from .test_pic16 import SimIntegre
+        for v, attendu in ((0, 0), (128, 50), (255, 100)):
+            g = {"noeuds": [
+                {"id": 1, "type": "valeur", "x": 0, "y": 0,
+                 "params": {"valeur": str(v)}},
+                {"id": 2, "type": "echelle", "x": 0, "y": 0,
+                 "params": {"de_min": "0", "de_max": "255", "vers_min": "0",
+                            "vers_max": "100"}},
+                {"id": 3, "type": "afficher", "x": 0, "y": 0,
+                 "params": {"texte": ""}}],
+                "fils": [{"de": 1, "port_de": "s", "vers": 2, "port_vers": "e"},
+                         {"de": 2, "port_de": "s", "vers": 3, "port_vers": "e"}]}
+            s = SimIntegre(generer_fs(g, "PIC16F877A"))
+            s.cpu.executer(300000)
+            self.assertLessEqual(abs(int(bytes(s.serie).split()[0]) - attendu), 2, v)
+
+    def test_variateur_pot_atteint_100_en_fin_de_course(self):
+        src = lire(os.path.join(EXEMPLES, "picaxe_variateur_pot_14m2.fsp"))
+        for brut, pct in ((1023, 100), (256, 25)):
+            sim, _ = lancer(src, duree=100, adc={"B.2": brut})
+            periode, rapport = sim.pwm["C.2"]
+            self.assertAlmostEqual(rapport / (4 * (periode + 1)) * 100, pct,
+                                   delta=1.5)
+
+
+class Test28X2(unittest.TestCase):
+    def test_canal_adc_et_adcsetup(self):
+        src = ("fonction au_toujours()\n    afficher(lire_adc(\"A.0\"), \" \", "
+               "lire_adc(\"C.7\"))\n    attendre(100)\nfin\n")
+        sim, r = lancer(src, "PICAXE-28X2", duree=150,
+                        adc={"A.0": 300, "C.7": 700})
+        self.assertIn("readadc10 0,", r.code_source)       # canal, pas A.0
+        self.assertIn("readadc10 19,", r.code_source)
+        self.assertIn("let adcsetup = %0000000000000001", r.code_source)
+        self.assertIn("let adcsetup2 = %0000000000001000", r.code_source)
+        self.assertEqual(sim.terminal.split()[:2], ["300", "700"])
+
+    def test_pwm_a_8_mhz(self):
+        r = compiler("fonction au_demarrage()\n    configurer_pwm(\"C.2\", 1000)\nfin\n",
+                     "PICAXE-28X2")
+        # 8 MHz : 8 000 000 / (4 × 16 × 125) = 1000 Hz
+        self.assertIn("pwmout pwmdiv16, C.2, 124, 0", r.code_source)
+
+    def test_c1_c2_meme_frequence(self):
+        r = compiler("fonction au_demarrage()\n    configurer_pwm(\"C.1\", 1000)\n"
+                     "    configurer_pwm(\"C.2\", 2000)\nfin\n", "PICAXE-28X2")
+        self.assertFalse(r.succes)
+        self.assertIn("même minuterie", r.erreurs[0])
+
+    def test_broches_et_variables(self):
+        r = compiler("fonction au_demarrage()\n    allumer_pin(\"A.4\")\nfin\n",
+                     "PICAXE-28X2")
+        self.assertFalse(r.succes)          # A.4 = sortie du câble
+        noms = "\n".join(f"v{i} = {i}" for i in range(20))
+        corps = "".join(f"    v{i} = v{i} + 1\n" for i in range(20))
+        r = compiler(noms + "\nfonction au_demarrage()\n" + corps + "fin\n",
+                     "PICAXE-28X2")
+        self.assertTrue(r.succes, r.erreurs)    # 24 variables sur 28X2
+
+    def test_exemple_28x2(self):
+        src = lire(os.path.join(EXEMPLES, "picaxe_variateur_28x2.fsp"))
+        sim, _ = lancer(src, "PICAXE-28X2", duree=200,
+                        adc={"A.0": 1023}, entrees={"C.0": 1})
+        self.assertEqual(sim.sorties.get("B.0"), 1)
+        periode, rapport = sim.pwm["C.2"]
+        self.assertEqual(rapport, 4 * (periode + 1))
+
+
+DOSSIER_COMPILATEURS = os.environ.get("FS_COMPILATEURS_PICAXE", "")
+
+
+@unittest.skipUnless(DOSSIER_COMPILATEURS, "compilateurs PICAXE officiels absents "
+                     "(variable FS_COMPILATEURS_PICAXE)")
+class TestCompilateurOfficiel(unittest.TestCase):
+    """Tous les exemples PICAXE passent le compilateur officiel (non fourni)."""
+
+    def test_exemples(self):
+        from ..backends import compilateur_picaxe as cp
+        for f in sorted(glob.glob(os.path.join(EXEMPLES, "picaxe_*.fsp"))):
+            src = lire(f)
+            r = compiler(src)
+            puce = re.search(r"#cible\s+(\S+)", src).group(1)
+            exe = cp.chercher(puce, DOSSIER_COMPILATEURS)
+            self.assertIsNotNone(exe, puce)
+            rap = cp.verifier(exe, r.code_source)
+            with self.subTest(exemple=os.path.basename(f)):
+                self.assertTrue(rap.ok, rap.message)
 
 
 if __name__ == "__main__":

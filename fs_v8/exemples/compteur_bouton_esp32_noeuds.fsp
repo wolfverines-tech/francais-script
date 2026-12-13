@@ -72,7 +72,7 @@ fonction au_toujours()
     si n10_x > 4095 alors
         n10_x = 4095
     fin
-    n10_s = 0 + (n10_x - 0) * 100 / (4095)
+    n10_s = 0 + (n10_x - 0) * 100 / 4095
     # Compteur (nœud 4)
     si n3_s != 0 et n4_p == 0 alors
         n4_valeur = n4_valeur + 1

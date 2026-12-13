@@ -459,7 +459,7 @@ class IDEFrancaisScript:
 
         tk.Label(barre, text="Français'Script", bg=Couleurs.BG_PANEL, fg=Couleurs.TEXT_MAIN,
                  font=("Segoe UI", 13, "bold")).pack(side="left", padx=(14, 2))
-        tk.Label(barre, text="v11.2.1", bg=Couleurs.BG_PANEL, fg=Couleurs.ACCENT,
+        tk.Label(barre, text="v11.3", bg=Couleurs.BG_PANEL, fg=Couleurs.ACCENT,
                  font=("Segoe UI", 10, "bold")).pack(side="left", padx=(0, 14))
 
         def separateur():
@@ -2046,8 +2046,117 @@ fin
                   command=enregistrer, **style).pack(side="left", padx=8)
         tk.Button(barre, text="Fermer", bg=Couleurs.BG_PANEL_2,
                   command=fen.destroy, **style).pack(side="right")
+        self._zone_compilateur_picaxe(fen, cible, code, style)
         self._log(f"→ Programme BASIC prêt ({cible.nom}) — "
                   "copie-le ou enregistre-le pour le transférer", "info")
+
+    def _zone_compilateur_picaxe(self, fen, cible, code, style):
+        """Vérifier et envoyer avec le compilateur PICAXE officiel déjà
+        installé sur l'ordinateur (jamais fourni avec Français'Script)."""
+        import threading
+        from .backends import compilateur_picaxe as cp
+        from .preferences import charger_preferences, sauver_preferences
+
+        cadre = tk.Frame(fen, bg=Couleurs.BG_PANEL)
+        cadre.pack(fill="x", padx=16, pady=(0, 12))
+        etat = tk.Label(cadre, bg=Couleurs.BG_PANEL, fg=Couleurs.TEXT_DIM,
+                        font=("Segoe UI", 9), justify="left", anchor="w",
+                        wraplength=px(700))
+        etat.pack(fill="x", padx=10, pady=(8, 4))
+        ligne = tk.Frame(cadre, bg=Couleurs.BG_PANEL)
+        ligne.pack(fill="x", padx=10, pady=(0, 8))
+        prefs = charger_preferences()
+        reglages = prefs.setdefault("picaxe", {})
+        exe = {"chemin": cp.chercher(cible.nom, reglages.get("dossier", ""))}
+
+        def afficher_etat():
+            if exe["chemin"]:
+                etat.config(text=f"Compilateur officiel trouvé : {exe['chemin']}\n"
+                                 "Tu peux vérifier le programme, puis l'envoyer "
+                                 "directement dans la puce par le câble.",
+                            fg=Couleurs.TEXT_DIM)
+            else:
+                etat.config(text="Compilateur officiel non trouvé. S'il est "
+                                 "installé avec ton logiciel PICAXE, indique son "
+                                 "dossier (celui qui contient "
+                                 f"« {cp.NOMS[cible.nom]} ») pour vérifier et "
+                                 "envoyer d'ici.", fg=Couleurs.TEXT_MUTED)
+            for b in (b_verif, b_envoi):
+                b.config(state="normal" if exe["chemin"] else "disabled")
+
+        def choisir_dossier():
+            d = filedialog.askdirectory(parent=fen, title="Dossier des "
+                                        "compilateurs PICAXE")
+            if d:
+                reglages["dossier"] = d
+                sauver_preferences(prefs)
+                exe["chemin"] = cp.chercher(cible.nom, d)
+                afficher_etat()
+
+        def en_tache(fonction, titre):
+            for b in (b_verif, b_envoi):
+                b.config(state="disabled")
+            etat.config(text=titre, fg=Couleurs.TEXT_MAIN)
+
+            resultat = []
+
+            def travail():
+                resultat.append(fonction())
+
+            def attendre():
+                if not fen.winfo_exists():
+                    return
+                if resultat:
+                    fin(resultat[0])
+                else:
+                    fen.after(200, attendre)
+
+            def fin(r):
+                afficher_etat()
+                texte = ("✓ " if r.ok else "✗ ") + r.message
+                if r.ligne:
+                    texte += f" (ligne {r.ligne} du BASIC)"
+                etat.config(text=texte, fg=Couleurs.SUCCESS if r.ok
+                            else Couleurs.DANGER)
+                self._log(f"PICAXE : {texte}", "ok" if r.ok else "err")
+            threading.Thread(target=travail, daemon=True).start()
+            fen.after(200, attendre)
+
+        def verifier():
+            en_tache(lambda: cp.verifier(exe["chemin"], code),
+                     "Vérification par le compilateur officiel…")
+
+        def envoyer():
+            port = choix_port.get().strip()
+            reglages["port"] = port
+            sauver_preferences(prefs)
+            en_tache(lambda: cp.envoyer(exe["chemin"], code, port),
+                     f"Envoi dans la {cible.nom} par {port}… (si rien ne se "
+                     "passe, coupez puis remettez l'alimentation de la carte)")
+
+        def rafraichir_ports():
+            ports = cp.ports_series()
+            choix_port.config(values=ports)
+            if not choix_port.get() and ports:
+                choix_port.set(ports[0])
+
+        tk.Button(ligne, text="▤ Dossier…", bg=Couleurs.BG_PANEL_2,
+                  command=choisir_dossier, **style).pack(side="left")
+        b_verif = tk.Button(ligne, text="✓ Vérifier", bg=Couleurs.PRIMARY,
+                            command=verifier, **style)
+        b_verif.pack(side="left", padx=8)
+        tk.Label(ligne, text="Port du câble :", bg=Couleurs.BG_PANEL,
+                 fg=Couleurs.TEXT_DIM, font=("Segoe UI", 9)).pack(side="left")
+        choix_port = ttk.Combobox(ligne, width=14)
+        choix_port.set(reglages.get("port", ""))
+        choix_port.pack(side="left", padx=4)
+        tk.Button(ligne, text="Actualiser", bg=Couleurs.BG_PANEL_2,
+                  command=rafraichir_ports, **style).pack(side="left")
+        b_envoi = tk.Button(ligne, text="⬆ Envoyer dans la puce",
+                            bg=Couleurs.SUCCESS, command=envoyer, **style)
+        b_envoi.pack(side="left", padx=8)
+        rafraichir_ports()
+        afficher_etat()
 
     def _apercu_pic(self, cible):
         """F6 sur PIC16 : puce simulée, LED, boutons, terminal série."""

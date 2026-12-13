@@ -227,3 +227,48 @@ Le livre ne peut donc pas montrer un programme faux ni un résultat inventé. Ou
 - **Exemple station_meteo_lcd** : le commentaire de câblage indiquait SDA 21 / SCL 22. Le programme utilise en réalité **SDA 19 / SCL 18** ; commentaire corrigé.
 
 **Vérifications** : 1 nouveau test (texte + calcul, vrai/faux en français) ; le test du mode d'emploi vérifie aussi la présence du livre ; **373 tests OK**.
+
+## 12. Version 11.3 : le module PICAXE vérifié avec les outils officiels
+
+**Demande de Fabrice** : vérifier que le module PICAXE fonctionne bien. Fabrice a fourni :
+- les manuels 1, 2, 3 et 5 en français ;
+- les compilateurs officiels pour Linux et ses propres programmes de cartes.
+
+Il possède les puces 08M2, 14M2, 18M2, 20M2 et 28X2, les cartes d'essai et le câble.
+
+**Méthode** :
+- tout le BASIC produit par Français'Script passe dans le **compilateur officiel** de la puce (`-s`, vérification complète) ;
+- 4 programmes d'essai couvrent tout le langage (calculs, conditions, boucles, fonctions, EEPROM, hasard, PWM, ADC), compilés pour les 4 puces M2 ;
+- les règles des manuels sont comparées au code produit et au simulateur.
+
+**Défauts trouvés et corrigés** :
+
+| Défaut | Effet sur la vraie puce | Correction |
+|---|---|---|
+| Une constante nommée `POT` (ou tout autre mot du BASIC) | programme refusé par le compilateur | la liste officielle complète (806 mots) est maintenant évitée |
+| Variables `a`, `b`, `c`, `d` | refusées (noms de ports) | renommées automatiquement |
+| `si 5 > x`, `si LIMITE == 5`, `tant_que vrai` | refusés : le BASIC n'accepte pas un nombre à gauche | comparaison retournée (`x < 5`) ou passage par une variable |
+| `regler_pwm` avec une valeur > 100 % | signal « erratique » (manuel 2, pwmout) | plafonné à 100 % |
+| Exemple variateur au potentiomètre | 100 % atteint au quart de la course, puis débordement | `lire_adc(POT) * 10 / 102` (lire_adc donne 0 à 1023) |
+| Nœud « Mise à l'échelle » (0…1023 → 0…100) | débordement au-delà de 65 535 (et de 255 sur PIC) | calcul réorganisé, erreur d'arrondi d'une unité au plus |
+| `aleatoire` | même suite de tirages après chaque mise sous tension | la suite avance à chaque tour de boucle |
+| Vue Câblage | un `lire_adc` placé dans un autre appel n'était pas vu | détecté |
+
+**Nouvelle puce : PICAXE-28X2** :
+- ports A, B et C (20 broches), 24 variables, horloge 8 MHz, terminal 9600 bauds ;
+- `readadc10` reçoit le **numéro de canal** (A.0 → 0, C.7 → 19, …) et les entrées analogiques sont déclarées par `adcsetup` (manuel 2) ;
+- PWM sur B.0, B.5, C.1, C.2 ; réglages calculés pour 8 MHz. C.1 et C.2 partagent leur minuterie : une fréquence différente est refusée ;
+- brochage DIP-28 dans le montage (Reset avec 4,7 kΩ, broches du câble) ;
+- simulateur, modèles de départ et nouvel exemple `picaxe_variateur_28x2` (code + nœuds).
+
+**Vérifier et envoyer depuis l'atelier** :
+- la fenêtre « Préparer pour la puce » retrouve le compilateur officiel **déjà installé** avec le logiciel PICAXE (ou dans un dossier choisi) ;
+- **Vérifier** : relecture par le compilateur officiel ;
+- **Envoyer dans la puce** : transfert par le câble, sur le port choisi.
+
+Les compilateurs **ne sont pas fournis** avec Français'Script : leur licence interdit de les redistribuer.
+
+**Vérifications** :
+- les 22 exemples PICAXE (code + nœuds), les 25 modèles de départ et les programmes d'essai : **tous acceptés par le compilateur officiel** (40 programmes) ;
+- 13 nouveaux tests, dont un qui passe tous les exemples au compilateur officiel quand il est présent ;
+- **386 tests OK**.

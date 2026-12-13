@@ -28,7 +28,7 @@ fonction au_toujours()
     si n2_x > 4095 alors
         n2_x = 4095
     fin
-    n2_s = 0 + (n2_x - 0) * 100 / (4095)
+    n2_s = 0 + (n2_x - 0) * 100 / 4095
     # Sortie variable (PWM) (nœud 3)
     regler_pwm(BROCHE_3, n2_s)
     attendre(20)

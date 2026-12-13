@@ -92,11 +92,18 @@ class SimulateurPICAXEFenetre:
             m = re.match(r"input\s+(\S+)", l, re.I)
             if m:
                 ajout(entrees, self._nom(sim, m.group(1)))
-            for b in re.findall(r"pin([BC]\.\d)", l, re.I):
+            for b in re.findall(r"pin([ABC]\.\d)", l, re.I):
                 ajout(entrees, b.upper())
             m = re.match(r"readadc10\s+([^,]+),", l, re.I)
             if m:
-                ajout(adc, self._nom(sim, m.group(1)))
+                op = m.group(1).strip()
+                if op.isdigit():        # X2 : n° de canal ADC
+                    try:
+                        ajout(adc, sim._canal_vers_broche(int(op)))
+                    except Exception:
+                        pass
+                else:
+                    ajout(adc, self._nom(sim, op))
             m = re.match(r"pwm(?:out|duty)\s+(?:pwmdiv\d+\s*,\s*)?([^,]+),", l, re.I)
             if m:
                 ajout(pwm, self._nom(sim, m.group(1)))

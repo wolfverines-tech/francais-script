@@ -17,6 +17,7 @@ des fils, des entrées vers les sorties.
 """
 
 import json
+import functools
 import tkinter as tk
 from tkinter import ttk
 
@@ -335,8 +336,39 @@ def ordre_calcul(graphe):
     return ordre
 
 
+@functools.lru_cache(maxsize=256)
+def _rapport_entier(r, sp, maxi):
+    """Pour calculer x × sp / r (x de 0 à r) sans dépasser « maxi » sur les
+    puces à petits nombres. Renvoie (k, p, q) : on calcule x / k × p / q,
+    combinaison choisie pour l'erreur la plus faible sur toute la plage."""
+    if r * sp <= maxi:
+        return 1, sp, r
+    essais = sorted(set([0, r] + [r * i // 64 for i in range(65)]))
+    meilleur = None
+    for k in range(1, min(r, 64) + 1):
+        rk = r // k
+        if rk == 0:
+            break
+        for p in range(1, 256):
+            if rk * p > maxi:
+                break
+            q = max(1, round(rk * p / sp))
+            if meilleur and abs(p / q / k - sp / r) * r > meilleur[0] + 1:
+                continue
+            err = max(abs((x // k) * p // q - x * sp / r) for x in essais)
+            if meilleur is None or err < meilleur[0] - 1e-9:
+                meilleur = (err, k, p, q)
+        if meilleur and meilleur[0] < 0.6:
+            break
+    return meilleur[1:]
+
+
 def generer_fs(graphe, cible_nom: str) -> str:
     """Traduit le schéma en programme Français'Script."""
+    from .noyau.cible import obtenir_cible
+    _c = obtenir_cible(cible_nom)
+    bits = _c.capacites.entiers_bits if _c else 32
+    maxi = (1 << bits) - 1 if bits < 32 else 1 << 62
     noeuds = {n["id"]: n for n in graphe["noeuds"]}
     entree_de = {}                       # (vers, port) → expression
     for f in graphe["fils"]:
@@ -468,16 +500,21 @@ def generer_fs(graphe, cible_nom: str) -> str:
                        "    fin",
                        f"    si {x} > {haut} alors", f"        {x} = {haut}",
                        "    fin"]
-            if dd >= c:
-                boucle.append(f"    {o}s = {c} + ({x} - {a}) * {dd - c} / "
-                              f"({b - a})" if a < b else
-                              f"    {o}s = {c} + ({a} - {x}) * {dd - c} / "
-                              f"({a - b})")
+            r, sp = abs(b - a), abs(dd - c)
+            ecart = f"({x} - {a})" if a < b else f"({a} - {x})"
+            k_, p_, q_ = _rapport_entier(r, sp, maxi)
+            exact = (k_, p_, q_) == (1, sp, r)
+            calc = ecart + (f" / {k_}" if k_ > 1 else "") + \
+                (f" * {p_}" if p_ > 1 else "") + (f" / {q_}" if q_ > 1 else "")
+            signe = "+" if dd >= c else "-"
+            if exact:
+                boucle.append(f"    {o}s = {c} {signe} {calc}")
             else:
-                boucle.append(f"    {o}s = {c} - ({x} - {a}) * {c - dd} / "
-                              f"({b - a})" if a < b else
-                              f"    {o}s = {c} - ({a} - {x}) * {c - dd} / "
-                              f"({a - b})")
+                # l'approximation peut dépasser un peu : on borne l'écart
+                boucle += [f"    {o}s = {calc}",
+                           f"    si {o}s > {sp} alors", f"        {o}s = {sp}",
+                           "    fin",
+                           f"    {o}s = {c} {signe} {o}s"]
         elif t == "front":
             prec = var(f"n{i}_p")
             e = entree(n, "e")

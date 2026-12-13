@@ -25,13 +25,17 @@ fonction au_toujours()
     si n2_x < 0 alors
         n2_x = 0
     fin
-    si n2_x > 255 alors
-        n2_x = 255
+    si n2_x > 1023 alors
+        n2_x = 1023
     fin
-    n2_s = 0 + (n2_x - 0) * 100 / (255)
+    n2_s = (n2_x - 0) * 6 / 61
+    si n2_s > 100 alors
+        n2_s = 100
+    fin
+    n2_s = 0 + n2_s
     # Sortie variable (PWM) (nœud 3)
     regler_pwm(BROCHE_3, n2_s)
     attendre(20)
 fin
 
-# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"entree_analogique","x":40,"y":60,"params":{"broche":"B.2"}},{"id":2,"type":"echelle","x":270,"y":60,"params":{"de_min":"0","de_max":"255","vers_min":"0","vers_max":"100"}},{"id":3,"type":"sortie_pwm","x":500,"y":80,"params":{"broche":"C.2","frequence":"1000"}}],"fils":[{"de":1,"port_de":"valeur","vers":2,"port_vers":"e"},{"de":2,"port_de":"s","vers":3,"port_vers":"e"}]}
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"entree_analogique","x":40,"y":60,"params":{"broche":"B.2"}},{"id":2,"type":"echelle","x":270,"y":60,"params":{"de_min":"0","de_max":"1023","vers_min":"0","vers_max":"100"}},{"id":3,"type":"sortie_pwm","x":500,"y":80,"params":{"broche":"C.2","frequence":"1000"}}],"fils":[{"de":1,"port_de":"valeur","vers":2,"port_vers":"e"},{"de":2,"port_de":"s","vers":3,"port_vers":"e"}]}

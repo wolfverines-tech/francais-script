@@ -197,17 +197,17 @@ PICO = {"RP2040-Pico": "Raspberry Pi Pico", "RP2040-PicoW": "Pico W / WH",
         "RP2350-Pico2": "Raspberry Pi Pico 2", "RP2350-Pico2W": "Pico 2 W"}
 
 
-# PICAXE M2 : broches nommées « B.n » / « C.n ».
-# Numéro interne : B.n → n, C.n → 8 + n.
+# PICAXE : broches nommées « A.n », « B.n » / « C.n ».
+# Numéro interne : B.n → n, C.n → 8 + n, A.n → 16 + n (28X2).
 def picaxe_index(nom: str):
-    m = re.fullmatch(r"([BC])\.([0-7])", nom.strip().upper())
+    m = re.fullmatch(r"([ABC])\.([0-7])", nom.strip().upper())
     if not m:
         return None
-    return int(m.group(2)) + (8 if m.group(1) == "C" else 0)
+    return int(m.group(2)) + {"B": 0, "C": 8, "A": 16}[m.group(1)]
 
 
 def picaxe_nom(index: int) -> str:
-    return f"{'C' if index >= 8 else 'B'}.{index % 8}"
+    return f"{'BCA'[index // 8]}.{index % 8}"
 
 
 # Brochage vu de dessus, broche 1 en haut à gauche
@@ -222,6 +222,11 @@ _PICAXE_DIP = {
     "PICAXE-20M2": ["+V", "Entrée prog.", "C.7", "C.6", "C.5", "C.4", "C.3",
                     "C.2", "C.1", "C.0", "B.7", "B.6", "B.5", "B.4", "B.3",
                     "B.2", "B.1", "B.0", "Sortie prog.", "0V"],
+    "PICAXE-28X2": ["Reset", "A.0", "A.1", "A.2", "A.3", "Entrée prog.",
+                    "Sortie prog. (A.4)", "0V", "Résonateur", "Résonateur",
+                    "C.0", "C.1", "C.2", "C.3", "C.4", "C.5", "C.6", "C.7",
+                    "0V", "+V", "B.0", "B.1", "B.2", "B.3", "B.4", "B.5",
+                    "B.6", "B.7"],
 }
 
 
@@ -358,7 +363,7 @@ RE_APPEL = re.compile(
     r"\b(configurer_pin|allumer_pin|eteindre_pin|basculer_pin|"
     r"lire_pin|lire_adc|configurer_pwm|regler_pwm|demarrer_comptage|"
     r"quand_front)"
-    r"\s*\(\s*([A-Za-z_]\w*|\d+)\s*(?:,\s*(\w+))?")
+    r"\s*\(\s*([A-Za-z_]\w*|\d+)\s*(?=(?:,\s*(\w+))?)")   # lookahead : un appel imbriqué reste visible
 
 
 RE_AFFICHEUR = re.compile(
@@ -395,8 +400,8 @@ def analyser_cablage(code: str) -> SchemaCablage:
         # « B.3 » écrit en toutes lettres → constante interne B_3
         def remplacer(m):
             return f"{m.group(1).upper()}_{m.group(2)}"
-        code = re.sub(r"[\"']([BbCc])\.([0-7])[\"']", remplacer, code)
-        for i in range(16):
+        code = re.sub(r"[\"']([AaBbCc])\.([0-7])[\"']", remplacer, code)
+        for i in range(24):
             constantes[picaxe_nom(i).replace(".", "_")] = i
     for ligne in code.splitlines():
         if ligne[:1] in (" ", "\t"):
@@ -411,7 +416,7 @@ def analyser_cablage(code: str) -> SchemaCablage:
             elif v in constantes:
                 constantes[mc.group(1)] = constantes[v]
         elif est_picaxe:
-            mp = re.match(r"^\s*([A-Za-z_]\w*)\s*=\s*([BC]_[0-7])\s*(#.*)?$",
+            mp = re.match(r"^\s*([A-Za-z_]\w*)\s*=\s*([ABC]_[0-7])\s*(#.*)?$",
                           ligne)
             if mp:
                 constantes[mp.group(1)] = constantes[mp.group(2)]
@@ -427,7 +432,7 @@ def analyser_cablage(code: str) -> SchemaCablage:
                 if info not in sch.avertissements:
                     sch.avertissements.append(info)
                 continue
-            if est_picaxe and re.fullmatch(r"[BC]_[0-7]", arg):
+            if est_picaxe and re.fullmatch(r"[ABC]_[0-7]", arg):
                 idx, nom = constantes[arg], arg.replace("_", ".")
             elif arg.isdigit():
                 idx, nom = int(arg), f"pin {arg}"
@@ -647,6 +652,12 @@ def analyser_cablage(code: str) -> SchemaCablage:
             ("info", "PICAXE : alimentation 3 à 5 V. Le circuit de "
                      "programmation (prise jack, 22 kΩ et 10 kΩ) reste "
                      "câblé en permanence sur la broche d'entrée prog."))
+        if sch.cible == "PICAXE-28X2":
+            sch.avertissements.append(
+                ("info", "28X2 : la patte 1 (Reset) se relie au +V par une "
+                         "résistance de 4,7 kΩ (manuel 1). Le résonateur "
+                         "(pattes 9 et 10) est facultatif : 8 MHz interne. "
+                         "Terminal série à 9600 bauds."))
     if est_pico:
         for b in sch.broches:
             if b.index_io in (23, 24, 25, 29):

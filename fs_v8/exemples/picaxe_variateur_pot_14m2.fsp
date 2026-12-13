@@ -15,7 +15,8 @@ fonction au_demarrage()
 fin
 
 fonction au_toujours()
-    # lire_adc donne 0 à 255 → 0 à 100 %
-    regler_pwm(LED, lire_adc(POT) * 100 / 255)
+    # sur PICAXE, lire_adc donne 0 à 1023 → 0 à 100 %
+    # (1023 × 10 / 102 = 100 : le calcul reste sous 65 535)
+    regler_pwm(LED, lire_adc(POT) * 10 / 102)
     attendre(20)
 fin

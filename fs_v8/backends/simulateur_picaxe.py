@@ -25,7 +25,7 @@ class ErreurSimulation(Exception):
 class SimulateurPICAXE:
     def __init__(self, code: str, graine: int = 12345):
         self.code = code
-        self.variables = {f"w{i}": 0 for i in range(14)}
+        self.variables = {f"w{i}": 0 for i in range(28)}    # 28X2 : w0 à w27
         self.symboles: dict[str, str] = {}
         self.sorties: dict[str, int] = {}
         self.directions: dict[str, str] = {}
@@ -130,10 +130,19 @@ class SimulateurPICAXE:
             return int(r)
         if r in self.variables:
             return self.variables[r]
-        m = re.fullmatch(r"pin([BC]\.\d)", r, re.I)
+        m = re.fullmatch(r"pin([ABC]\.\d)", r, re.I)
         if m:
             return 1 if self.entrees.get(m.group(1).upper(), 0) else 0
         raise ErreurSimulation(f"valeur inconnue : {op}")
+
+    def _canal_vers_broche(self, canal: int) -> str:
+        from .backend_picaxe import PUCES_PICAXE
+        for p in PUCES_PICAXE.values():
+            if p["directive"].upper() == (self.puce or "") and "canaux_adc" in p:
+                for broche, c in p["canaux_adc"].items():
+                    if c == canal:
+                        return broche
+        raise ErreurSimulation(f"canal ADC{canal} inconnu sur cette puce")
 
     def _ecrire(self, op: str, v: int):
         r = self._resoudre(op.strip())
@@ -143,7 +152,7 @@ class SimulateurPICAXE:
 
     def _broche(self, op: str) -> str:
         r = self._resoudre(op.strip()).upper()
-        if not re.fullmatch(r"[BC]\.\d", r):
+        if not re.fullmatch(r"[ABC]\.\d", r):
             raise ErreurSimulation(f"broche inconnue : {op}")
         return r
 
@@ -203,7 +212,10 @@ class SimulateurPICAXE:
             pc_suivant = pc + 1
             if mot == "let":
                 cible, expr = reste.split("=", 1)
-                self._ecrire(cible, self._calcul(expr))
+                if cible.strip().lower() in ("adcsetup", "adcsetup2"):
+                    pass            # X2 : déclaration des entrées analogiques
+                else:
+                    self._ecrire(cible, self._calcul(expr))
             elif mot in ("high", "low", "toggle"):
                 b = self._broche(reste)
                 self._sortie(b, 1 if mot == "high" else 0 if mot == "low" else 1 - self.sorties.get(b, 0))
@@ -225,7 +237,11 @@ class SimulateurPICAXE:
                 self.temps_ms += 1
             elif mot == "readadc10":
                 b, var = [x.strip() for x in reste.split(",")]
-                self._ecrire(var, self.adc.get(self._broche(b), 0))
+                if re.fullmatch(r"\d+", b):       # X2 : n° de canal ADC
+                    b = self._canal_vers_broche(int(b))
+                else:
+                    b = self._broche(b)
+                self._ecrire(var, self.adc.get(b, 0))
             elif mot == "random":
                 self.graine = (self.graine * 1103515245 + 12345) & 0x7FFFFFFF
                 self._ecrire(reste, (self.graine >> 8) & 0xFFFF)

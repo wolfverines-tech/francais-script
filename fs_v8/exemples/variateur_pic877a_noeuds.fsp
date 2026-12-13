@@ -42,7 +42,11 @@ fonction au_toujours()
     si n2_x > 255 alors
         n2_x = 255
     fin
-    n2_s = 0 + (n2_x - 0) * 100 / (255)
+    n2_s = (n2_x - 0) / 5 * 2
+    si n2_s > 100 alors
+        n2_s = 100
+    fin
+    n2_s = 0 + n2_s
     # Télérupteur (nœud 5)
     si n4_etat != 0 et n5_p == 0 alors
         n5_s = 1 - n5_s

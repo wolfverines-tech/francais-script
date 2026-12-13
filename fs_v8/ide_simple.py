@@ -32,7 +32,7 @@ from .ide_graphique import (IDEFrancaisScript, Couleurs, InfoBulle,
 from .noyau.cible import obtenir_cible, Famille
 from .pas_a_pas import instrumenter, lire_message
 
-VERSION = "11.2.1"
+VERSION = "11.3"
 
 THEMES = {
     "clair": dict(
@@ -1278,7 +1278,12 @@ class IDESimple(IDEFrancaisScript):
             "• 11.2.1 : livre d'apprentissage (menu Aide) ; sur PC, vrai et "
             "faux s'affichent en français, une réponse à demander() qui est "
             "un nombre devient un nombre ; sur ESP32, Pico et micro:bit, "
-            "une entrée a son tirage interne (bouton vers la masse).",
+            "une entrée a son tirage interne (bouton vers la masse).\n"
+            "• 11.3 : PICAXE vérifiés avec le compilateur officiel et les "
+            "manuels ; nouvelle puce PICAXE-28X2 ; « Préparer pour la puce » "
+            "peut vérifier et envoyer le programme avec ton compilateur "
+            "PICAXE installé ; nœud « Mise à l'échelle » sans débordement "
+            "sur PIC et PICAXE.",
             parent=self.racine)
 
     def _a_propos(self):

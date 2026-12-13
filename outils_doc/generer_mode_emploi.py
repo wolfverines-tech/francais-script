@@ -21,7 +21,7 @@ from PIL import Image as PILImage
 
 from fs_v8.noyau.cible import obtenir_cible
 
-VERSION = "11.2.1"
+VERSION = "11.3"
 IMG = "/tmp/manuel/img/"
 SORTIE = "/tmp/manuel/Francais_Script_mode_emploi.pdf"
 
@@ -218,7 +218,7 @@ FONCTIONS = {
     "eteindre_pin": ("eteindre_pin(broche)", "Met la broche à 0."),
     "basculer_pin": ("basculer_pin(broche)", "Inverse l'état de la broche."),
     "lire_pin": ("lire_pin(broche)", "Lit une entrée : 1 (haut) ou 0 (bas ; bouton appuyé vers la masse)."),
-    "lire_adc": ("lire_adc(broche ou canal)", "Mesure une tension. ESP32/Pico : 0 à 4095 (Pico : GP26, 27, 28). PIC : canal AN0…AN7, résultat 0 à 255."),
+    "lire_adc": ("lire_adc(broche ou canal)", "Mesure une tension. ESP32/Pico : 0 à 4095 (Pico : GP26, 27, 28). PIC : canal AN0…AN7, résultat 0 à 255. PICAXE : broche \"B.2\"…, résultat 0 à 1023."),
     "configurer_pwm": ("configurer_pwm(broche, fréquence)", "Prépare une sortie PWM (PIC : broche CCP1, fréquence la plus proche possible, annoncée à la compilation)."),
     "regler_pwm": ("regler_pwm(broche, pourcentage)", "Rapport cyclique de 0 à 100 % (luminosité d'une LED, vitesse d'un moteur)."),
     "quand_front": ("quand_front(broche, fonction)", "Appelle la fonction à chaque appui (front descendant), avec anti-rebond de 50 ms."),
@@ -442,7 +442,7 @@ puces("<b>le PC</b> : programmes qui écrivent dans la console, posent des "
       "MicroPython ; le <b>micro:bit</b> v1 et v2 ;",
       "<b>les PIC</b> 16F84A, 16F628A, 16F648A, 16F877A, 12F629, 12F675, "
       "12F683, compilés en assembleur puis en fichier .hex ;",
-      "<b>les PICAXE</b> 08M2, 14M2, 18M2 et 20M2 : le programme est traduit "
+      "<b>les PICAXE</b> 08M2, 14M2, 18M2, 20M2 et 28X2 : le programme est traduit "
       "en BASIC PICAXE, prêt à transférer dans la puce ;",
       "<b>les cartes Linux</b> à connecteur 40 broches : Raspberry Pi 400, "
       "5, 4, 3, Zero 2 W et Orange Pi One. Le programme est en Python et "
@@ -462,7 +462,7 @@ puces("<b>Pas à pas</b> : le programme s'arrête à chaque ligne, la ligne "
       "ont été retirés. Les fenêtres PC et l'écran tactile se programment "
       "toujours, en écrivant le code.")
 h2("Installation")
-puces("Télécharge <b>FrancaisScript_11.2.1_portable.exe</b> et pose-le où tu "
+puces("Télécharge <b>FrancaisScript_11.3_portable.exe</b> et pose-le où tu "
       "veux (bureau, clé USB) : c'est un seul fichier, sans installation. "
       "La version « dossier » (zip) démarre plus vite.",
       "Au premier lancement, Windows peut afficher « Windows a protégé votre "
@@ -734,8 +734,13 @@ puces("Nombres <b>entiers de 0 à 255</b> ; les calculs se font modulo 256 "
       "ni attente, ni multiplication, ni envoi série.")
 h2("Particularités des PICAXE")
 puces("Nombres <b>entiers de 0 à 65 535</b>, et <b>10 variables</b> au "
-      "plus (paramètres de fonctions compris). Pas de nombres à virgule ni "
-      "négatifs : la vérification le signale en français.",
+      "plus (24 sur la 28X2), paramètres de fonctions compris. Pas de "
+      "nombres à virgule ni négatifs : la vérification le signale en "
+      "français.",
+      "<font face='DVM'>lire_adc</font> donne <b>0 à 1023</b>. Pour un "
+      "pourcentage, <font face='DVM'>lire_adc(POT) * 10 / 102</font> reste "
+      "sous 65 535 (alors que <font face='DVM'>* 100</font> déborderait). "
+      "<font face='DVM'>regler_pwm</font> plafonne de lui-même à 100 %.",
       "Les calculs suivent les <b>règles habituelles</b> (multiplication "
       "avant addition, parenthèses) : Français'Script les découpe pour "
       "toi, car le BASIC des PICAXE calcule strictement de gauche à droite.",
@@ -746,8 +751,15 @@ puces("Nombres <b>entiers de 0 à 65 535</b>, et <b>10 variables</b> au "
       "Les boutons se câblent avec une résistance de 10 kΩ vers 0V : "
       "<font face='DVM'>lire_pin</font> donne 1 quand on appuie.",
       "<font face='DVM'>afficher</font> envoie le texte sur le câble de "
-      "programmation (terminal série à 4800 bauds). Accents retirés "
-      "automatiquement.",
+      "programmation (terminal série à 4800 bauds, 9600 sur la 28X2). "
+      "Accents retirés automatiquement.",
+      "<font face='DVM'>aleatoire</font> : la puce redonne la même suite "
+      "après chaque mise sous tension ; Français'Script la fait avancer à "
+      "chaque tour de boucle, ce qui rend le tirage imprévisible dès qu'on "
+      "attend un appui.",
+      "<b>28X2</b> : ports A, B et C, 16 entrées analogiques, horloge de "
+      "8 MHz. La patte 1 (Reset) se relie au +V par 4,7 kΩ. C.1 et C.2 "
+      "partagent leur minuterie PWM : même fréquence pour les deux.",
       "Pas de récursion (une fonction ne peut pas s'appeler elle-même).")
 code("""#cible PICAXE-18M2
 
@@ -1075,6 +1087,7 @@ tableau(["Exemple", "Carte", "Ce qu'il fait"],
          ["picaxe_variateur_pot_14m2", "PICAXE 14M2", "Variateur au potentiomètre."],
          ["picaxe_chenillard_18m2", "PICAXE 18M2", "Chenillard 4 LED (Séquenceur)."],
          ["picaxe_feu_tricolore_18m2", "PICAXE 18M2", "Feu tricolore (Séquenceur)."],
+         ["picaxe_variateur_28x2", "PICAXE 28X2", "Variateur + bouton marche / arrêt."],
          ["linux_clignotant_raspberry", "Raspberry Pi", "LED clignotante."],
          ["linux_variateur_raspberry", "Raspberry Pi", "LED qui respire (Rampe)."],
          ["linux_minuterie_escalier_raspberry", "Raspberry Pi", "Minuterie d'escalier 30 s."],
@@ -1216,7 +1229,14 @@ puces("Le bouton vert devient <b>Préparer pour la puce</b>. Il ouvre une "
       "lance le transfert. La ligne <font face='DVM'>#picaxe 18m2</font> "
       "en tête choisit la bonne puce.",
       "Le circuit de programmation (jack, résistances 22 kΩ et 10 kΩ) reste "
-      "câblé en permanence sur la broche d'entrée de programmation.")
+      "câblé en permanence sur la broche d'entrée de programmation.",
+      "<b>Avec le compilateur officiel</b> (installé avec ton logiciel "
+      "PICAXE, il n'est pas fourni avec Français'Script) : le bas de la "
+      "fenêtre le trouve tout seul dans son dossier habituel, sinon "
+      "<b>Dossier…</b> permet de l'indiquer. <b>Vérifier</b> fait relire le "
+      "programme par le compilateur officiel ; choisis le <b>Port du "
+      "câble</b> puis <b>Envoyer dans la puce</b> pour le transférer sans "
+      "quitter l'atelier.")
 h2("PIC avec le PICkit 3")
 puces("Il faut <b>MPLAB X v6.20</b> avec l'IPE (page d'archives de "
       "Microchip). Les versions 6.25 et suivantes ne gèrent plus le "
@@ -1345,8 +1365,14 @@ tableau(["Symptôme", "Cause probable", "Que faire"],
          ["« Virus détecté » au téléchargement", "faux positif des "
           "programmes Python empaquetés", "Vérifier l'empreinte SHA-256 "
           "(guide), puis Autoriser dans Sécurité Windows."],
+         ["PICAXE : « compilateur officiel non trouvé »", "logiciel PICAXE "
+          "installé ailleurs", "Préparer pour la puce › Dossier… : choisir "
+          "le dossier qui contient picaxe14m2 (ou la puce voulue)."],
+         ["PICAXE : « puce introuvable » à l'envoi", "câble, port ou "
+          "alimentation", "Vérifier le port, couper puis remettre "
+          "l'alimentation pendant l'envoi."],
          ["PICAXE : « trop de variables »", "plus de 10 variables "
-          "(paramètres compris)", "Regrouper les calculs, réutiliser une "
+          "(24 sur la 28X2, paramètres compris)", "Regrouper les calculs, réutiliser une "
           "variable."],
          ["Carte Linux : « la carte refuse la connexion »", "PC pas encore "
           "associé", "Envoyer à la carte › ① Associer ce PC à la carte."],
@@ -1356,7 +1382,7 @@ tableau(["Symptôme", "Cause probable", "Que faire"],
           "éteinte ou autre réseau", "Vérifier l'adresse (box internet, "
           "commande hostname -I sur la carte)."],
          ["PICAXE : valeur bizarre", "calcul au-delà de 65 535",
-          "Diviser avant de multiplier (ex. valeur * 49 / 500)."],
+          "Diviser avant de multiplier (ex. lire_adc(POT) * 10 / 102)."],
          ["Doute général", "", "FrancaisScript.exe --diagnostic"]],
         [4.3 * cm, 5 * cm, 7.7 * cm])
 
@@ -1385,8 +1411,9 @@ puces("PIC : nombres de 0 à 255 ; I2C et SPI logiciels (un octet à la fois) ; 
       "Pas à pas : programmes PC seulement.",
       "Nœuds : le programme produit est réécrit à chaque changement ; "
       "garde tes retouches à la main dans un autre fichier.",
-      "PICAXE : 10 variables, entiers de 0 à 65 535 ; le transfert dans la "
-      "puce se fait avec le logiciel de programmation PICAXE.")
+      "PICAXE : 10 variables (24 sur la 28X2), entiers de 0 à 65 535 ; "
+      "vérifier et envoyer d'ici demande le compilateur officiel installé "
+      "avec le logiciel PICAXE (il n'est pas fourni).")
 
 doc = Doc(SORTIE)
 doc.multiBuild(H)

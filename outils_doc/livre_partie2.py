@@ -940,7 +940,15 @@ puces("Entiers de <b>0 à 65 535</b> ; pas de virgule ni de négatifs.",
       "Les broches s'écrivent <b>entre guillemets</b> : " + m('"B.1"') +
       ", " + m('"C.3"') + ".",
       "Les boutons se câblent vers le +5 V, avec 10 kohms vers la masse : "
-      "<b>appuyé = 1</b>.")
+      "<b>appuyé = 1</b>.",
+      m("lire_adc") + " donne <b>0 à 1023</b>. Attention au calcul du "
+      "pourcentage : " + m("lire_adc(POT) * 100") + " atteint 102 300, bien "
+      "au-delà de 65 535 ! On écrit " + m("lire_adc(POT) * 10 / 102") +
+      " : au plus 10 230 en chemin, et 100 au bout de la course.",
+      "Sur la <b>28X2</b> : trois ports (A, B, C), 24 variables, une "
+      "horloge de 8 MHz et un terminal série à 9600 bauds. Français'Script "
+      "s'occupe des différences (numéros de canaux analogiques, réglages "
+      "PWM).")
 h2("Tutoriel : le feu tricolore (PICAXE-18M2)")
 p("Rouge sur B.0, orange sur B.1, vert sur B.2, chacun avec sa "
   "résistance de 330 ohms. Le feu passe par trois <b>étapes</b> : on les "

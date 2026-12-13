@@ -29,7 +29,7 @@ fonction au_toujours()
     si n2_x > 4095 alors
         n2_x = 4095
     fin
-    n2_s = 0 + (n2_x - 0) * 180 / (4095)
+    n2_s = 0 + (n2_x - 0) * 180 / 4095
     # Servomoteur (nœud 3)
     regler_pwm(BROCHE_3, 2.5 + n2_s * 10 / 180)
     attendre(20)

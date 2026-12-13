@@ -837,17 +837,18 @@ _enregistrer(Cible(
 # PICAXE — puces M2 programmées en BASIC (Français'Script 10)
 # ─────────────────────────────────────────────────────────────────────
 
-for _nom, _broches, _desc in (
-        ("PICAXE-08M2", 5, "8 broches — la plus petite, idéale pour débuter"),
-        ("PICAXE-14M2", 11, "14 broches — ports B et C, 7 entrées analogiques"),
-        ("PICAXE-18M2", 16, "18 broches — la plus courante des cartes d'expérimentation"),
-        ("PICAXE-20M2", 18, "20 broches — le plus de broches de la gamme M2")):
+for _nom, _broches, _desc, _flash, _ram, _hz in (
+        ("PICAXE-08M2", 5, "8 broches — la plus petite, idéale pour débuter", 2048, 28, 4_000_000),
+        ("PICAXE-14M2", 11, "14 broches — ports B et C, 7 entrées analogiques", 2048, 28, 4_000_000),
+        ("PICAXE-18M2", 16, "18 broches — la plus courante des cartes d'expérimentation", 2048, 28, 4_000_000),
+        ("PICAXE-20M2", 18, "20 broches — le plus de broches de la gamme M2", 2048, 28, 4_000_000),
+        ("PICAXE-28X2", 20, "28 broches — ports A, B et C, 16 entrées analogiques, 8 MHz", 4096, 56, 8_000_000)):
     _enregistrer(Cible(
         nom=_nom,
         famille=Famille.PICAXE,
         modele=_nom.replace("-", " "),
         description=_desc,
-        ressources=Ressources(flash_octets=2048, ram_octets=28, pins_io=_broches, frequence_hz=4_000_000),
+        ressources=Ressources(flash_octets=_flash, ram_octets=_ram, pins_io=_broches, frequence_hz=_hz),
         capacites=Capacites(
             entiers_bits=16,
             supports_texte=True,        # pour afficher(…) vers le terminal série
