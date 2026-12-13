@@ -14,6 +14,7 @@ Les modèles de départ sont filtrés par les capacités réelles de la
 cible (Cible.peut_faire) : on ne propose jamais un programme que le
 compilateur refuserait.
 """
+from __future__ import annotations
 
 import re
 import tkinter as tk

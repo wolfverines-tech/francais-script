@@ -14,6 +14,7 @@ configuration viennent de tables internes (pic16_puces.py et ci-dessous).
 
 Validé en comparant l'image mémoire produite à celle de gpasm.
 """
+from __future__ import annotations
 
 import re
 from .pic16_puces import PUCES, BITS

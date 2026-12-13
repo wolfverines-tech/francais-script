@@ -9,6 +9,7 @@ Nouveautés v8 :
 - Directive #horloge reconnue
 - Meilleure gestion des erreurs avec ligne/colonne
 """
+from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum, auto

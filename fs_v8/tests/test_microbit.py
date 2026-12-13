@@ -3,6 +3,7 @@ Tests du BBC micro:bit (v1 et v2).
 
     python -m fs_v8.tests.test_microbit
 """
+from __future__ import annotations
 
 import unittest
 

@@ -12,6 +12,7 @@ de taille fixe coupaient alors les textes (barres, panneaux, dessins).
             ramène les clics de souris en coordonnées logiques. Le code
             de dessin reste écrit pour un écran à 100 %.
 """
+from __future__ import annotations
 
 import tkinter as tk
 

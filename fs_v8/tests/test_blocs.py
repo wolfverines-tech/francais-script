@@ -4,6 +4,7 @@ du langage trouvées en l'écrivant (pour à pas négatif, texte + nombre).
 
     python -m fs_v8.tests.test_blocs
 """
+from __future__ import annotations
 
 import os
 import subprocess

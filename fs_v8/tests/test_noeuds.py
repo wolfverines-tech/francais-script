@@ -1,4 +1,5 @@
 """Tests du mode Nœuds : graphe → Français'Script, sur toutes les familles."""
+from __future__ import annotations
 
 import json
 import os

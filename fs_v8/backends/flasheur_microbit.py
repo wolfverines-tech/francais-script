@@ -86,7 +86,9 @@ def flasher(cible_nom: str, code_micropython: str,
 
     destination = lecteur / "programme.hex"
     try:
-        destination.write_text(hex_data, encoding="ascii", newline="\n")
+        # (open plutôt que write_text(newline=…), qui n'existe pas avant Python 3.10)
+        with open(destination, "w", encoding="ascii", newline="\n") as f:
+            f.write(hex_data)
     except OSError as e:
         journal(f"\u2717 Impossible d'\u00e9crire sur le micro:bit : {e}\n")
         return False

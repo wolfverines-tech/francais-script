@@ -1,5 +1,6 @@
 """Tests de la sonde Français'Script 11 : pas à pas, points d'arrêt,
 variables, saisie, repérage des lignes."""
+from __future__ import annotations
 
 import subprocess
 import sys

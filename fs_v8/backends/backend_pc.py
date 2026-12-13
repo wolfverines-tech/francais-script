@@ -4,6 +4,7 @@ Français'Script v8 — Backend PC (Python/Tkinter)
 
 Compile un programme Français'Script en un script Python 3 exécutable.
 """
+from __future__ import annotations
 
 from ..noyau.arbre import (
     Programme, DefinitionFonction, Instruction,

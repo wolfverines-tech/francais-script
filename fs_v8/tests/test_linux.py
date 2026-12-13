@@ -1,4 +1,5 @@
 """Tests de la famille « Carte Linux » (Raspberry Pi, Orange Pi)."""
+from __future__ import annotations
 
 import contextlib
 import glob as _glob

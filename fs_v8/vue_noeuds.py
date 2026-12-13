@@ -15,6 +15,7 @@ Fonctionnement : le programme tourne en boucle ; à chaque tour (la
 « cadence », 20 ms par défaut) tous les nœuds sont calculés dans l'ordre
 des fils, des entrées vers les sorties.
 """
+from __future__ import annotations
 
 import json
 import functools

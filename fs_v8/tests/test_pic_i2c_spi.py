@@ -14,6 +14,7 @@ Ce que je vérifie :
       finit au repos ;
     - le catalogue et l'autocomplétion connaissent les nouvelles fonctions.
 """
+from __future__ import annotations
 
 import re
 import unittest

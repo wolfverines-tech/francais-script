@@ -3,6 +3,7 @@ Tests du module assistant_ia et des préférences.
 
     python -m fs_v8.tests.test_assistant_ia
 """
+from __future__ import annotations
 
 import json
 import os

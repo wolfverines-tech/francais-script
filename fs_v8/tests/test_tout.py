@@ -4,6 +4,7 @@ Tests unitaires pour Français'Script v8.
 Usage :
     python3 -m unittest fs_v8.tests.test_tout
 """
+from __future__ import annotations
 
 import unittest
 import sys

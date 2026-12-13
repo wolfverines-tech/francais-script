@@ -26,6 +26,7 @@ Grammaire simplifiée :
                    | ID "(" args? ")"     (appel)
                    | "[" args? "]"        (liste)
 """
+from __future__ import annotations
 
 from typing import Optional
 from .lexer import Jeton, TypeJeton, tokeniser, ErreurLexicale

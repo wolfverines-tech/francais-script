@@ -12,6 +12,7 @@ Usage :
 
 Note : Une IDE graphique Tkinter viendra en v8.1
 """
+from __future__ import annotations
 
 import sys
 import os

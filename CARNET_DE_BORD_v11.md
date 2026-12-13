@@ -272,3 +272,26 @@ Les compilateurs **ne sont pas fournis** avec Français'Script : leur licence in
 - les 22 exemples PICAXE (code + nœuds), les 25 modèles de départ et les programmes d'essai : **tous acceptés par le compilateur officiel** (40 programmes) ;
 - 13 nouveaux tests, dont un qui passe tous les exemples au compilateur officiel quand il est présent ;
 - **386 tests OK**.
+
+## 13. Version 11.3.1 : édition Windows 7 (64 bits)
+
+**Demande de Fabrice** : faire fonctionner Français'Script sur un PC sous Windows 7 64 bits.
+
+**Le problème** : Français'Script est fabriqué avec Python 3.12. Or, depuis sa version 3.9, Python ne démarre plus sous Windows 7.
+
+**La solution** : une deuxième fabrication, avec Python 3.8 et des outils de la même époque. GitHub la fabrique juste après la version normale et l'ajoute à la même « Release ».
+
+**Ce que j'ai modifié dans le code** (sans rien changer pour la version normale) :
+- 60 fichiers commencent maintenant par `from __future__ import annotations`. Les indications de type comme `list[str]`, refusées par Python 3.8, ne sont alors plus évaluées au démarrage.
+- L'enregistrement du programme micro:bit n'utilise plus une option qui n'existe qu'à partir de Python 3.10.
+- L'installation de MicroPython sur ESP32 fonctionne avec les deux versions de l'outil de programmation :
+  - la version 4 (Windows 7) attend `write_flash` et `--flash_mode` ;
+  - la version 5 attend `write-flash` et `--flash-mode`.
+
+**Vérifications** :
+- Les 386 tests passent avec Python 3.8 et avec Python 3.12.
+- Tous les modules se chargent sous Python 3.8.
+- Une recherche automatique ne trouve plus aucune fonction réservée aux Python récents.
+- L'interface a été parcourue sous Python 3.12 après les changements.
+
+**Limite** : je n'ai pas pu afficher l'interface sous Python 3.8 ici, à cause d'un défaut de l'environnement de test sous Linux. La première ouverture sur ton PC Windows 7 sera donc le vrai test de l'interface.

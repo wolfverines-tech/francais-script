@@ -9,6 +9,7 @@ comme sur un vrai Pico.
 
     python -m fs_v8.tests.test_pico
 """
+from __future__ import annotations
 
 import os
 import tempfile

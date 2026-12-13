@@ -13,6 +13,7 @@ programme).
 Garantie vérifiée par les tests : programme → blocs → programme se compile
 exactement comme l'original (même .hex pour un PIC).
 """
+from __future__ import annotations
 
 from dataclasses import dataclass, field
 

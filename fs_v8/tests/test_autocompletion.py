@@ -4,6 +4,7 @@ préemption.
 
     python -m fs_v8.tests.test_autocompletion
 """
+from __future__ import annotations
 
 import unittest
 

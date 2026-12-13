@@ -10,6 +10,7 @@ Chaque bloc peut être :
 
 Suit le mockup fs_v8_vue_blocs.html.
 """
+from __future__ import annotations
 
 import tkinter as tk
 import tkinter.font as tkfont

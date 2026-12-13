@@ -7,6 +7,7 @@ capacités (ressources, fonctions natives disponibles, widgets).
 
 C'est LA source unique de vérité sur "qu'est-ce qui marche où".
 """
+from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum

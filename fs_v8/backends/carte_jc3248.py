@@ -15,6 +15,7 @@ livrés avec Français'Script : ils sont téléchargés une seule fois, à
 une version figée, vérifiés par empreinte SHA-256, puis gardés dans
 Documents/FrancaisScript/jc3248w535 (ensuite : hors ligne).
 """
+from __future__ import annotations
 
 import hashlib
 import urllib.request

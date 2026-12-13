@@ -22,6 +22,7 @@ Le Designer ne gère qu'un bloc de ton programme :
 Ancien programme (widgets créés dans au_demarrage) : les lignes de widgets
 sont déplacées dans le bloc, le reste de au_demarrage est conservé.
 """
+from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field

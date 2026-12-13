@@ -17,6 +17,7 @@ Une interface plus simple que celle de la version 10 :
 Tout le reste (compilation, cartes, envoi, simulateurs) vient de
 l'atelier de la version 10 (ide_graphique.IDEFrancaisScript).
 """
+from __future__ import annotations
 
 import json
 import re
@@ -32,7 +33,7 @@ from .ide_graphique import (IDEFrancaisScript, Couleurs, InfoBulle,
 from .noyau.cible import obtenir_cible, Famille
 from .pas_a_pas import instrumenter, lire_message
 
-VERSION = "11.3"
+VERSION = "11.3.1"
 
 THEMES = {
     "clair": dict(
@@ -1283,7 +1284,10 @@ class IDESimple(IDEFrancaisScript):
             "manuels ; nouvelle puce PICAXE-28X2 ; « Préparer pour la puce » "
             "peut vérifier et envoyer le programme avec ton compilateur "
             "PICAXE installé ; nœud « Mise à l'échelle » sans débordement "
-            "sur PIC et PICAXE.",
+            "sur PIC et PICAXE.\n"
+            "• 11.3.1 : édition Windows 7 (64 bits) ; installation de "
+            "MicroPython compatible avec les deux versions de l'outil "
+            "de programmation des ESP32.",
             parent=self.racine)
 
     def _a_propos(self):

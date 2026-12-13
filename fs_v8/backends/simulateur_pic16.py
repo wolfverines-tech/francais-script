@@ -19,6 +19,7 @@ principal est interrompu peut différer d'une instruction (les deux
 modèles répartissent différemment le coût d'entrée et de RETFIE), sans
 effet sur le programme puisque W et STATUS sont restaurés.
 """
+from __future__ import annotations
 
 from typing import Callable, Optional
 

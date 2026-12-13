@@ -16,6 +16,7 @@ Trois actions, à la souris :
   3. Envoyer et lancer : copie le programme dans ~/francais_script/ et le
      lance ; ce qu'il affiche arrive dans les Messages de l'IDE.
 """
+from __future__ import annotations
 
 import json
 import os

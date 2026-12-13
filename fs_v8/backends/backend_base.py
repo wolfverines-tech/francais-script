@@ -6,6 +6,7 @@ Tous les backends de compilation dérivent de cette classe.
 Un backend transforme un AST en code natif d'une plateforme
 (Python, MicroPython, MPASM...).
 """
+from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field

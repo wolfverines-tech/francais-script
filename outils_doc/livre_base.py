@@ -35,7 +35,7 @@ from fs_v8.noyau.parseur import parser                          # noqa: E402
 from fs_v8.noyau.validation import valider                      # noqa: E402
 from fs_v8.backends.backend_base import obtenir_backend         # noqa: E402
 
-VERSION = "11.3"
+VERSION = "11.3.1"
 IMG = "/tmp/manuel/img/"
 
 D = "/usr/share/fonts/truetype/dejavu/"

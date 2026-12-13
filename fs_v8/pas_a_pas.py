@@ -21,6 +21,7 @@ Ordres reçus sur l'entrée standard, un par ligne :
     points 3 8 → remplacer la liste des points d'arrêt
     stop       → arrêter le programme
 """
+from __future__ import annotations
 
 import json
 

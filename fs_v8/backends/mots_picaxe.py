@@ -1,6 +1,7 @@
 """Mots réservés du BASIC PICAXE : liste complète de l'éditeur officiel
 (coloration syntaxique). Un nom de variable ou de constante ne doit pas
 les reprendre, sinon le compilateur PICAXE refuse le programme."""
+from __future__ import annotations
 
 MOTS_RESERVES = frozenset("""
 adcconfig adcsetup adcsetup2 and andnot atan b0 b1 b10 b11 b115200_16

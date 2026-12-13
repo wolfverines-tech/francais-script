@@ -7,6 +7,7 @@ développement de la v8.1. Aucun écran requis.
 
     python3 -m fs_v8.tests.test_v81
 """
+from __future__ import annotations
 
 import unittest
 

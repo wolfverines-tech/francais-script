@@ -10,6 +10,7 @@ code généré est compilé en MicroPython puis exécuté par le simulateur
 LVGL de F6 (mode statique). Ce que montre le Designer est donc, par
 construction, ce que montrera F6 — et ce qu'exécutera la carte.
 """
+from __future__ import annotations
 
 import re
 import tkinter as tk

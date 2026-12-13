@@ -14,6 +14,7 @@ Clavier : flèches (Maj = 8 px) = déplacer ; Suppr = effacer.
 Synchronisé avec l'éditeur : chaque modification réécrit le bloc
 « Interface » du programme, et rien d'autre (voir designer_modele.py).
 """
+from __future__ import annotations
 
 import tkinter as tk
 from tkinter import messagebox

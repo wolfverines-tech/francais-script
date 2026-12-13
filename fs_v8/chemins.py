@@ -11,6 +11,7 @@ FrancaisScript.exe » (PyInstaller) est centralisé ici.
 - dossier_exemples()      : copie modifiable des exemples
 - commande_executer(py)   : commande pour lancer un programme compilé
 """
+from __future__ import annotations
 
 import os
 import sys

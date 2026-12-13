@@ -7,6 +7,7 @@ généré avec une imitation stricte de LVGL 9.
 
     python -m fs_v8.tests.test_ecran
 """
+from __future__ import annotations
 
 import re
 import time

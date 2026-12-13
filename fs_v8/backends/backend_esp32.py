@@ -5,6 +5,7 @@ Français'Script v8 — Backend ESP32 (MicroPython + LVGL)
 Compile un programme Français'Script en MicroPython pour ESP32.
 Supporte les variantes JC3248W535, DevKit v1, C3.
 """
+from __future__ import annotations
 
 from ..noyau.arbre import (
     Programme, DefinitionFonction, Instruction,

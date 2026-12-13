@@ -4,6 +4,7 @@ sauvegarde, port série du PC — portables (Windows compris).
 
     python -m fs_v8.tests.test_briques
 """
+from __future__ import annotations
 
 import os
 import subprocess

@@ -18,6 +18,7 @@ Deux couches :
 Convention identique au backend PIC16 : pin N = RBN (PORTB bit N).
 Sur PIC12 : pin N = GPN.  Sur ESP32 : pin N = GPIO N.
 """
+from __future__ import annotations
 
 import re
 import tkinter as tk

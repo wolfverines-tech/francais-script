@@ -9,6 +9,7 @@ Vérifie qu'un programme est cohérent avec sa cible :
 - La récursion est-elle possible ?
 - Les ressources estimées tiennent-elles ?
 """
+from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Optional

@@ -17,6 +17,7 @@ Hors de la carte (sur le PC), le programme tourne en SIMULATION : chaque
 changement de broche s'affiche dans la console. Dans le mode Montage de
 l'IDE, la simulation est reliée aux LED et boutons dessinés.
 """
+from __future__ import annotations
 
 from ..noyau.arbre import AppelFonction, Nombre, Chaine, Identifiant
 from .backend_base import ResultatCompilation, variables_programme

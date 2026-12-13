@@ -4,6 +4,7 @@ Tests du Designer de fenêtres (façon Visual Basic) et de l'aller-retour
 
     python -m fs_v8.tests.test_designer
 """
+from __future__ import annotations
 
 import inspect
 import os

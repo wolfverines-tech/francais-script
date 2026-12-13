@@ -21,6 +21,7 @@ Ligne de commande :
     python -m fs_v8.backends.flasheur_esp32              (liste des ports)
     python -m fs_v8.backends.flasheur_esp32 COM5 prog.fsp
 """
+from __future__ import annotations
 
 import time
 from dataclasses import dataclass
@@ -369,6 +370,17 @@ def installer_micropython(port: str, fichier_bin: str, puce: str,
                                      *(options_flash or []),
                                      "-z", adresse, fichier_bin]),
     ]
+    # esptool 4 (celui de l'édition Windows 7) n'accepte que les noms
+    # avec « _ » (erase_flash, --flash_mode) ; esptool 5 préfère les « - »
+    version = str(getattr(esptool, "__version__", "5"))
+    if version.split(".")[0].isdigit() and int(version.split(".")[0]) < 5:
+        def ancien(a):
+            if a in ("erase-flash", "write-flash", "read-flash", "chip-id",
+                     "flash-id", "read-mac") or a.startswith("--flash-"):
+                return a[:2] + a[2:].replace("-", "_") if a.startswith("--") \
+                    else a.replace("-", "_")
+            return a
+        etapes = [(t, [ancien(a) for a in args]) for t, args in etapes]
     for titre, args in etapes:
         journal(f"═══ {titre} ═══")
         try:

@@ -5,6 +5,7 @@ Tests des nouveaux afficheurs :
 
     python -m fs_v8.tests.test_afficheurs
 """
+from __future__ import annotations
 
 import unittest
 

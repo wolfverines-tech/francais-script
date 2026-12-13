@@ -18,6 +18,7 @@ attendre, afficher et UART (628A/648A/877A), lire_adc (877A),
 EEPROM_ecrire/lire, configurer_pwm/regler_pwm (CCP1), interruptions
 au_front_rb0() (front montant sur RB0) et au_minuterie() (toutes les 10 ms).
 """
+from __future__ import annotations
 
 import unicodedata
 

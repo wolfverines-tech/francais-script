@@ -2,6 +2,7 @@
 Tests de la cible PICAXE (Français'Script 10) : traduction en BASIC et
 comportement vérifié dans le simulateur.
 """
+from __future__ import annotations
 import glob
 import os
 import re

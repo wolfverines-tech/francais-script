@@ -18,6 +18,7 @@ Principes :
 - les modules sont injectés par un __import__ privé : l'IDE n'est pas
   touchée.
 """
+from __future__ import annotations
 
 import builtins
 import math

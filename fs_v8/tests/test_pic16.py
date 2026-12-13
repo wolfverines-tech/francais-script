@@ -10,6 +10,7 @@ Tests du backend PIC16 v9
 
     python -m fs_v8.tests.test_pic16
 """
+from __future__ import annotations
 
 import os
 import re

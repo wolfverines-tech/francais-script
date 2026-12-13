@@ -8,6 +8,7 @@ Aucune carte ni port série requis, et portable Windows / Linux :
 
     python -m fs_v8.tests.test_esp32
 """
+from __future__ import annotations
 
 import builtins
 import io

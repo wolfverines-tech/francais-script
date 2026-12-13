@@ -14,6 +14,7 @@ Codage des broches dans Français'Script (compatible v8) :
     8 à 15  = RA0 à RA7   (noms prédéfinis RA0…RA7)
     16 à 23 = RC0 à RC7   · 24 à 31 = RD0 à RD7 · 32 à 34 = RE0 à RE2
 """
+from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Optional

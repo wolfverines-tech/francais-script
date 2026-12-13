@@ -15,6 +15,7 @@ Commande utilisée :
       -Y vérifier · -OL relâcher MCLR (le programme démarre) ·
       -W5 alimenter le montage en 5 V depuis le PICkit (optionnel)
 """
+from __future__ import annotations
 
 import os
 import platform

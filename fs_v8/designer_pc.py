@@ -8,6 +8,7 @@ est généré à la volée dans le panneau droit.
 
 Suit le mockup fs_v8_vue_designer_pc.html.
 """
+from __future__ import annotations
 
 import tkinter as tk
 from tkinter import ttk, colorchooser

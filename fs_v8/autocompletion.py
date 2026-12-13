@@ -17,6 +17,7 @@ Aide aux paramètres     : après « nom( », la signature s'affiche.
 Aucune suggestion ne peut mener à un programme qui ne compile pas : ce
 qui n'existe pas sur la cible choisie n'est pas proposé.
 """
+from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Optional

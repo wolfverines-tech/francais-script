@@ -6,6 +6,7 @@ sans passer par une fenêtre Tk. Le rendu graphique (matrice LED, boutons
 dessinés, réactivité au clic) reste validé manuellement dans l'IDE en
 appuyant sur F6 sur une cible micro:bit.
 """
+from __future__ import annotations
 
 import types
 import unittest

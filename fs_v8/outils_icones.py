@@ -7,6 +7,7 @@ Tk 8.6 découpe les emojis U+1F… en deux moitiés UTF-16 et affiche
 
 Usage (outil de maintenance) :  python -m fs_v8.outils_icones
 """
+from __future__ import annotations
 from pathlib import Path
 
 CORRESPONDANCE = {

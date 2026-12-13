@@ -8,6 +8,7 @@ Chaque backend (PC, ESP32, PIC) transforme cet AST en code natif.
 L'AST est une structure INDÉPENDANTE de la cible : peu importe qu'on
 compile vers Python, MicroPython ou MPASM, c'est le même AST.
 """
+from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Optional, Union

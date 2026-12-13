@@ -16,6 +16,7 @@ La simulation avance par tranches dans la boucle Tkinter, calées sur le
 temps réel ; si le programme est trop lourd pour suivre, la vitesse
 réelle est affichée (ex. « × 0,6 »).
 """
+from __future__ import annotations
 
 import time
 import tkinter as tk

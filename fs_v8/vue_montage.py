@@ -13,6 +13,7 @@ instruction par instruction ; ESP32 / Pico : MicroPython) et le montage
 devient une face avant : LED allumées, boutons à presser (clic maintenu),
 potentiomètres à tourner (glisser), afficheurs animés, terminal série.
 """
+from __future__ import annotations
 
 import math
 import time

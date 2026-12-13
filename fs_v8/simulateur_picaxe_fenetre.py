@@ -6,6 +6,7 @@ Fait tourner le BASIC produit pour une puce PICAXE, en temps réel :
 LED sur les sorties, boutons à presser sur les entrées, curseurs pour
 les tensions mesurées, barres pour le PWM et terminal série.
 """
+from __future__ import annotations
 
 import re
 import tkinter as tk

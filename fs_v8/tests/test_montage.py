@@ -4,6 +4,7 @@ Tests du Montage (façon Fritzing / LabVIEW)
 
     python -m fs_v8.tests.test_montage
 """
+from __future__ import annotations
 
 import os
 import unittest
