@@ -21,7 +21,7 @@ from PIL import Image as PILImage
 
 from fs_v8.noyau.cible import obtenir_cible
 
-VERSION = "11.3.1"
+VERSION = "11.4"
 IMG = "/tmp/manuel/img/"
 SORTIE = "/tmp/manuel/Francais_Script_mode_emploi.pdf"
 
@@ -244,6 +244,8 @@ FONCTIONS = {
     "OSC_destination": ("OSC_destination(ip, port)", "Choisit le destinataire des messages OSC (à appeler avant OSC_envoyer)."),
     "OSC_envoyer": ("OSC_envoyer(adresse, valeur…)", "Envoie un message OSC (ex. \"/fader/1\", 0.5) : régie son / lumière."),
     "OSC_recevoir": ("OSC_recevoir(port)", "Message OSC reçu, sans bloquer."),
+    "recevoir_valeur": ("recevoir_valeur(\"NOM\")", "Dernière valeur envoyée par le PC par le câble USB (ligne NOM=valeur), 0 si rien reçu. PICAXE : attend 0,1 s au plus, nom en majuscules."),
+    "lire_message": ("lire_message()", "Prochaine ligne reçue par le câble USB, \"\" si rien (ESP32, Pico, micro:bit)."),
     "BLE_scan": ("BLE_scan()", "Liste les appareils Bluetooth à proximité."),
     # afficheurs
     "creer_afficheur_ht1621": ("creer_afficheur_ht1621(cs, wr, data)", "Afficheur LCD 6 chiffres HT1621 (modules PDC-6X1). CS et DATA peuvent être partagés."),
@@ -357,7 +359,8 @@ GROUPES = [
                                         "configurer_pwm", "regler_pwm",
                                         "quand_front", "demarrer_comptage",
                                         "lire_comptage", "remettre_comptage"]),
-    ("Liaisons et mémoire", ["UART_envoyer", "UART_lire", "I2C_init",
+    ("Liaisons et mémoire", ["recevoir_valeur", "lire_message",
+                             "UART_envoyer", "UART_lire", "I2C_init",
                              "I2C_ecrire", "I2C_lire", "SPI_init",
                              "SPI_transfert", "EEPROM_ecrire",
                              "EEPROM_lire", "sauvegarder", "charger"]),
@@ -462,7 +465,7 @@ puces("<b>Pas à pas</b> : le programme s'arrête à chaque ligne, la ligne "
       "ont été retirés. Les fenêtres PC et l'écran tactile se programment "
       "toujours, en écrivant le code.")
 h2("Installation")
-puces("Télécharge <b>FrancaisScript_11.3.1_portable.exe</b> et pose-le où tu "
+puces("Télécharge <b>FrancaisScript_11.4_portable.exe</b> et pose-le où tu "
       "veux (bureau, clé USB) : c'est un seul fichier, sans installation. "
       "La version « dossier » (zip) démarre plus vite.",
       "Au premier lancement, Windows peut afficher « Windows a protégé votre "
@@ -1088,6 +1091,8 @@ tableau(["Exemple", "Carte", "Ce qu'il fait"],
          ["picaxe_chenillard_18m2", "PICAXE 18M2", "Chenillard 4 LED (Séquenceur)."],
          ["picaxe_feu_tricolore_18m2", "PICAXE 18M2", "Feu tricolore (Séquenceur)."],
          ["picaxe_variateur_28x2", "PICAXE 28X2", "Variateur + bouton marche / arrêt."],
+         ["picaxe_liaison_pc_14m2", "PICAXE 14M2", "Dialogue avec une appli du PC par le câble."],
+         ["esp32_liaison_pc", "ESP32", "Dialogue avec une appli du PC par le câble USB."],
          ["linux_clignotant_raspberry", "Raspberry Pi", "LED clignotante."],
          ["linux_variateur_raspberry", "Raspberry Pi", "LED qui respire (Rampe)."],
          ["linux_minuterie_escalier_raspberry", "Raspberry Pi", "Minuterie d'escalier 30 s."],

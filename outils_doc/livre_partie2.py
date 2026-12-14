@@ -1035,6 +1035,50 @@ programme('''
 note("Les cartes Linux n'ont pas d'entrée analogique : " + m("lire_adc") +
      " n'y existe pas. Leur PWM est logiciel : parfait pour une LED, trop "
      "imprécis pour un servomoteur.")
+h2("Dialoguer avec une appli du PC par le câble")
+p("Le câble USB qui sert à programmer la carte peut aussi transporter des "
+  "messages pendant que le programme tourne. Une appli du PC (faite avec "
+  "VisualCraft, par exemple) reçoit les mesures et renvoie des ordres.")
+p("Les messages sont des lignes de texte " + m("NOM=valeur") + ". La carte "
+  "envoie avec " + m("afficher") + " ; elle lit ce qui arrive avec :")
+puces(m('recevoir_valeur("LED")') + " : la dernière valeur reçue pour ce "
+      "nom (ligne " + m("LED=1") + "), 0 tant que rien n'est arrivé. Le "
+      "programme ne s'arrête pas pour attendre.",
+      m("lire_message()") + " : la prochaine ligne reçue, telle quelle, ou "
+      + m('""') + " s'il n'y en a pas (ESP32, Pico, micro:bit).")
+programme('''
+    #cible ESP32-DevKit
+
+    LED = 2
+    POT = 34
+
+    fonction au_demarrage()
+        configurer_pin(LED, SORTIE)
+    fin
+
+    fonction au_toujours()
+        afficher("POT=", lire_adc(POT))          # mesure vers le PC
+        si recevoir_valeur("LED") == 1 alors     # ordre venu du PC
+            allumer_pin(LED)
+        sinon
+            eteindre_pin(LED)
+        fin
+        attendre(200)
+    fin
+''')
+puces("En simulation, tape " + m("LED=1") + " dans la zone d'envoi du "
+      "terminal : la LED s'allume.",
+      "Sur <b>PICAXE</b>, " + m('recevoir_valeur("LED")') + " attend au "
+      "plus 0,1 s une ligne " + m("LED=…") + ", en majuscules. Le câble "
+      "est alors réservé aux messages : pour reprogrammer la puce, coupe "
+      "l'alimentation, lance l'envoi, puis remets-la.",
+      "Sur PICAXE, la puce ne garde pas en mémoire un message arrivé "
+      "pendant qu'elle fait autre chose : l'appli du PC doit répéter ses "
+      "ordres (par exemple chaque seconde).",
+      "En nœuds : le nœud <b>Valeur reçue (câble)</b> (Entrées) fait "
+      "la même chose.")
+note("Exemples : " + m("esp32_liaison_pc") + " et " +
+     m("picaxe_liaison_pc_14m2") + ", en code et en nœuds.")
 h2("Envoyer des valeurs sur le réseau (OSC)")
 p("L'ESP32 et le Pico W ont le WiFi. Avec le protocole <b>OSC</b>, très "
   "utilisé en régie son et lumière, un potentiomètre devient un fader à "

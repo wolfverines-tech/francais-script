@@ -100,6 +100,7 @@ BLOCS_RUNTIME = [
     ("spi", {"SPI_transfert"}),
     ("wifi", {"WiFi_connecter", "WiFi_deconnecter", "WiFi_adresse_ip"}),
     ("osc", {"OSC_destination", "OSC_envoyer", "OSC_recevoir"}),
+    ("cable", {"recevoir_valeur", "lire_message"}),
     ("ble", {"BLE_scan"}),
     ("comptage", {"demarrer_comptage", "lire_comptage", "remettre_comptage",
                   "quand_front"}),
@@ -864,6 +865,70 @@ def _fs_wifi_ip():
 
 """,
 
+"cable": """# ─── Messages reçus par le câble USB (lignes « NOM=valeur ») ───
+try:
+    import _fs_entree as _fs_e              # simulateur de l'atelier
+    def _fs_dispo():
+        return _fs_e.lire()
+except ImportError:
+    import sys as _fs_sys
+    try:
+        import select as _fs_select         # ESP32, Pico
+        _fs_poll = _fs_select.poll()
+        _fs_poll.register(_fs_sys.stdin, _fs_select.POLLIN)
+        def _fs_dispo():
+            t = ""
+            while len(t) < 200 and _fs_poll.poll(0):
+                c = _fs_sys.stdin.read(1)
+                if not c:
+                    break
+                t += c
+            return t
+    except Exception:                        # micro:bit (pas de « select »)
+        from microbit import uart as _fs_uart
+        def _fs_dispo():
+            d = _fs_uart.read() if _fs_uart.any() else None
+            return str(d, "utf-8") if d else ""
+
+_fs_valeurs_recues = {{}}
+_fs_messages = []
+_fs_tampon_cable = ""
+
+def _fs_traiter_cable():
+    global _fs_tampon_cable
+    t = _fs_dispo()
+    if not t:
+        return
+    _fs_tampon_cable += t.replace("\\r", "\\n")
+    while "\\n" in _fs_tampon_cable:
+        ligne, _fs_tampon_cable = _fs_tampon_cable.split("\\n", 1)
+        ligne = ligne.strip()
+        if not ligne:
+            continue
+        _fs_messages.append(ligne)
+        if len(_fs_messages) > 20:
+            _fs_messages.pop(0)
+        if "=" in ligne:
+            nom, v = ligne.split("=", 1)
+            v = v.strip()
+            try:
+                v = int(v)
+            except ValueError:
+                try:
+                    v = float(v.replace(",", "."))
+                except ValueError:
+                    pass
+            _fs_valeurs_recues[nom.strip().upper()] = v
+
+def _fs_recevoir_valeur(nom, defaut=0):
+    _fs_traiter_cable()
+    return _fs_valeurs_recues.get(str(nom).strip().upper(), defaut)
+
+def _fs_lire_message():
+    _fs_traiter_cable()
+    return _fs_messages.pop(0) if _fs_messages else ""
+
+""",
 "osc": """# ─── OSC (Open Sound Control, UDP) ───
 import socket
 import struct
@@ -1013,6 +1078,9 @@ class BackendESP32(BackendBase):
         "OSC_destination": "_fs_osc_destination",
         "OSC_envoyer": "_fs_osc_envoyer",
         "OSC_recevoir": "_fs_osc_recevoir",
+        # messages reçus par le câble USB
+        "recevoir_valeur": "_fs_recevoir_valeur",
+        "lire_message": "_fs_lire_message",
         # Bluetooth
         "BLE_scan": "_fs_ble_scan",
         # Comptage d'impulsions, fronts, sauvegarde, afficheurs HT1621

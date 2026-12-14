@@ -1,0 +1,28 @@
+# ═══════════════════════════════════════════════════════════
+# Dialogue avec une appli du PC par le câble — PICAXE 14M2
+# ═══════════════════════════════════════════════════════════
+# La puce envoie « POT=… » (potentiomètre sur B.2) par son câble
+# de programmation, à 4800 bauds. L'appli du PC répond « LED=1 »
+# ou « LED=0 » (en MAJUSCULES) : la LED de B.1 suit.
+# Pour reprogrammer la puce : couper l'alimentation, lancer
+# l'envoi, puis remettre l'alimentation.
+# Le même exemple existe en nœuds : picaxe_liaison_pc_14m2_noeuds
+# ═══════════════════════════════════════════════════════════
+#cible PICAXE-14M2
+
+LED = "B.1"
+POT = "B.2"
+
+fonction au_demarrage()
+    configurer_pin(LED, SORTIE)
+fin
+
+fonction au_toujours()
+    afficher("POT=", lire_adc(POT))
+    # attend au plus 0,1 s une ligne « LED=… »
+    si recevoir_valeur("LED") == 1 alors
+        allumer_pin(LED)
+    sinon
+        eteindre_pin(LED)
+    fin
+fin

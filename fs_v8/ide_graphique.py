@@ -91,7 +91,7 @@ FONCTIONS_NATIVES = {
     "UART_envoyer", "UART_lire",
     "EEPROM_ecrire", "EEPROM_lire",
     "WiFi_connecter", "WiFi_adresse_ip",
-    "OSC_envoyer", "OSC_recevoir",
+    "OSC_envoyer", "OSC_recevoir", "recevoir_valeur", "lire_message",
     "aleatoire", "abs", "min", "max", "carre", "racine", "puissance",
     "creer_bouton", "creer_etiquette", "creer_slider",
     "creer_case_a_cocher", "creer_champ_texte",
@@ -460,7 +460,7 @@ class IDEFrancaisScript:
 
         tk.Label(barre, text="Français'Script", bg=Couleurs.BG_PANEL, fg=Couleurs.TEXT_MAIN,
                  font=("Segoe UI", 13, "bold")).pack(side="left", padx=(14, 2))
-        tk.Label(barre, text="v11.3.1", bg=Couleurs.BG_PANEL, fg=Couleurs.ACCENT,
+        tk.Label(barre, text="v11.4", bg=Couleurs.BG_PANEL, fg=Couleurs.ACCENT,
                  font=("Segoe UI", 10, "bold")).pack(side="left", padx=(0, 14))
 
         def separateur():

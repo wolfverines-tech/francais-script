@@ -1,0 +1,42 @@
+# Dialogue avec une appli du PC (câble) — version en nœuds
+# Potentiomètre sur B.2 : la puce envoie POT=… (4800 bauds).
+# L'appli du PC envoie LED=1 ou LED=0 (en majuscules) : la LED de B.1 suit.
+# Le même exemple, écrit en code : picaxe_liaison_pc_14m2
+# Affichage › Nœuds pour voir le schéma.
+# (modifie-le dans le mode Nœuds : ce texte est réécrit)
+
+#cible PICAXE-14M2
+
+BROCHE_1 = "B.2"
+BROCHE_4 = "B.1"
+
+variable n1_valeur = 0
+variable n3_valeur = 0
+variable n2_p = 0
+variable n2_f = 1
+
+fonction au_demarrage()
+    configurer_pin(BROCHE_4, SORTIE)
+fin
+
+fonction au_toujours()
+    # Entrée analogique (nœud 1)
+    n1_valeur = lire_adc(BROCHE_1)
+    # Valeur reçue (câble) (nœud 3)
+    n3_valeur = recevoir_valeur("LED")
+    # Afficher (nœud 2)
+    si n1_valeur != n2_p ou n2_f == 1 alors
+        afficher("POT=" + n1_valeur)
+        n2_p = n1_valeur
+        n2_f = 0
+    fin
+    # Sortie (nœud 4)
+    si n3_valeur != 0 alors
+        allumer_pin(BROCHE_4)
+    sinon
+        eteindre_pin(BROCHE_4)
+    fin
+    attendre(20)
+fin
+
+# @noeuds {"version":1,"cadence":20,"noeuds":[{"id":1,"type":"entree_analogique","x":40,"y":40,"params":{"broche":"B.2"}},{"id":2,"type":"afficher","x":270,"y":40,"params":{"texte":"POT="}},{"id":3,"type":"valeur_cable","x":40,"y":200,"params":{"nom":"LED"}},{"id":4,"type":"sortie","x":270,"y":200,"params":{"broche":"B.1"}}],"fils":[{"de":1,"port_de":"valeur","vers":2,"port_vers":"e"},{"de":3,"port_de":"valeur","vers":4,"port_vers":"e"}]}

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import functools
+import re
 import tkinter as tk
 from tkinter import ttk
 
@@ -67,6 +68,13 @@ NOEUDS = {
                               sorties=[("valeur", "Valeur")],
                               params=[("broche", "Broche", "34", None)],
                               besoin=["lire_adc"]),
+    "valeur_cable": dict(cat="entrees", titre="Valeur reçue (câble)",
+                         aide="Dernière valeur envoyée par l'appli du PC "
+                              "par le câble USB, pour ce nom (ligne "
+                              "« LED=1 »). 0 tant que rien n'est arrivé.",
+                         sorties=[("valeur", "Valeur")],
+                         params=[("nom", "Nom", "LED", None)],
+                         besoin=["recevoir_valeur"]),
     "valeur": dict(cat="entrees", titre="Valeur fixe",
                    aide="Un nombre qui ne change pas.",
                    sorties=[("valeur", "Valeur")],
@@ -451,6 +459,9 @@ def generer_fs(graphe, cible_nom: str) -> str:
             boucle += si(f"lire_pin({b}) == {param('appui')}", o + "etat")
         elif t == "entree_analogique":
             boucle.append(f"    {o}valeur = lire_adc({broche(n)})")
+        elif t == "valeur_cable":
+            nom_cable = re.sub(r"[^A-Za-z0-9_]", "", str(param("nom"))).upper() or "VALEUR"
+            boucle.append(f'    {o}valeur = recevoir_valeur("{nom_cable}")')
         elif t == "clignotant":
             demi = tours(_nombre(param("periode"), "la période", titre) / 2)
             c = var(f"n{i}_c")

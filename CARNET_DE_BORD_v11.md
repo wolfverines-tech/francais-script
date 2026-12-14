@@ -299,3 +299,31 @@ Les compilateurs **ne sont pas fournis** avec Français'Script : leur licence in
 **Limite** : la fabrication se fait sur un Windows récent. Le vrai test sous Windows 7 sera la première ouverture sur ton PC.
 
 **En passant** : deux tests du montage simulé échouaient sur le PC de fabrication (bouton du PIC16F628A, potentiomètre du Pico). Ce n'était pas un défaut de Français'Script : depuis la 11.2, le montage est zoomé pour tenir dans la fenêtre, et ces tests cliquaient encore aux coordonnées d'avant le zoom. Les tests convertissent maintenant les coordonnées, et ils passent de nouveau.
+
+## 14. Version 11.4 : la carte reçoit les ordres du PC par le câble
+
+**Demande de Fabrice** : qu'une carte programmée en Français'Script puisse aussi *recevoir* des messages d'une appli du PC (VisualCraft) par le câble USB. Jusqu'ici, seul le PIC le pouvait.
+
+**Deux nouvelles fonctions** :
+
+| Fonction | Ce qu'elle donne | Cartes |
+|---|---|---|
+| `recevoir_valeur("LED")` | la dernière valeur reçue pour ce nom (ligne `LED=1`), 0 tant que rien n'est arrivé | ESP32, Pico, micro:bit, PICAXE |
+| `lire_message()` | la prochaine ligne reçue, ou `""` | ESP32, Pico, micro:bit |
+
+- **ESP32 et Pico** : la carte lit le câble sans s'arrêter. Le micro:bit passe par son port série. Les noms ne tiennent pas compte des majuscules.
+- **PICAXE** :
+  - `recevoir_valeur` devient `serrxd [100, …], ("LED="), #variable` : la puce attend 0,1 s au plus.
+  - Français'Script ajoute `disconnect` au démarrage.
+  - Le nom doit être en majuscules.
+  - Une puce M2 ne garde pas un message arrivé pendant qu'elle fait autre chose : l'appli du PC doit répéter ses ordres.
+- **Nœuds** : nouveau nœud « Valeur reçue (câble) », dans Entrées.
+- **Simulation** :
+  - la zone d'envoi du terminal du montage transmet la ligne à la carte simulée (ESP32, Pico, PICAXE) ;
+  - la fenêtre de simulation ESP32 a sa propre case « Envoyer par le câble ».
+- **Exemples** : `esp32_liaison_pc` et `picaxe_liaison_pc_14m2`, en code et en nœuds.
+
+**Vérifications** :
+- 46 programmes PICAXE, dont les nouveaux, acceptés par le compilateur officiel.
+- 5 nouveaux tests : compilation pour 3 cartes, simulation ESP32 avec messages, simulation PICAXE avec `serrxd`, les deux exemples.
+- Mode d'emploi et livre (section « Dialoguer avec une appli du PC par le câble ») à jour.

@@ -221,6 +221,22 @@ EX = {
        vers_max="100"),
      N(3, "sortie_pwm", X[2], 80, broche="C.2", frequence="1000")],
      [F(1, "valeur", 2, "e"), F(2, "s", 3, "e")]),
+ "esp32_liaison_pc": ("ESP32-DevKit", "Dialogue avec une appli du PC (câble USB)",
+     "Potentiomètre sur la broche 34 : la carte envoie POT=… au PC.\n"
+     "L'appli du PC envoie LED=1 ou LED=0 : la LED de la broche 2 suit.", [
+     N(1, "entree_analogique", X[0], 40, broche="34"),
+     N(2, "afficher", X[1], 40, texte="POT="),
+     N(3, "valeur_cable", X[0], 200, nom="LED"),
+     N(4, "sortie", X[1], 200, broche="2")],
+     [F(1, "valeur", 2, "e"), F(3, "valeur", 4, "e")]),
+ "picaxe_liaison_pc_14m2": ("PICAXE-14M2", "Dialogue avec une appli du PC (câble)",
+     "Potentiomètre sur B.2 : la puce envoie POT=… (4800 bauds).\n"
+     "L'appli du PC envoie LED=1 ou LED=0 (en majuscules) : la LED de B.1 suit.", [
+     N(1, "entree_analogique", X[0], 40, broche="B.2"),
+     N(2, "afficher", X[1], 40, texte="POT="),
+     N(3, "valeur_cable", X[0], 200, nom="LED"),
+     N(4, "sortie", X[1], 200, broche="B.1")],
+     [F(1, "valeur", 2, "e"), F(3, "valeur", 4, "e")]),
  "picaxe_variateur_28x2": ("PICAXE-28X2", "Variateur et bouton marche / arrêt",
      "Potentiomètre sur A.0 → luminosité de la LED PWM (C.2).\n"
      "Bouton sur C.0 (+5 V, 10 kΩ vers 0 V) → allume / éteint la LED B.0.", [

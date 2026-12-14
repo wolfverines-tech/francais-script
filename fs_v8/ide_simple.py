@@ -33,7 +33,7 @@ from .ide_graphique import (IDEFrancaisScript, Couleurs, InfoBulle,
 from .noyau.cible import obtenir_cible, Famille
 from .pas_a_pas import instrumenter, lire_message
 
-VERSION = "11.3.1"
+VERSION = "11.4"
 
 THEMES = {
     "clair": dict(
@@ -1287,7 +1287,11 @@ class IDESimple(IDEFrancaisScript):
             "sur PIC et PICAXE.\n"
             "• 11.3.1 : édition Windows 7 (64 bits) ; installation de "
             "MicroPython compatible avec les deux versions de l'outil "
-            "de programmation des ESP32.",
+            "de programmation des ESP32.\n"
+            "• 11.4 : la carte reçoit les ordres du PC par le câble USB : "
+            "recevoir_valeur(\"LED\") et lire_message() (ESP32, Pico, "
+            "micro:bit, PICAXE), nœud « Valeur reçue (câble) », exemples "
+            "esp32_liaison_pc et picaxe_liaison_pc_14m2.",
             parent=self.racine)
 
     def _a_propos(self):

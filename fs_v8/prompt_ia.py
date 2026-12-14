@@ -114,6 +114,8 @@ def _fonctions_par_groupe(cible) -> str:
          ["WiFi_connecter", "WiFi_deconnecter", "WiFi_adresse_ip"]),
         ("OSC (contrôle audio-lumière)",
          ["OSC_destination", "OSC_envoyer", "OSC_recevoir"]),
+        ("Messages reçus par le câble USB (lignes NOM=valeur)",
+         ["recevoir_valeur", "lire_message"]),
         ("Afficheurs 7-segments",
          ["creer_afficheur_ht1621", "creer_afficheur_tm1637",
           "afficher_nombre", "afficher_texte", "effacer_afficheur"]),

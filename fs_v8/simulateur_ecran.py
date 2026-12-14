@@ -719,6 +719,9 @@ class Simulateur:
         self.arret = threading.Event()
         self.broches = {}
         self.valeur_adc = 2048
+        # texte « envoyé à la carte » (câble USB) : lu par recevoir_valeur
+        self.entree_cable = ""
+        self.verrou_cable = threading.Lock()
         self.valeurs_adc = {}        # broche → 0..4095 (banc d'essai)
         self.modifie = True
         self.fil = None
@@ -895,6 +898,7 @@ class Simulateur:
             "music": fabriquer_music(self),
             "os": _Espace(rename=self._renommer, remove=self._supprimer,
                           listdir=lambda *a: sorted(self.fichiers)),
+            "_fs_entree": _Espace(lire=self._lire_cable),
         }
         vrai_import = builtins.__import__
 
@@ -982,6 +986,16 @@ class Simulateur:
     def boite(self, objet):
         """(x, y, largeur, hauteur) absolus d'un widget."""
         return self._position(objet)
+
+    def envoyer_cable(self, texte: str):
+        """Ce que l'appli du PC enverrait par le câble (une ligne)."""
+        with self.verrou_cable:
+            self.entree_cable += texte.rstrip("\n") + "\n"
+
+    def _lire_cable(self):
+        with self.verrou_cable:
+            t, self.entree_cable = self.entree_cable, ""
+        return t
 
     def lancer(self, code: str):
         self.arreter()
@@ -1071,6 +1085,25 @@ class Simulateur:
         self.canvas_broches = Canevas(panneau, width=186, height=150,
                                         bg="#1e1b35", highlightthickness=0)
         self.canvas_broches.pack(padx=12)
+        tk.Label(panneau, text="Envoyer par le câble", bg="#232041",
+                 fg="#e8e5f5", font=("Segoe UI", 9)).pack(anchor="w",
+                                                         padx=12, pady=(12, 2))
+        ligne_cable = tk.Frame(panneau, bg="#232041")
+        ligne_cable.pack(fill="x", padx=12)
+        saisie_cable = tk.Entry(ligne_cable, width=12, bg="#1e1b35",
+                                fg="#e8e5f5", insertbackground="#e8e5f5",
+                                relief="flat")
+        saisie_cable.insert(0, "LED=1")
+        saisie_cable.pack(side="left", fill="x", expand=True, ipady=2)
+
+        def envoyer_cable(_e=None):
+            if saisie_cable.get().strip():
+                self.envoyer_cable(saisie_cable.get().strip())
+                self.journal("→ " + saisie_cable.get().strip())
+        saisie_cable.bind("<Return>", envoyer_cable)
+        tk.Button(ligne_cable, text="Envoyer", relief="flat", bg="#2a2649",
+                  fg="#e8e5f5", command=envoyer_cable).pack(side="left",
+                                                           padx=(4, 0))
         tk.Button(panneau, text="↻ Relancer", command=self._relancer,
                   bg="#8b5cf6", fg="white", relief="flat", pady=4
                   ).pack(fill="x", padx=12, pady=(14, 4))

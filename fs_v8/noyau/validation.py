@@ -121,6 +121,8 @@ class Validateur:
         "WiFi_connecter", "WiFi_deconnecter", "WiFi_adresse_ip",
         "BLE_scan", "BLE_connecter",
         "OSC_envoyer", "OSC_recevoir",
+        # Messages reçus par le câble USB
+        "recevoir_valeur", "lire_message",
         # UI Tkinter (PC)
         "creer_fenetre", "creer_bouton", "creer_etiquette",
         "creer_champ_texte", "creer_case_a_cocher",

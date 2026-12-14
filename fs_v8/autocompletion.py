@@ -176,6 +176,13 @@ SIGNATURES = {
     "OSC_recevoir": Signature("OSC_recevoir",
                               P(("port", "entier", "9000")),
                               "Message OSC reçu, sans bloquer"),
+    "recevoir_valeur": Signature("recevoir_valeur",
+                                 P(("nom", "texte", '"LED"')),
+                                 "Dernière valeur reçue par le câble pour ce nom "
+                                 "(ligne « LED=1 »), 0 si rien reçu"),
+    "lire_message": Signature("lire_message", P(),
+                              "Prochaine ligne reçue par le câble, \"\" si "
+                              "rien, sans bloquer"),
     "BLE_scan": Signature("BLE_scan", P(),
                           "Liste les appareils Bluetooth à proximité"),
     # afficheurs HT1621

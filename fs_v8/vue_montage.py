@@ -251,7 +251,7 @@ class MoteurPICAXE:
         return self.sim.temps_ms / 1000
 
     def envoyer(self, texte):
-        pass
+        self.sim.entree_serie += texte + "\r\n"   # lu par serrxd
 
     def arreter(self):
         pass
@@ -380,7 +380,7 @@ class MoteurMicroPython:
         return time.monotonic() - self.t0
 
     def envoyer(self, texte):
-        pass
+        self.sim.envoyer_cable(texte)           # lu par recevoir_valeur
 
     def arreter(self):
         self.sim.arreter()

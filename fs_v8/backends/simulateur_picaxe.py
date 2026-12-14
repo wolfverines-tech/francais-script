@@ -41,6 +41,7 @@ class SimulateurPICAXE:
         self.pc = 0
         self.pile_appels: list[int] = []
         self.termine = False
+        self.entree_serie = ""      # ce que le PC envoie par le câble
         self._compiler()
 
     # ── analyse ──────────────────────────────────────────────────────
@@ -235,6 +236,28 @@ class SimulateurPICAXE:
                     elif p.startswith("#"):
                         self.terminal += str(self._lire(p[1:]))
                 self.temps_ms += 1
+            elif mot == "disconnect":
+                pass                # le câble sert aux messages
+            elif mot == "serrxd":
+                # serrxd [délai, étiquette], ("NOM="), #variable
+                m = re.fullmatch(r'\[\s*(\w+)\s*,\s*(\w+)\s*\]\s*,\s*\("([^"]*)"\)'
+                                 r'\s*,\s*#(\w+)', reste)
+                if not m:
+                    raise ErreurSimulation(f"serrxd non pris en charge : {l}")
+                delai, etiq, qualif, var = m.groups()
+                t = self.entree_serie
+                i = t.find(qualif)
+                mn = re.match(r"(\d+)\D", t[i + len(qualif):]) if i >= 0 else None
+                if mn:
+                    self._ecrire(var, int(mn.group(1)) & 0xFFFF)
+                    self.entree_serie = t[i + len(qualif) + len(mn.group(1)):]
+                    self.temps_ms += 1
+                else:
+                    # rien d'utile : la puce jette ce qu'elle a lu et attend
+                    garde = t[i:] if i >= 0 else t[-(len(qualif) - 1):] if len(qualif) > 1 else ""
+                    self.entree_serie = garde
+                    self.temps_ms += self._lire(delai)
+                    pc_suivant = self.etiquettes[etiq]
             elif mot == "readadc10":
                 b, var = [x.strip() for x in reste.split(",")]
                 if re.fullmatch(r"\d+", b):       # X2 : n° de canal ADC

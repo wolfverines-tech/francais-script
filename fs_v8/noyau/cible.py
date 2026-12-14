@@ -138,7 +138,8 @@ class Cible:
             fns += ["OSC_destination", "OSC_envoyer", "OSC_recevoir"]
 
         if self.famille.value == "picaxe":
-            fns += ["aleatoire", "min", "max", "abs", "carre"]
+            fns += ["aleatoire", "min", "max", "abs", "carre",
+                    "recevoir_valeur"]          # message reçu par le câble
         micropython = self.famille.value in ("esp32", "rp2", "microbit")
         type_pc = self.famille.value in ("pc", "linux")
         if micropython or type_pc:
@@ -146,6 +147,9 @@ class Cible:
                     "aleatoire"]
         if type_pc:
             fns += ["demander"]                 # saisie au clavier (console)
+        if micropython:
+            # messages « NOM=valeur » reçus par le câble USB (appli du PC)
+            fns += ["recevoir_valeur", "lire_message"]
         if micropython or type_pc:
             # valeurs qui survivent à une coupure (fichier sur la carte / PC)
             fns += ["sauvegarder", "charger"]

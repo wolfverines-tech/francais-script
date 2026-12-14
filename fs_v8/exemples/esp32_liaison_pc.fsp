@@ -1,0 +1,31 @@
+# ═══════════════════════════════════════════════════════════
+# Dialogue avec une appli du PC par le câble USB — ESP32
+# ═══════════════════════════════════════════════════════════
+# La carte envoie « POT=… » (potentiomètre sur la broche 34).
+# L'appli du PC répond « LED=1 » ou « LED=0 » : la LED de la
+# broche 2 s'allume ou s'éteint.
+# Côté PC : une appli faite avec VisualCraft (onglet Carte,
+# câble USB, 115200 bauds). En simulation, tape LED=1 dans la
+# zone d'envoi du terminal.
+# Le même exemple existe en nœuds : esp32_liaison_pc_noeuds
+# ═══════════════════════════════════════════════════════════
+#cible ESP32-DevKit
+
+LED = 2
+POT = 34
+
+fonction au_demarrage()
+    configurer_pin(LED, SORTIE)
+fin
+
+fonction au_toujours()
+    # une mesure vers le PC
+    afficher("POT=", lire_adc(POT))
+    # l'ordre reçu du PC (0 tant que rien n'est arrivé)
+    si recevoir_valeur("LED") == 1 alors
+        allumer_pin(LED)
+    sinon
+        eteindre_pin(LED)
+    fin
+    attendre(200)
+fin

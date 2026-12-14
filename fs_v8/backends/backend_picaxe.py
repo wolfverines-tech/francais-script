@@ -169,6 +169,7 @@ class BackendPICAXE(BackendBase):
         self.pwm_divs: dict[str, int] = {}
         self.retours: dict[str, str] = {}
         self.rnd = None
+        self.recus: dict[str, str] = {}     # recevoir_valeur : nom → variable
         self.declarations: list[str] = []
         try:
             self._preparer()
@@ -416,6 +417,11 @@ class BackendPICAXE(BackendBase):
             if haut:
                 ajout.append(f"let adcsetup2 = %{haut:016b}")
             self.lignes[1:1] = ajout
+        if self.recus:
+            # le câble sert aussi à programmer la puce : « disconnect » le
+            # libère pour les messages (reprogrammer : couper l'alimentation,
+            # lancer l'envoi, remettre l'alimentation)
+            self.lignes.insert(1, "disconnect")
         if self.rnd is not None and "main:" in self.lignes:
             # « random » donne la même suite après chaque mise sous tension :
             # on la fait tourner à chaque passage de la boucle (le temps
@@ -910,6 +916,28 @@ class BackendPICAXE(BackendBase):
             self._emettre(f"read {ad}, {t}")
             self._liberer(ad)
             return t
+        if n == "recevoir_valeur":
+            # ligne « NOM=valeur » reçue par le câble de programmation :
+            # serrxd attend « NOM= » au plus 0,1 s, puis lit le nombre
+            # (manuel 2, serrxd). Sans message, la valeur précédente reste.
+            args(1)
+            if not isinstance(a[0], Chaine):
+                raise ErreurPicaxe('recevoir_valeur attend un nom entre '
+                                   'guillemets, par exemple recevoir_valeur("LED")',
+                                   e.ligne)
+            nom = re.sub(r"[^A-Za-z0-9_]", "", _sans_accents(a[0].valeur)).upper()
+            if not nom:
+                raise ErreurPicaxe("recevoir_valeur : nom vide", e.ligne)
+            if nom not in self.recus:
+                self.recus[nom] = self._allouer("recu_" + nom)
+            v = self.recus[nom]
+            suite = self._etiquette("recu")
+            self._emettre(f'serrxd [100, {suite}], ("{nom}="), #{v}')
+            self._emettre(f"{suite}:")
+            if destination:
+                self._emettre(f"let {destination} = {v}")
+                return destination
+            return v
         if n == "aleatoire":
             args(2)
             if self.rnd is None:
