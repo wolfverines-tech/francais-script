@@ -327,3 +327,24 @@ Les compilateurs **ne sont pas fournis** avec Français'Script : leur licence in
 - 46 programmes PICAXE, dont les nouveaux, acceptés par le compilateur officiel.
 - 5 nouveaux tests : compilation pour 3 cartes, simulation ESP32 avec messages, simulation PICAXE avec `serrxd`, les deux exemples.
 - Mode d'emploi et livre (section « Dialoguer avec une appli du PC par le câble ») à jour.
+
+## 15. Version 11.5 : les réglages deviennent pilotables par le bornier d'Établi
+
+Un ajout, aucun retrait (le détail est dans `BORNIER.md`).
+
+- Un **curseur** ou un **compteur** posé dans le Designer se déclare tout seul
+  au bornier d'Établi, avec son nom, son minimum et son maximum. Le nom de la
+  variable devient le titre du réglage : `vitesse_moteur` → « Vitesse moteur ».
+- Dans Établi, écran du bornier : « Apprendre », tourner un bouton du pupitre,
+  cliquer le réglage. Le bouton pilote le curseur et l'action
+  `au_changement_…` part comme à la souris.
+- Sans Établi, l'appli essaie cinq fois de joindre le bornier puis cesse,
+  sans rien afficher. La liaison ne passe que par le PC lui-même (127.0.0.1,
+  port 7811), en Python standard : rien à installer.
+- Ajout à l'intégration : une valeur reçue est toujours ramenée dans la plage
+  du réglage (le compteur ne se limitait pas tout seul), et à chaque
+  (re)connexion l'appli redit au bornier ses valeurs du moment.
+- Seule la cible PC change. ESP32, PIC, PICAXE, micro:bit et Linux : inchangés.
+- Fichiers : `backends/runtime_bornier.py` (nouveau), `backends/backend_pc.py`,
+  `designer_fenetre.py`, `tests/test_bornier.py` (nouveau, 10 tests),
+  `essai-bornier.py` + `essai-bornier.js` (essai complet avec le bornier).

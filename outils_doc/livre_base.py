@@ -35,7 +35,7 @@ from fs_v8.noyau.parseur import parser                          # noqa: E402
 from fs_v8.noyau.validation import valider                      # noqa: E402
 from fs_v8.backends.backend_base import obtenir_backend         # noqa: E402
 
-VERSION = "11.4"
+VERSION = "11.5"
 IMG = "/tmp/manuel/img/"
 
 D = "/usr/share/fonts/truetype/dejavu/"
@@ -74,7 +74,7 @@ S = {
                         spaceAfter=6),
     "puce": ParagraphStyle("puce", fontName="DV", fontSize=10, leading=14,
                            leftIndent=14, bulletIndent=3, spaceAfter=2),
-    "code": ParagraphStyle("code", fontName="DVM", fontSize=8.6, leading=11.4,
+    "code": ParagraphStyle("code", fontName="DVM", fontSize=8.6, leading=11.5,
                            backColor=CODE_FOND, borderPadding=6,
                            leftIndent=6, rightIndent=6, spaceBefore=2,
                            spaceAfter=12),

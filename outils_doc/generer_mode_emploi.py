@@ -21,7 +21,7 @@ from PIL import Image as PILImage
 
 from fs_v8.noyau.cible import obtenir_cible
 
-VERSION = "11.4"
+VERSION = "11.5"
 IMG = "/tmp/manuel/img/"
 SORTIE = "/tmp/manuel/Francais_Script_mode_emploi.pdf"
 
@@ -465,7 +465,7 @@ puces("<b>Pas à pas</b> : le programme s'arrête à chaque ligne, la ligne "
       "ont été retirés. Les fenêtres PC et l'écran tactile se programment "
       "toujours, en écrivant le code.")
 h2("Installation")
-puces("Télécharge <b>FrancaisScript_11.4_portable.exe</b> et pose-le où tu "
+puces("Télécharge <b>FrancaisScript_11.5_portable.exe</b> et pose-le où tu "
       "veux (bureau, clé USB) : c'est un seul fichier, sans installation. "
       "La version « dossier » (zip) démarre plus vite.",
       "Au premier lancement, Windows peut afficher « Windows a protégé votre "

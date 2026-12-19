@@ -237,6 +237,7 @@ class DesignerFenetre:
         rt["_fs_fenetre"] = self.client
         rt["_fs_echelle"] = echelle.ECHELLE
         rt["_fs_radios"] = {}
+        rt["_fs_reglages"] = []        # la vue se refait : on repart à vide
         for e in self.ui.elements:
             if not e.type.visuel:
                 continue

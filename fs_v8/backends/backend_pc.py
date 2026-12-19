@@ -15,6 +15,7 @@ from ..noyau.arbre import (
 from .backend_base import (BackendBase, ResultatCompilation,
                            variables_programme, declaration_globale,
                            litteral_texte)
+from .runtime_bornier import FONCTIONS_BORNIER, RUNTIME_BORNIER
 
 
 # Widgets de fenêtre gérés par le runtime Tkinter
@@ -172,6 +173,14 @@ _fs_fenetre = None
 _fs_echelle = 1.0         # écrans à 150 %, 200 % : positions agrandies
 _fs_radios = {}          # groupe → variable partagée
 _fs_barre_menus = None
+_fs_reglages = []        # curseurs et compteurs, pour le bornier d'Établi
+
+
+def _fs_declarer_reglage(w, mini, maxi, valeur, action=None):
+    # un réglage porte sa plage : de quoi le piloter de l'extérieur
+    _fs_reglages.append({"w": w, "mini": mini, "maxi": maxi,
+                         "depart": valeur, "action": action, "nom": None})
+    return w
 
 
 def creer_fenetre(titre="Français'Script", largeur=520, hauteur=380,
@@ -293,7 +302,8 @@ def creer_compteur(mini=0, maxi=100, valeur=0, x=10, y=10, largeur=80,
                     command=(lambda: _fs_appel(action)) if action else None)
     w.delete(0, "end")
     w.insert(0, str(valeur))
-    return _fs_placer(w, x, y, largeur)
+    return _fs_declarer_reglage(_fs_placer(w, x, y, largeur),
+                                mini, maxi, valeur, action)
 
 def creer_slider(mini=0, maxi=100, valeur=50, x=10, y=10, largeur=180,
                  action=None):
@@ -301,7 +311,8 @@ def creer_slider(mini=0, maxi=100, valeur=50, x=10, y=10, largeur=180,
     w.set(valeur)
     if action:
         w.configure(command=lambda _v: _fs_appel(action))
-    return _fs_placer(w, x, y, largeur)
+    return _fs_declarer_reglage(_fs_placer(w, x, y, largeur),
+                                mini, maxi, valeur, action)
 
 def creer_barre_progression(maxi=100, x=10, y=10, largeur=200, valeur=0):
     w = _ttk.Progressbar(_fs_tk(), maximum=maxi, value=valeur,
@@ -670,6 +681,11 @@ class BackendPC(BackendBase):
             code = self._generer_prelude(programme)
             if self.utilise_gui:
                 code += RUNTIME_GUI
+            # Des réglages à l'écran : ils deviennent pilotables de l'extérieur
+            self.utilise_bornier = self.utilise_gui and any(
+                f"{f}(" in fonctions for f in FONCTIONS_BORNIER)
+            if self.utilise_bornier:
+                code += RUNTIME_BORNIER
             if any(f"{f}(" in fonctions for f in FONCTIONS_SERIE):
                 code += RUNTIME_SERIE
             if any(f"{f}(" in fonctions for f in FONCTIONS_SAUVEGARDE):
@@ -826,6 +842,8 @@ def _fs_demander(question=""):
             # pour ne pas bloquer l'interface.
             if programme.a_boucle():
                 lignes.append("    _fs_boucle_gui(au_toujours)")
+            if getattr(self, "utilise_bornier", False):
+                lignes.append("    _fs_bornier_brancher()")
             lignes.append("    _fs_lancer_gui()")
             return "\n".join(lignes) + "\n"
 

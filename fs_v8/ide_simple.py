@@ -33,7 +33,7 @@ from .ide_graphique import (IDEFrancaisScript, Couleurs, InfoBulle,
 from .noyau.cible import obtenir_cible, Famille
 from .pas_a_pas import instrumenter, lire_message
 
-VERSION = "11.4"
+VERSION = "11.5"
 
 THEMES = {
     "clair": dict(
@@ -1291,7 +1291,10 @@ class IDESimple(IDEFrancaisScript):
             "• 11.4 : la carte reçoit les ordres du PC par le câble USB : "
             "recevoir_valeur(\"LED\") et lire_message() (ESP32, Pico, "
             "micro:bit, PICAXE), nœud « Valeur reçue (câble) », exemples "
-            "esp32_liaison_pc et picaxe_liaison_pc_14m2.",
+            "esp32_liaison_pc et picaxe_liaison_pc_14m2.\n"
+            "• 11.5 : les curseurs et compteurs d'une appli deviennent "
+            "pilotables par les boutons physiques, via le bornier d'Établi. "
+            "Rien à écrire : poser le curseur suffit.",
             parent=self.racine)
 
     def _a_propos(self):
